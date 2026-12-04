@@ -1177,7 +1177,16 @@
   .ll-trophy-cinematic.loss .ll-trophy-continue{min-width:126px;background:#334155!important;border-color:#64748b!important;color:#f8fafc!important;animation-delay:.84s}
   .ll-trophy-cinematic.loss .ll-pack-particles{display:none}
   @keyframes llEliminationDrop{0%{opacity:0;transform:translateY(-18px) scale(.76)}65%{opacity:1;transform:translateY(4px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
-  @media(max-width:520px){.ll-trophy-cinematic.loss .ll-trophy-stage{padding:28px 20px}.ll-trophy-cinematic.loss .ll-trophy-icon{font-size:56px}}</style>
+  @media(max-width:520px){.ll-trophy-cinematic.loss .ll-trophy-stage{padding:28px 20px}.ll-trophy-cinematic.loss .ll-trophy-icon{font-size:56px}}
+/* All modes: compact, persistent daily completed-word-match indicator. */
+#daily-word-goal-floating{position:fixed;right:14px;bottom:14px;z-index:900;pointer-events:none;width:196px;padding:10px 12px;border:1px solid rgba(201,168,76,.43);border-radius:12px;background:rgba(13,18,26,.94);box-shadow:0 7px 24px rgba(0,0,0,.42);backdrop-filter:blur(8px);font-family:'DM Sans',sans-serif}
+#daily-word-goal-floating .dwg-title{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--text)}
+#daily-word-goal-floating .dwg-number{color:var(--gold2);white-space:nowrap;font-size:12px}
+#daily-word-goal-floating .dwg-track{height:6px;margin-top:7px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}
+#daily-word-goal-floating .dwg-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#b58f32,#f4d57a);transition:width .24s ease}
+#daily-word-goal-floating .dwg-caption{font-size:10px;color:var(--text2);margin-top:5px}
+@media(max-width:600px){#daily-word-goal-floating{width:152px;right:8px;bottom:8px;padding:8px 10px}#daily-word-goal-floating .dwg-title{font-size:10px}#daily-word-goal-floating .dwg-number{font-size:11px}}
+</style>
 <link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=20261030-standings-one-line"></head>
 <body>
 
@@ -1189,6 +1198,7 @@
 
   <div id="flashcard-area"></div>
 </div>
+<div id="daily-word-goal-floating" aria-live="polite" aria-label="Günlük tamamlanan kelime maçı hedefi"></div>
 
 <!-- Yerel arma eşlemesi, ilk ekran çizilmeden önce hazır olmalı. -->
 <script src="team-logo-manifest.js?v=20260814-logo-integrity-4"></script>
@@ -4968,7 +4978,17 @@ function setDailyWordMatchProgress(completed) {
 
 function incrementDailyWordMatchProgress() {
   const progress = getDailyWordMatchProgress();
-  return setDailyWordMatchProgress(progress.completed + 1);
+  const updated = setDailyWordMatchProgress(progress.completed + 1);
+  refreshDailyWordGoalFloating();
+  return updated;
+}
+
+function refreshDailyWordGoalFloating() {
+  const el = document.getElementById('daily-word-goal-floating');
+  if (!el) return;
+  const { completed } = getDailyWordMatchProgress();
+  const percent = Math.round(completed / DAILY_WORD_MATCH_GOAL * 100);
+  el.innerHTML = `<div class="dwg-title"><span>⚽ Günlük Kelime</span><span class="dwg-number">${completed}/${DAILY_WORD_MATCH_GOAL}</span></div><div class="dwg-track"><div class="dwg-fill" style="width:${percent}%"></div></div><div class="dwg-caption">${completed >= DAILY_WORD_MATCH_GOAL ? '✓ Bugünkü hedef tamam!' : `${DAILY_WORD_MATCH_GOAL-completed} maç kaldı`}</div>`;
 }
 
 function countCompletedDailyWordMatch() {
@@ -6494,6 +6514,7 @@ function showWCSummary() {
     wc.penaltyStr = "";
   }
 
+  countCompletedDailyWordMatch();
   if (wc.stage !== 'group' && playerGoals === oppGoals && !wc.inPenalties) {
     area.innerHTML = `
       <div class="quiz-start-card">
@@ -6505,7 +6526,6 @@ function showWCSummary() {
     return;
   }
 
-  countCompletedDailyWordMatch();
   let tableHTML = "";
   let actionButton = "";
 
@@ -6871,6 +6891,9 @@ document.addEventListener('keydown', e => {
 
 initDatabase();
 renderPreStart();
+refreshDailyWordGoalFloating();
+// Refresh when a tab is revisited after the local calendar day changes.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
 <script src="league-v2.js?v=20260906-week-results-summary-v1"></script>
 <script src="save-backup-hardening.js?v=20260723-1"></script>
