@@ -811,22 +811,8 @@
   .ll-progress > div { height:100%; background:linear-gradient(90deg,#0e7490,#2dd4bf); transition:width .25s; }
   .ll-question { min-height:240px; display:grid; place-items:center; text-align:center; padding:34px; border-radius:15px; background:var(--bg3); border:1px solid rgba(94,234,212,.16); cursor:pointer; }
   .ll-question-word { width:100%; max-width:100%; min-width:0; font-family:'Cormorant Garamond',serif; font-size:clamp(28px,8vw,44px); line-height:1.15; overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
-  /* Yeni kelime vurgusu: buyuk kartin DIS CERCEVESI. */
-  .ll-question.is-new-word,
-  #fc-inner.flashcard.is-new-word,
-  #fc-inner.flashcard.is-new-word.revealed {
-    position:relative;
-    border:3px solid #e8c870 !important;
-    box-shadow:0 0 0 1px rgba(255,225,132,.35),0 0 24px rgba(232,200,112,.18),inset 0 0 0 1px rgba(255,240,170,.06) !important;
-  }
-  /* Sol ust etiket ilk sade gorunumunde kalir. */
-  .new-word-badge {
-    position:absolute; top:13px; left:13px; z-index:2;
-    padding:5px 9px; border:1px solid rgba(201,168,76,.55);
-    border-radius:999px; background:rgba(201,168,76,.12);
-    color:var(--gold); font-size:10px; font-weight:800;
-    letter-spacing:1.2px; pointer-events:none;
-  }
+  .ll-question.is-new-word, .flashcard.is-new-word { position:relative; border-color:rgba(201,168,76,.92); box-shadow:0 0 0 1px rgba(201,168,76,.22),0 0 26px rgba(201,168,76,.16); }
+  .new-word-badge { position:absolute; top:13px; left:13px; z-index:2; padding:5px 9px; border:1px solid rgba(201,168,76,.55); border-radius:999px; background:rgba(201,168,76,.12); color:var(--gold); font-size:10px; font-weight:800; letter-spacing:1.2px; pointer-events:none; }
   .ll-answer { width:100%; max-width:100%; min-width:0; color:#5eead4; font-family:'Cormorant Garamond',serif; font-size:clamp(25px,7vw,35px); border-top:1px solid rgba(94,234,212,.18); padding-top:15px; margin-top:18px; overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
   .ll-answer-example { display:block; max-width:620px; margin:14px auto 0; padding:10px 12px; border-radius:9px; background:rgba(94,234,212,.07); color:var(--text); font-family:'DM Sans',sans-serif; font-size:clamp(13px,3vw,16px); line-height:1.55; text-align:left; overflow-wrap:anywhere; word-break:normal; }
   .ll-answer-example-label { display:block; margin-bottom:4px; color:#5eead4; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
@@ -1191,119 +1177,7 @@
   .ll-trophy-cinematic.loss .ll-trophy-continue{min-width:126px;background:#334155!important;border-color:#64748b!important;color:#f8fafc!important;animation-delay:.84s}
   .ll-trophy-cinematic.loss .ll-pack-particles{display:none}
   @keyframes llEliminationDrop{0%{opacity:0;transform:translateY(-18px) scale(.76)}65%{opacity:1;transform:translateY(4px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
-  @media(max-width:520px){.ll-trophy-cinematic.loss .ll-trophy-stage{padding:28px 20px}.ll-trophy-cinematic.loss .ll-trophy-icon{font-size:56px}}
-/* Inline knockout bracket styles — no separate upload required */
-/* Shared knockout tree for World Cup, EURO, European club cups and local cups. */
-.ll-knockout-bracket{
-  margin:12px 0 16px;
-  background:linear-gradient(180deg,rgba(49,66,87,.96) 0%,rgba(34,43,52,.98) 100%);
-  color:var(--text,#ededed);
-  border:1px solid #687c90;
-  border-radius:4px;
-  box-shadow:inset 0 1px 0 rgba(179,197,214,.22),0 1px 2px rgba(0,0,0,.35);
-  overflow:hidden;
-  font-family:var(--cm-font,Arial Rounded MT Bold,Tahoma,sans-serif);
-}
-.ll-bracket-head{
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
-  padding:8px 12px 7px;
-  background:linear-gradient(180deg,#153779 0%,#0d2c67 55%,#0c275b 100%);
-  border-bottom:1px solid #61798e;
-}
-.ll-bracket-head strong{
-  display:block;
-  font-family:var(--cm-font,Arial Rounded MT Bold,Tahoma,sans-serif);
-  font-size:16px;
-  font-weight:400;
-  letter-spacing:0;
-  color:var(--gold,#ffef00);
-  line-height:1.15;
-  text-shadow:0 1px 1px rgba(0,0,0,.55);
-}
-.ll-bracket-head small{
-  display:block;
-  font-size:11px;
-  color:#e4edf4;
-  margin-top:4px;
-  line-height:1.25;
-}
-.ll-bracket-head>span{font-size:11px;white-space:nowrap;color:#d9e5ef;opacity:.96}
-.ll-bracket-scroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain;scrollbar-color:#617a96 #1f2c40;scrollbar-width:thin;background:linear-gradient(180deg,#203246 0%,#263444 100%)}
-.ll-bracket-canvas{position:relative;min-height:180px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 37px)}
-.ll-bracket-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.ll-bracket-wire{fill:none;stroke:#8db6da;stroke-width:1.65;stroke-linejoin:round;opacity:.92}
-.ll-bracket-wire.ll-bracket-dashed{stroke-dasharray:4 3;opacity:.62}
-.ll-bracket-round-title{
-  position:absolute;text-align:center;color:#fff000;
-  font-family:var(--cm-font,Arial Rounded MT Bold,Tahoma,sans-serif);
-  font-size:12px;font-weight:400;text-transform:uppercase;white-space:nowrap;letter-spacing:0;
-  padding:4px 0 5px;border-top:1px solid #6784a2;border-bottom:1px solid #6784a2;
-  background:linear-gradient(180deg,rgba(60,89,123,.3),rgba(41,62,88,.05));
-  text-shadow:0 1px 1px rgba(0,0,0,.55);
-}
-.ll-bracket-match{
-  position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1px;
-  height:58px;border:1px solid #62798d;border-radius:3px;
-  background:linear-gradient(180deg,#2c3a49 0%,#263241 54%,#1f2a37 100%);
-  padding:5px 22px 5px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 1px rgba(0,0,0,.3);
-  font-size:12px;overflow:hidden;color:#f2f5f8;
-}
-.ll-bracket-match.ll-bracket-player{border-color:#c5b24d;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,239,0,.16)}
-.ll-bracket-match.ll-bracket-empty{border-style:solid;opacity:.82;background:linear-gradient(180deg,#24313f 0%,#202a37 100%)}
-.ll-bracket-team{
-  display:flex;align-items:center;gap:6px;min-width:0;height:20px;max-width:100%;overflow:hidden;white-space:nowrap;
-  color:#f1f4f8;font-family:var(--cm-font,Arial Rounded MT Bold,Tahoma,sans-serif);font-size:13px;font-weight:400;line-height:1;
-}
-.ll-bracket-team>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ll-bracket-team img,.ll-bracket-team .ll-team-logo,.ll-bracket-team .ll-national-logo-wrap{flex:0 0 18px;width:18px!important;height:18px!important;object-fit:contain;max-width:18px}
-.ll-bracket-team .ll-team-logo-fallback{font-size:13px!important}
-.ll-bracket-team.ll-bracket-winner{color:#fff59a}
-.ll-bracket-team.ll-bracket-tbd{color:#b5c2cf;font-size:12px;font-style:normal;font-weight:400}
-.ll-bracket-score{
-  position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  font-family:var(--cm-font,Arial Rounded MT Bold,Tahoma,sans-serif);
-  font-size:12px;line-height:1;color:#fff000;background:none;padding:0;border-radius:0;text-shadow:0 1px 1px rgba(0,0,0,.6)
-}
-.ll-bracket-trophy{position:absolute;font-size:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
-.ll-bracket-third{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid #61798e;font-size:12px;background:#283341}
-.ll-bracket-third strong{color:var(--gold,#ffef00);font-weight:400}.ll-bracket-third span{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ll-bracket-playoffs{margin:0 10px 10px;border-top:1px solid #61798e;padding:10px 2px 0;font-size:12px;color:#e2e7ec}
-.ll-bracket-playoffs summary{cursor:pointer;font-weight:400;color:var(--gold,#ffef00)}
-.ll-bracket-playoff-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;padding-top:9px}
-.ll-bracket-playoff-list>span{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px;background:linear-gradient(180deg,#2a3846,#232f3c);border:1px solid #62798d;border-radius:3px}
-.ll-bracket-playoff-list .ll-bracket-team{display:inline-flex;width:auto}
-.ll-bracket-playoff-list small{color:#b7c8d8}
-@media(max-width:650px){.ll-bracket-head{padding:7px 9px}.ll-bracket-head strong{font-size:14px}.ll-knockout-bracket{margin:10px 0}.ll-bracket-scroll{scroll-snap-type:x proximity}}
-
-/* Career menu, tournament tabs and preserved league result screens. */
-.ll-bracket-hub-tabs,.ll-bracket-view-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0;padding:8px;border-radius:4px;background:rgba(34,40,34,.72);border:1px solid #606a68}
-.ll-bracket-hub-tabs .ll-btn,.ll-bracket-view-tabs .ll-btn{font-size:12px;white-space:normal}
-.ll-bracket-view-tabs{margin-top:10px}
-.ll-bracket-wait{border:1px solid #667b86;border-radius:4px;padding:12px 14px;margin:12px 0;color:#e2e2d9;background:rgba(34,40,34,.72);font-size:12px;line-height:1.45}
-.ll-bracket-wait strong{display:block;margin-bottom:6px;color:var(--gold,#ffef00);font-size:14px;font-weight:400}
-.ll-bracket-wait p{margin:0;line-height:1.5}
-.ll-bracket-center-view [hidden]{display:none!important}
-.ll-bracket-center-records>.ll-card:first-child{margin-top:8px!important}
-@media(max-width:600px){.ll-bracket-hub-tabs,.ll-bracket-view-tabs{gap:5px;padding:7px}.ll-bracket-hub-tabs .ll-btn,.ll-bracket-view-tabs .ll-btn{font-size:11px;padding:7px}}
-
-.ll-dashboard-bracket-preview{margin:13px 0 17px}
-.ll-dashboard-bracket-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-radius:4px;padding:9px 12px;background:linear-gradient(180deg,#334860 0%,#24384f 100%);border:1px solid #687c90;box-shadow:inset 0 1px 0 rgba(179,197,214,.18)}
-.ll-dashboard-bracket-toolbar>div{display:flex;flex-direction:column;gap:3px}
-.ll-dashboard-bracket-toolbar strong{color:var(--gold,#ffef00);font-size:14px;font-weight:400}
-.ll-dashboard-bracket-toolbar small{font-size:11px;color:#e2e2d9}
-
-.ll-spectator-results .ll-cup-row{gap:8px;flex-wrap:wrap}.ll-spectator-results .ll-cup-row>small{font-size:10px;color:#d0dae4;min-width:100%;padding-left:4px}.ll-spectator-results .ll-bracket-team{font-size:12px}
-
-/* Dashboard: the knockout tree takes the standings panel's place, never an extra row. */
-.ll-dashboard-knockout-side{min-width:0;width:100%}
-.ll-dashboard-bracket-side-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 9px;background:linear-gradient(#203b58,#172c45);border:1px solid #667f95;border-radius:4px 4px 0 0;font-family:var(--cm-font,Tahoma,sans-serif);font-size:12px;color:#ffef00}
-.ll-dashboard-bracket-side-toolbar>.ll-btn{min-height:23px;padding:3px 9px}
-.ll-dashboard-knockout-side .ll-knockout-bracket{margin:0;border-radius:0 0 4px 4px;box-shadow:none}
-.ll-dashboard-knockout-side .ll-bracket-scroll{max-width:100%;-webkit-overflow-scrolling:touch}
-.ll-dashboard-knockout-side .ll-bracket-head{padding:7px 10px}
-@media(max-width:700px){.ll-dashboard-bracket-side-toolbar{font-size:11px}.ll-dashboard-bracket-side-toolbar>.ll-btn{font-size:11px}}
-
-</style>
+  @media(max-width:520px){.ll-trophy-cinematic.loss .ll-trophy-stage{padding:28px 20px}.ll-trophy-cinematic.loss .ll-trophy-icon{font-size:56px}}</style>
 <link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=20261030-standings-one-line"></head>
 <body>
 
@@ -1328,6 +1202,8 @@ let fcQueue = [];
 let fcIndex = 0;
 let fcCorrect = 0;
 let fcTotal = 0;
+let fcCountsForDailyGoal = false;
+const DAILY_WORD_MATCH_GOAL = 10;
 let fcRevealed = false;
 
 // KELİME VERİ TABANI
@@ -1966,80 +1842,70 @@ const NATIVE_USER_DATA = [
   {en:"to shed light on", tr:"aydınlatmak / açıklığa kavuşturmak", example:"Scientists hope to shed light on the mystery.", pos:"idiom", repetitions:0, interval:0, reviewCount:0, state:"learning"},
   {en:"crack a code", tr:"bir şifreyi çözmek / gizli kodu çözmek", example:"Experts are trying to crack a code hidden in the manuscript.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
   {en:"nonsense", tr:"saçmalık / anlamsız sözler veya fikirler", example:"The document might be full of nonsense.", pos:"n / adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"consist of", tr:"-den oluşmak / meydana gelmek", example:"The project consists of three main phases.", pos:"pv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"be made up of", tr:"-den oluşmak / bir araya gelerek oluşmak", example:"Our team is made up of five engineers.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"linguist", tr:"dil bilimci / dil uzmanı", example:"A linguist studied the structure of the ancient language.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"remnant", tr:"kalıntı / geriye kalan parça", example:"Only a small remnant of the old wall remains.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"prevalent", tr:"yaygın / sık görülen", example:"This problem is prevalent among older devices.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"taboo", tr:"tabu / konuşulması veya yapılması hoş karşılanmayan şey", example:"In some cultures, discussing money is considered taboo.", pos:"n / adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"superstitious", tr:"batıl inançlı", example:"My grandmother is superstitious about breaking mirrors.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"exceptions", tr:"istisnalar / kural dışı durumlar", example:"There are a few exceptions to this rule.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"circumstances", tr:"koşullar / şartlar / içinde bulunulan durum", example:"We had to change our plans because of unexpected circumstances.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"complaint", tr:"şikâyet / yakınma", example:"The customer filed a complaint about the service.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"revenue", tr:"gelir / hasılat", example:"The company reported higher revenue this year.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"competitor", tr:"rakip / yarışmacı", example:"Our main competitor launched a new product.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"purchase", tr:"satın almak / satın alma", example:"We decided to purchase a new laptop.", pos:"v / n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"mobility", tr:"hareketlilik / hareket kabiliyeti", example:"Regular exercise can improve joint mobility.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"be considered", tr:"olarak görülmek / kabul edilmek / sayılmak", example:"This approach is considered effective by many experts.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-
-  // 18 Kasım 2026: kullanıcı tarafından eklenen 15 yeni kelime/kalıp.
-  {en:"motherland", tr:"ana vatan", example:"My grandparents always spoke warmly about their motherland.", exampleTr:"Büyükannem ve büyükbabam ana vatanlarından her zaman sevgiyle söz ederdi.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"stove", tr:"soba / ocak", example:"We warmed the room with a wood-burning stove.", exampleTr:"Odayı odun sobasıyla ısıttık.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"temple", tr:"tapınak / şakak", example:"The ancient temple stands on top of the hill.", exampleTr:"Antik tapınak tepenin üzerinde duruyor.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"vulture", tr:"akbaba", example:"A vulture circled above the desert.", exampleTr:"Bir akbaba çölün üzerinde daireler çizdi.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"forage", tr:"yiyecek aramak / toplamak", example:"The villagers forage for wild berries in the forest.", exampleTr:"Köylüler ormanda yabani meyveler arayıp toplar.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"settle down", tr:"yerleşmek / sakinleşmek", example:"After years of travelling, they decided to settle down in a small town.", exampleTr:"Yıllarca seyahat ettikten sonra küçük bir kasabaya yerleşmeye karar verdiler.", pos:"pv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"nomad", tr:"göçebe", example:"A nomad moves from place to place instead of living in one permanent home.", exampleTr:"Bir göçebe, tek bir kalıcı evde yaşamak yerine bir yerden başka bir yere göç eder.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"unearth", tr:"gün yüzüne çıkarmak / keşfetmek", example:"Archaeologists unearthed ancient tools near the river.", exampleTr:"Arkeologlar nehrin yakınında eski aletler ortaya çıkardı.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"engrave", tr:"oymak / kazımak", example:"The artist will engrave a name on the metal plate.", exampleTr:"Sanatçı metal plakanın üzerine bir isim kazıyacak.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"revolution", tr:"devrim", example:"The Industrial Revolution changed how people lived and worked.", exampleTr:"Sanayi Devrimi insanların yaşama ve çalışma biçimini değiştirdi.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"turning point", tr:"dönüm noktası", example:"That discovery was a turning point in their research.", exampleTr:"Bu keşif araştırmalarında bir dönüm noktasıydı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"prehistoric", tr:"tarih öncesine ait", example:"Researchers found prehistoric paintings inside the cave.", exampleTr:"Araştırmacılar mağaranın içinde tarih öncesine ait resimler buldu.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"ancestors", tr:"atalar", example:"Our ancestors passed these traditions down through generations.", exampleTr:"Atalarımız bu gelenekleri nesiller boyunca aktardı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"herds", tr:"sürüler", example:"Large herds of animals crossed the grassland.", exampleTr:"Büyük hayvan sürüleri otlak boyunca ilerledi.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"get used to", tr:"alışmak / alışır hâle gelmek", example:"I am getting used to wearing my new contact lenses.", exampleTr:"Yeni kontakt lenslerimi takmaya alışıyorum.", pos:"pv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"further", tr:"daha ileri / daha fazla / ek; ilerletmek", example:"We need to investigate this issue further.", exampleTr:"Bu sorunu daha ayrıntılı araştırmamız gerekiyor.", pos:"adv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-
-  // 20 Kasım 2026: yeni kelimeler.
-  {en:"ruin", tr:"mahvetmek / harap etmek; yıkım", example:"The unexpected power loss ruined our test results.", exampleTr:"Beklenmedik güç kesintisi test sonuçlarımızı mahvetti.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"vulnerability", tr:"güvenlik açığı / zafiyet / savunmasızlık", example:"The security scan revealed a vulnerability in the device firmware.", exampleTr:"Güvenlik taraması cihazın aygıt yazılımında bir güvenlik açığı ortaya çıkardı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-
-  // 22 Kasım 2026: Göbekli Tepe Word Bank (PDF) — yeni ana kelimeler ve kelime ailesi türevleri.
-  {en:"hunter-gatherer", tr:"avcı-toplayıcı", example:"The builders were hunter-gatherers, not farmers.", exampleTr:"Yapıyı inşa edenler çiftçi değil, avcı-toplayıcılardı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"ancient", tr:"antik / çok eski / kadim", example:"Göbekli Tepe is an ancient site in southeastern Turkey.", exampleTr:"Göbekli Tepe, Türkiye’nin güneydoğusunda bulunan antik bir yerleşim alanıdır.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"mystery", tr:"gizem / sır / açıklanamayan olay", example:"Why the enclosures were buried is still a mystery.", exampleTr:"Yapıların neden gömüldüğü hâlâ bir gizem.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"World Heritage Site", tr:"Dünya Mirası Alanı", example:"UNESCO listed Göbekli Tepe as a World Heritage Site in 2018.", exampleTr:"UNESCO, Göbekli Tepe’yi 2018 yılında Dünya Mirası Alanı olarak listeye aldı.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"archaeologist", tr:"arkeolog", example:"The German archaeologist Klaus Schmidt began digging in 1995.", exampleTr:"Alman arkeolog Klaus Schmidt, 1995 yılında kazı çalışmalarına başladı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"excavate", tr:"arkeolojik kazı yapmak / kazıp ortaya çıkarmak", example:"Only about 5–10% of the site has been excavated.", exampleTr:"Alanın yalnızca yaklaşık %5–10’unda kazı yapılmıştır.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"pillar", tr:"sütun / dikme", example:"Many pillars at the site are T-shaped.", exampleTr:"Alandaki sütunların çoğu T şeklindedir.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"enclosure", tr:"çevrili alan / etrafı duvarla çevrili yapı", example:"The site has about twenty circular stone enclosures.", exampleTr:"Alanda yaklaşık yirmi dairesel taş yapı bulunmaktadır.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"carve", tr:"oymak / yontmak / şekil vermek", example:"Ancient people carved foxes and snakes into the pillars.", exampleTr:"Eski insanlar sütunlara tilki ve yılan figürleri oydu.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"bury", tr:"gömmek / toprağa gömmek", example:"The enclosures were buried under soil and stones.", exampleTr:"Yapılar toprak ve taşların altına gömüldü.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"deliberately", tr:"bilerek / kasten / kasıtlı olarak", example:"The enclosures were buried deliberately.", exampleTr:"Yapılar kasıtlı olarak gömüldü.", pos:"adv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"settle", tr:"yerleşmek / kalıcı olarak yaşamaya başlamak", example:"Over time, people began to settle in villages.", exampleTr:"Zamanla insanlar köylere yerleşmeye başladı.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"abandon", tr:"terk etmek / bırakıp gitmek", example:"The site was abandoned around 8200 BCE.", exampleTr:"Alan, MÖ 8200 civarında terk edildi.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"evidence", tr:"kanıt / delil", example:"Archaeologists have found no evidence of pottery at the site.", exampleTr:"Arkeologlar alanda çömlekçiliğe dair hiçbir kanıt bulamadı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"theory", tr:"teori / kuram", example:"One theory says the site was used for religious ceremonies.", exampleTr:"Bir teoriye göre alan dini törenler için kullanılıyordu.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"ritual", tr:"ritüel / tören / ayin", example:"Some experts think people held rituals at the site.", exampleTr:"Bazı uzmanlar insanların bu alanda ritüeller düzenlediğini düşünüyor.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"sacred", tr:"kutsal", example:"For the builders, the hill may have been a sacred place.", exampleTr:"İnşa edenler için tepe kutsal bir yer olabilir.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"date back to", tr:"tarihi ... dönemine uzanmak / ... tarihinden kalma olmak", example:"The site dates back to about 9500 BCE.", exampleTr:"Alanın tarihi yaklaşık MÖ 9500 yılına uzanıyor.", pos:"pv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"elaborate on", tr:"ayrıntı vermek / daha detaylı açıklamak", example:"Can you elaborate on your theory?", exampleTr:"Teorini daha ayrıntılı açıklayabilir misin?", pos:"pv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"rewrite history", tr:"tarihi yeniden yazmak / tarih anlayışını değiştirmek", example:"Some experts say Göbekli Tepe could rewrite history.", exampleTr:"Bazı uzmanlar Göbekli Tepe’nin tarih anlayışını değiştirebileceğini söylüyor.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"mysterious", tr:"gizemli / esrarengiz", example:"The mysterious symbols on the stones attracted researchers.", exampleTr:"Taşların üzerindeki gizemli semboller araştırmacıların ilgisini çekti.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"archaeology", tr:"arkeoloji", example:"Archaeology helps us understand how ancient people lived.", exampleTr:"Arkeoloji, eski insanların nasıl yaşadığını anlamamıza yardımcı olur.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"archaeological", tr:"arkeolojik", example:"The team made an important archaeological discovery.", exampleTr:"Ekip önemli bir arkeolojik keşif yaptı.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"excavation", tr:"kazı / arkeolojik kazı", example:"The excavation revealed several stone pillars.", exampleTr:"Kazı, birkaç taş sütunu ortaya çıkardı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"carving", tr:"oyma / oyma işi / oyma figür", example:"A detailed carving of a fox was found on the pillar.", exampleTr:"Sütunun üzerinde ayrıntılı bir tilki oyması bulundu.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"carved", tr:"oyulmuş / yontulmuş", example:"The carved stones show images of wild animals.", exampleTr:"Oyulmuş taşlarda vahşi hayvan resimleri görülüyor.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"burial", tr:"gömme / defin / gömülme", example:"Researchers are studying the burial of the ancient structures.", exampleTr:"Araştırmacılar eski yapıların gömülmesini inceliyor.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"buried", tr:"gömülü / gömülmüş", example:"The buried walls were discovered during the excavation.", exampleTr:"Gömülü duvarlar kazı sırasında keşfedildi.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"deliberate", tr:"kasıtlı / bilinçli / planlı", example:"The arrangement of the stones appears deliberate.", exampleTr:"Taşların düzenlenişi bilinçli olarak yapılmış görünüyor.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"settlement", tr:"yerleşim / yerleşim yeri", example:"The discovery changed ideas about early human settlements.", exampleTr:"Keşif, ilk insan yerleşimleri hakkındaki düşünceleri değiştirdi.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"settler", tr:"yerleşimci", example:"Each settler helped build the new village.", exampleTr:"Her yerleşimci yeni köyün kurulmasına yardım etti.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"abandoned", tr:"terk edilmiş", example:"The abandoned site was covered with soil over time.", exampleTr:"Terk edilmiş alan zamanla toprakla kaplandı.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"evident", tr:"açık / belirgin / bariz", example:"It was evident that the pillars required great effort to build.", exampleTr:"Sütunları inşa etmenin büyük çaba gerektirdiği açıktı.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"sceptical", tr:"şüpheci / kuşkucu", example:"Some researchers remain sceptical about the new theory.", exampleTr:"Bazı araştırmacılar yeni teoriye şüpheyle yaklaşmaya devam ediyor.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
-  {en:"scepticism", tr:"şüphecilik / kuşkuculuk", example:"The claim was met with scepticism by several experts.", exampleTr:"Bu iddia birçok uzman tarafından şüpheyle karşılandı.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"environment", tr:"ortam / test ortamı", example:"We configured the test environment before running the suite.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"issue", tr:"sorun / problem", example:"We found an issue during exploratory testing.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"experience", tr:"deneyim / tecrübe", example:"The team benefits from the product owner's experience.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"transfer", tr:"aktarmak / transfer etmek", example:"We need to transfer the results to the central system.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"consider", tr:"değerlendirmek / göz önünde bulundurmak", example:"We should consider using daily builds for early testing.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"currently", tr:"şu anda / hâlihazırda", example:"We are currently testing the release candidate.", pos:"adv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"introduce", tr:"tanıtmak / sunmak", example:"I will introduce the new test bench during the meeting.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"provide", tr:"sağlamak / sunmak", example:"This tool provides clear guidelines for testers.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"include", tr:"içermek / dâhil etmek", example:"We should include more stakeholders in exploratory testing.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"requirement", tr:"gereksinim / şart", example:"Each test must meet the basic requirements.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"based on", tr:"-e dayanarak / -e dayalı", example:"The test plan is based on real customer scenarios.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"according to", tr:"-e göre / -e dayanarak", example:"According to the logs, the device rebooted twice.", pos:"prep", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"exploratory testing", tr:"keşifsel test / keşif amaçlı test", example:"Exploratory testing helps us find unexpected issues.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"test automation", tr:"test otomasyonu", example:"Test automation reduces repetitive manual work.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"stakeholder", tr:"paydaş / ilgili taraf", example:"Each stakeholder can contribute useful feedback.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"knowledge transfer", tr:"bilgi aktarımı", example:"Knowledge transfer turns customer insights into better tests.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"lower the barrier to entry", tr:"katılım eşiğini düşürmek / giriş engelini azaltmak", example:"We want to lower the barrier to entry for non-technical testers.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"release candidate", tr:"sürüm adayı", example:"We tested the release candidate before approval.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"daily build", tr:"günlük derleme / günlük yazılım sürümü", example:"We use a daily build to detect problems early.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"device profile", tr:"cihaz profili", example:"Save the device profile so others can reuse the settings.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"precondition", tr:"ön koşul", example:"The precondition must be met before the test starts.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"fulfill", tr:"yerine getirmek / karşılamak", example:"The tool must fulfill the minimum requirements.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"compose", tr:"oluşturmak / bir araya getirmek", example:"Stakeholders can compose their own test flows.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"reuse", tr:"yeniden kullanmak", example:"We can reuse existing test steps in the new pipeline.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"repository", tr:"kod deposu / dosya deposu", example:"The latest test scripts are stored in a shared repository.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"framework", tr:"yazılım çatısı / test altyapısı", example:"Our test framework supports remote execution.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"capability", tr:"yetenek / kabiliyet", example:"This capability allows non-technical users to run tests.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"comparison", tr:"karşılaştırma", example:"The comparison shows which build performs better.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"flexible", tr:"esnek", example:"The framework supports flexible test flows.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"scope", tr:"kapsam", example:"We need to expand the scope of exploratory testing.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"export", tr:"dışa aktarmak", example:"You can export the test results to a file.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"verification", tr:"doğrulama", example:"Verification confirms that the update was applied correctly.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"expectation", tr:"beklenti", example:"Our main expectation is to involve more stakeholders.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"usability", tr:"kullanılabilirlik", example:"We improved the usability of the web-based test bench.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"prevalence", tr:"yaygınlık / görülme sıklığı", example:"The prevalence of this problem is higher in older devices.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"superstition", tr:"batıl inanç / hurafe", example:"Some people avoid walking under ladders because of superstition.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"prevalent", tr:"yaygın / sık görülen", example:"This issue is prevalent in older software versions.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"superstitious", tr:"batıl inançlı / hurafelere inanan", example:"My grandfather is superstitious about black cats.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"cling", tr:"sıkıca tutunmak / yapışmak / bırakmamak", example:"The child tried to cling to his mother during the storm.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"complaint", tr:"şikâyet / yakınma", example:"The customer filed a complaint about the delayed delivery.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"circumstances", tr:"koşullar / şartlar / içinde bulunulan durum", example:"Under these circumstances, we should postpone the release.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"policy", tr:"politika / ilke / kurum yönergesi", example:"Our company has a strict security policy.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  // Yeni kelimeler (04.12.2026)
+  {en:"calculate", tr:"hesaplamak / hesaplayıp bulmak", example:"We need to calculate the total cost before making a decision.", exampleTr:"Karar vermeden önce toplam maliyeti hesaplamamız gerekiyor.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"replace", tr:"yerine geçmek / değiştirmek", example:"We need to replace the broken cable.", exampleTr:"Bozuk kabloyu değiştirmemiz gerekiyor.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"confirm", tr:"doğrulamak / onaylamak", example:"Can you confirm that the test passed?", exampleTr:"Testin başarılı olduğunu doğrulayabilir misin?", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"human-in-the-loop", tr:"insan denetimli süreç / karar sürecinde insanın bulunması", example:"We use a human-in-the-loop approach to review AI decisions.", exampleTr:"Yapay zekâ kararlarını gözden geçirmek için insan denetimli bir yaklaşım kullanıyoruz.", pos:"tech term", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"effective", tr:"etkili / istenen sonucu veren", example:"This is an effective way to detect issues early.", exampleTr:"Bu, sorunları erken tespit etmek için etkili bir yöntemdir.", pos:"adj", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"campaigner", tr:"kampanya yürüten kişi / aktivist", example:"The campaigner spoke publicly about protecting the environment.", exampleTr:"Aktivist çevreyi korumak hakkında kamuoyuna konuştu.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"enhance", tr:"geliştirmek / güçlendirmek", example:"We want to enhance the reliability of our tests.", exampleTr:"Testlerimizin güvenilirliğini artırmak istiyoruz.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"moderation", tr:"ölçülülük / aşırıya kaçmama", example:"Moderation is important when planning daily study sessions.", exampleTr:"Günlük çalışma oturumlarını planlarken ölçülü olmak önemlidir.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"excavate", tr:"kazı yapmak / dikkatlice kazıp çıkarmak", example:"Archaeologists excavate the site to find ancient objects.", exampleTr:"Arkeologlar eski nesneleri bulmak için alanda kazı yapıyor.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"bury", tr:"gömmek / toprağın altına koymak", example:"They decided to bury the old box in the garden.", exampleTr:"Eski kutuyu bahçeye gömmeye karar verdiler.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"deliberately", tr:"kasten / bilerek", example:"He deliberately ignored the warning.", exampleTr:"Uyarıyı bilerek görmezden geldi.", pos:"adv", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"theory", tr:"teori / kuram", example:"The scientist proposed a new theory to explain the results.", exampleTr:"Bilim insanı sonuçları açıklamak için yeni bir teori öne sürdü.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"date back to", tr:"geçmişi belirli bir tarihe kadar uzanmak", example:"These ruins date back to the Roman period.", exampleTr:"Bu kalıntıların geçmişi Roma dönemine kadar uzanıyor.", pos:"phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"predator", tr:"avcı hayvan / yırtıcı", example:"A wolf is a predator that hunts other animals.", exampleTr:"Kurt, diğer hayvanları avlayan bir yırtıcıdır.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"ecosystem", tr:"ekosistem", example:"Pollution can damage the entire ecosystem.", exampleTr:"Kirlilik bütün ekosisteme zarar verebilir.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"recover", tr:"iyileşmek / toparlanmak / kurtarmak", example:"The system can recover after a temporary network failure.", exampleTr:"Sistem geçici bir ağ arızasından sonra toparlanabilir.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"evidence", tr:"kanıt / delil", example:"We need more evidence before reaching a conclusion.", exampleTr:"Bir sonuca varmadan önce daha fazla kanıta ihtiyacımız var.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"sceptic", tr:"şüpheci kişi", example:"A sceptic asks for evidence before accepting a claim.", exampleTr:"Şüpheci bir kişi bir iddiayı kabul etmeden önce kanıt ister.", pos:"n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"claim", tr:"iddia etmek / iddia", example:"The company claims that the new device is faster.", exampleTr:"Şirket yeni cihazın daha hızlı olduğunu iddia ediyor.", pos:"v / n", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"elaborate on", tr:"ayrıntı vermek / detaylandırmak", example:"Could you elaborate on the test results?", exampleTr:"Test sonuçları hakkında biraz daha ayrıntı verebilir misin?", pos:"verb phrase", repetitions:0, interval:0, reviewCount:0, state:"learning"},
+  {en:"disagree", tr:"aynı fikirde olmamak / katılmamak", example:"I disagree with that conclusion because the data is incomplete.", exampleTr:"Veriler eksik olduğu için o sonuca katılmıyorum.", pos:"v", repetitions:0, interval:0, reviewCount:0, state:"learning"},
 ];
 
 // İngilizce örnek cümlelerin isteğe bağlı Türkçe karşılıkları.
@@ -2679,21 +2545,48 @@ const NATIVE_EXAMPLE_TRANSLATIONS = [
   "Bilim insanları gizemi aydınlatmayı umuyor.",
   "Uzmanlar el yazmasında gizlenmiş bir şifreyi çözmeye çalışıyor.",
   "Belge tamamen anlamsız sözlerle dolu olabilir.",
-  "Proje üç ana aşamadan oluşur.",
-  "Ekibimiz beş mühendisten oluşuyor.",
-  "Bir dil bilimci eski dilin yapısını inceledi.",
-  "Eski duvardan yalnızca küçük bir kalıntı kaldı.",
-  "Bu sorun eski cihazlarda yaygın olarak görülür.",
-  "Bazı kültürlerde para hakkında konuşmak tabu sayılır.",
-  "Büyükannem ayna kırılması konusunda batıl inançlıdır.",
-  "Bu kuralın birkaç istisnası vardır.",
-  "Beklenmedik koşullar nedeniyle planlarımızı değiştirmek zorunda kaldık.",
-  "Müşteri hizmetle ilgili bir şikâyette bulundu.",
-  "Şirket bu yıl daha yüksek gelir açıkladı.",
-  "Ana rakibimiz yeni bir ürün piyasaya sürdü.",
-  "Yeni bir dizüstü bilgisayar satın almaya karar verdik.",
-  "Düzenli egzersiz eklem hareketliliğini artırabilir.",
-  "Bu yaklaşım birçok uzman tarafından etkili kabul edilir.",
+  "Test paketini çalıştırmadan önce test ortamını yapılandırdık.",
+  "Keşifsel test sırasında bir sorun bulduk.",
+  "Ekip, ürün sahibinin deneyiminden faydalanıyor.",
+  "Sonuçları merkezi sisteme aktarmamız gerekiyor.",
+  "Erken testler için günlük derlemeleri kullanmayı değerlendirmeliyiz.",
+  "Şu anda sürüm adayını test ediyoruz.",
+  "Toplantıda yeni test platformunu tanıtacağım.",
+  "Bu araç, test uzmanlarına açık yönergeler sunuyor.",
+  "Keşifsel teste daha fazla paydaşı dâhil etmeliyiz.",
+  "Her test temel gereksinimleri karşılamalıdır.",
+  "Test planı gerçek müşteri senaryolarına dayanıyor.",
+  "Loglara göre cihaz iki kez yeniden başlatıldı.",
+  "Keşifsel test, beklenmedik sorunları bulmamıza yardımcı olur.",
+  "Test otomasyonu, tekrarlayan manuel işleri azaltır.",
+  "Her paydaş yararlı geri bildirim sağlayabilir.",
+  "Bilgi aktarımı, müşteriden edinilen bilgileri daha iyi testlere dönüştürür.",
+  "Teknik olmayan test katılımcıları için katılım eşiğini düşürmek istiyoruz.",
+  "Onaydan önce sürüm adayını test ettik.",
+  "Sorunları erken tespit etmek için günlük derlemeyi kullanıyoruz.",
+  "Başkalarının ayarları yeniden kullanabilmesi için cihaz profilini kaydedin.",
+  "Test başlamadan önce ön koşul sağlanmalıdır.",
+  "Araç, asgari gereksinimleri karşılamalıdır.",
+  "Paydaşlar kendi test akışlarını oluşturabilir.",
+  "Mevcut test adımlarını yeni işlem hattında yeniden kullanabiliriz.",
+  "En güncel test betikleri ortak bir kod deposunda saklanıyor.",
+  "Test altyapımız uzaktan çalıştırmayı destekliyor.",
+  "Bu yetenek, teknik olmayan kullanıcıların testleri çalıştırmasını sağlıyor.",
+  "Karşılaştırma, hangi derlemenin daha iyi çalıştığını gösteriyor.",
+  "Test çatısı esnek test akışlarını destekliyor.",
+  "Keşifsel testin kapsamını genişletmemiz gerekiyor.",
+  "Test sonuçlarını bir dosyaya dışa aktarabilirsiniz.",
+  "Doğrulama, güncellemenin doğru uygulandığını teyit eder.",
+  "Temel beklentimiz daha fazla paydaşı sürece dâhil etmek.",
+  "Web tabanlı test platformunun kullanılabilirliğini geliştirdik.",
+  "Bu sorunun görülme sıklığı eski cihazlarda daha yüksektir.",
+  "Bazı insanlar batıl inanç nedeniyle merdiven altından geçmekten kaçınır.",
+  "Bu sorun eski yazılım sürümlerinde yaygındır.",
+  "Büyükbabam kara kediler konusunda batıl inançlıdır.",
+  "Çocuk fırtına sırasında annesine sıkıca tutunmaya çalıştı.",
+  "Müşteri geciken teslimat hakkında şikâyette bulundu.",
+  "Bu koşullar altında sürümü ertelemeliyiz.",
+  "Şirketimizin katı bir güvenlik politikası var.",
 ];
 const LL_WORD_POS_OVERRIDES=Object.freeze({
   "ingredient":"n","struggling":"adj","strict":"adj",
@@ -2736,94 +2629,6 @@ function llInferWordPos(word){
 }
 NATIVE_USER_DATA.forEach((word,index)=>{word.exampleTr=word.exampleTr||NATIVE_EXAMPLE_TRANSLATIONS[index]||'';});
 NATIVE_USER_DATA.forEach(word=>{word.pos=llInferWordPos(word);});
-
-// Word-family consolidation v1: after positional translations are populated.
-const LL_WORD_FAMILY_GROUPS = {"carve": ["carved", "carving"], "bury": ["buried", "burial"], "abandon": ["abandoned"], "admit": ["admitted"], "struggle": ["struggling"], "prove": ["proven"], "lead to": ["led to"], "date back to": ["dates back"], "find out": ["be finding out"], "elaborate": ["elaborate on"], "excavate": ["excavation"], "settle": ["settler"], "mystery": ["mysterious"], "implement": ["implementation"], "consistent": ["consistency"], "assume": ["assumption"], "deliberate": ["deliberately"], "clap": ["clapped", "applaud", "applauded"]};
-const LL_WORD_FAMILY_ALIASES = new Map(Object.entries(LL_WORD_FAMILY_GROUPS).flatMap(([base,forms])=>forms.map(form=>[form,base])));
-const llFamilyKey = value => String(value||'').trim().toLowerCase();
-const LL_WORD_FAMILY_CONTENT = new Map();
-const LL_FAMILY_EXTRA_CONTENT = {"admit": {"en": "admit", "tr": "itiraf etmek / kabul etmek", "example": "The manager admitted that the plan had failed.", "exampleTr": "Yönetici planın başarısız olduğunu kabul etti.", "pos": "v"}, "admitted": {"en": "admitted", "tr": "itiraf etti / kabul etti", "example": "He admitted making a mistake during the meeting.", "exampleTr": "Toplantı sırasında bir hata yaptığını itiraf etti.", "pos": "v"}, "clap": {"en": "clap", "tr": "el çırpmak / alkışlamak", "example": "The audience clapped loudly at the end.", "exampleTr": "Seyirciler sonunda yüksek sesle alkışladı.", "pos": "v"}, "applaud": {"en": "applaud", "tr": "alkışlamak / takdir etmek / övmek", "example": "The fans applauded the players.", "exampleTr": "Taraftarlar oyuncuları alkışladı.", "pos": "v"}};
-for(const [base,forms] of Object.entries(LL_WORD_FAMILY_GROUPS)) {
-  const entries=[base,...forms].map(en=>NATIVE_USER_DATA.find(w=>llFamilyKey(w.en)===en)||LL_FAMILY_EXTRA_CONTENT[en]).filter(Boolean);
-  LL_WORD_FAMILY_CONTENT.set(base,entries.map(({en,tr,example,exampleTr,pos})=>({en,tr,example,exampleTr,pos})));
-}
-// Admit was in user saves, not the builtin pool; keep it available for fresh installs.
-if(!NATIVE_USER_DATA.some(w=>llFamilyKey(w.en)==='admit'))NATIVE_USER_DATA.push({...LL_FAMILY_EXTRA_CONTENT.admit,repetitions:0,interval:0,reviewCount:0,state:'learning'});
-if(!NATIVE_USER_DATA.some(w=>llFamilyKey(w.en)==='clap'))NATIVE_USER_DATA.push({...LL_FAMILY_EXTRA_CONTENT.clap,repetitions:0,interval:0,reviewCount:0,state:'learning'});
-for(let i=NATIVE_USER_DATA.length-1;i>=0;i--)if(LL_WORD_FAMILY_ALIASES.has(llFamilyKey(NATIVE_USER_DATA[i].en)))NATIVE_USER_DATA.splice(i,1);
-
-// Related-word reference panels only: no vocabulary or progress migration.
-const LL_RELATED_WORD_GROUPS = [{"drawbacks": "Belirli bir dezavantaj", "downside": "Bir durumun olumsuz tarafı"}, {"rarely": "Nadiren", "seldom": "Nadiren; biraz daha resmî", "hardly ever": "Neredeyse hiç", "almost never": "Neredeyse hiçbir zaman"}, {"furthermore": "Ek bir argüman sunar", "moreover": "Ek ve destekleyici bir argüman sunar", "in addition": "Ek bilgi verir", "on top of that": "Üstelik; daha konuşma dilinde"}, {"consequently": "Bir olayın sonucu", "therefore": "Mantıksal sonuç", "as a result": "Bir olayın sonucunda"}, {"come across": "Tesadüfen rastlamak; kişi veya şey", "run into": "Genellikle bir kişiyle tesadüfen karşılaşmak", "stumble upon": "Beklenmedik biçimde bir şey keşfetmek"}, {"consist of": "Bileşenlerden oluşmak", "be made up of": "Bileşenlerden meydana gelmek"}, {"suitable": "Amaca uygun", "appropriate": "Duruma veya kurala uygun", "fit for": "Belirli bir amaç için elverişli"}, {"suggest": "Öneri sunmak veya ima etmek", "propose": "Daha belirgin veya resmî öneri sunmak"}, {"figure out": "Düşünerek çözmek veya anlamak", "find out": "Bilgi edinmek veya öğrenmek"}, {"carry on": "Devam etmek", "keep doing something": "Bir eylemi sürdürmek"}, {"flee": "Tehlikeden kaçmak", "run away": "Kaçıp uzaklaşmak"}, {"rely on": "Güvenmek veya bel bağlamak", "depend on": "Bağlı olmak veya güvenmek"}, {"rectify": "Bir hatayı düzeltmek", "work out": "Bir çözüm bulmak; başka anlamları da vardır"}, {"roughly": "Yaklaşık olarak", "basically": "Temelde, esasen; yaklaşık demek değildir"}, {"hilarious": "Çok komik", "mind-blowing": "Hayret verici; komik olmak zorunda değil"}, {"consecutively": "Kesintisiz art arda", "sequentially": "Belirli bir sırayla"}, {"however": "Ancak; karşıtlık", "nevertheless": "Buna rağmen", "though": "Her ne kadar veya gerçi"}, {"apart from that": "Bunun dışında", "besides": "Ayrıca veya bunun dışında"}, {"reach out": "İletişim başlatmak", "get back to someone": "Birine geri dönüş yapmak"}, {"look into": "Bir konuyu araştırmak", "examine": "Ayrıntılı incelemek"}, {"detect": "Tespit etmek", "notice": "Fark etmek"}, {"expose": "Gizli bir şeyi açığa çıkarmak veya maruz bırakmak", "revealed": "Ortaya çıkardı veya açıkladı", "uncovered": "Üstünü açtı veya ortaya çıkardı", "unearth": "Topraktan çıkarmak veya gizli bilgiyi ortaya çıkarmak"}, {"flaw": "Kusur veya zayıf nokta", "defect": "Ürün ya da sistemdeki kusur"}, {"hoax": "İnsanları kandıran uydurma olay", "scam": "Genellikle maddi çıkar amaçlı dolandırıcılık"}, {"bizarre": "Son derece tuhaf", "strange": "Garip veya alışılmadık", "awkward": "Rahatsız edici, beceriksiz veya elverişsiz"}, {"enigmatic": "Esrarengiz (sıfat)", "mystery": "Gizem (isim)"}, {"deceive": "Aldatmak", "contrive": "Bir şeyi planlayıp meydana getirmek; aldatma şart değil"}, {"convince": "İkna etmek", "encourage": "Cesaretlendirmek veya teşvik etmek"}, {"boost": "Artırmak veya güçlendirmek", "accelerate": "Hızlandırmak", "expand": "Genişletmek"}, {"cope with": "Zorlukla başa çıkmak", "deal with": "Bir konuyla ilgilenmek veya başa çıkmak"}, {"resilience": "Zorluktan sonra toparlanabilme", "robustness": "Olumsuz koşullarda sağlam kalabilme"}, {"constraint": "Kısıt veya sınır", "bottleneck": "Akışı yavaşlatan darboğaz"}, {"burden": "Taşınması zor yük", "responsibility": "Sorumluluk veya görev"}, {"allow": "İzin vermek (fiil)", "permission": "İzin (isim)"}, {"obligated": "Yükümlü", "be supposed to": "Yapması beklenmek veya gerekmek"}, {"harsh": "Sert veya ağır", "cruel": "Acımasız", "strict": "Kurallarda katı"}, {"insist": "Israr etmek", "require": "Gerektirmek veya şart koşmak"}, {"resemble": "Benzemek", "corresponding": "Karşılık gelen; benzer olmak şart değil"}, {"regret": "Pişmanlık duymak veya pişmanlık", "buyer's remorse": "Satın alma sonrası pişmanlık"}, {"anxiety": "Kaygı", "consternation": "Endişeyle karışık şaşkınlık"}, {"compliment": "İltifat etmek veya iltifat", "admire": "Hayranlık veya takdir duymak"}, {"insight": "Derin kavrayış", "intuition": "Sezgi"}, {"imply": "Dolaylı biçimde ima etmek", "suggest": "İma etmek veya öneride bulunmak"}, {"recap": "Özetlemek veya özet", "in short": "Kısacası; özet sunan ifade"}, {"overlook": "Gözden kaçırmak veya bazen görmezden gelmek", "turn a blind eye to": "Bilerek görmezden gelmek"}, {"ancient": "Çok eski veya antik", "prehistoric": "Yazılı tarih öncesine ait"}, {"ubiquitous": "Her yerde bulunan", "prevalent": "Yaygın, sık görülen"}, {"enclosure": "Çevrili alan veya yapı", "compound": "Çevrili yapı kompleksi (bu anlamıyla)"}, {"carve": "Oymak veya şekil vermek", "engrave": "Yüzeye yazı veya desen kazımak"}, {"purchase": "Satın almak veya satın alma", "pay": "Ödeme yapmak; satın almakla aynı eylem değildir"}];
-const LL_RELATED_WORD_INDEX = new Map();
-const LL_RELATED_WORD_CONTENT = new Map(NATIVE_USER_DATA.map(w=>[llFamilyKey(w.en),w]));
-for(const [key,w] of Object.entries({"ubiquitous": {"en": "ubiquitous", "tr": "her yerde bulunan / çok yaygın", "pos": "adj", "example": "The brand's logo has become ubiquitous in major cities.", "exampleTr": "Markanın logosu büyük şehirlerde her yerde görülür hâle geldi."}, "apart from that": {"en": "apart from that", "tr": "bunun dışında / onun dışında", "pos": "phrase", "example": "Apart from that, everything went well.", "exampleTr": "Bunun dışında her şey iyi gitti."}, "examine": {"en": "examine", "tr": "incelemek / muayene etmek", "pos": "v", "example": "The doctor examined my ankle after the match.", "exampleTr": "Doktor maçtan sonra ayak bileğimi muayene etti."}, "pay": {"en": "pay", "tr": "ödemek", "pos": "v", "example": "I paid for the tickets online.", "exampleTr": "Biletlerin ücretini internetten ödedim."}}))if(!LL_RELATED_WORD_CONTENT.has(key))LL_RELATED_WORD_CONTENT.set(key,w);
-for(const group of LL_RELATED_WORD_GROUPS){
-  for(const [key,note] of Object.entries(group)){
-    if(!LL_RELATED_WORD_INDEX.has(key))LL_RELATED_WORD_INDEX.set(key,[]);
-    LL_RELATED_WORD_INDEX.get(key).push(group);
-  }
-}
-function llRelatedWordHtml(card){
-  const key=llFamilyKey(card?.en);
-  const groups=LL_RELATED_WORD_INDEX.get(key)||[];
-  if(!groups.length)return '';
-  const others=new Map();
-  const ownNotes=new Set();
-  for(const group of groups){
-    ownNotes.add(group[key]);
-    for(const [other,note] of Object.entries(group))if(other!==key){
-      if(!others.has(other))others.set(other,new Set());
-      others.get(other).add(note);
-    }
-  }
-  const items=[...others].map(([other,notes])=>{
-    const w=LL_RELATED_WORD_CONTENT.get(other);
-    return `<div style="margin-top:8px"><b>${llEscape(w?.en||other)}</b>${w?.pos?` (${llEscape(w.pos)})`:''}${w?.tr?` — ${llEscape(w.tr)}`:''}<div>${llEscape([...notes].join(' / '))}</div>${w?.example?`<div class="ll-muted">${llEscape(w.example)}</div>`:''}${w?.exampleTr?`<div class="ll-muted">${llEscape(w.exampleTr)}</div>`:''}</div>`;
-  }).join('');
-  return `<div class="ll-answer-example"><span class="ll-answer-example-label">Benzer / ilişkili kelimeler</span><div><b>Kullanım farkı — ${llEscape(card.en)}:</b> ${llEscape([...ownNotes].join(' / '))}</div>${items}</div>`;
-}
-
-function llMergeWordFamilies(words){
-  if(!Array.isArray(words))return [];
-  const result=words.slice();
-  const counterFields=['reviewCount','wrongCount','normalMatchCount','mistakeReviewCount','specialQuizCount','rerollCount','studyReviewCount','totalExposureCount','normalMatchExposureCount','mistakeExposureCount','specialQuizExposureCount','rerollExposureCount','studyExposureCount'];
-  for(const [base,forms] of Object.entries(LL_WORD_FAMILY_GROUPS)){
-    const members=result.filter(w=>w?.source==='user'&&[base,...forms].includes(llFamilyKey(w.en)));
-    if(!members.length)continue;
-    const primary=members.find(w=>llFamilyKey(w.en)===base)||members[0];
-    const native=NATIVE_USER_DATA.find(w=>llFamilyKey(w.en)===base);
-    let progress=wordProgress(primary);
-    if(members.length>1 && !Number.isFinite(Number(primary.newWordCorrectCount)))primary.newWordCorrectCount=progress;
-    const aliases=new Set(primary.mergedWordIds||[]);
-    const archive=Array.isArray(primary.mergedWordHistory)?primary.mergedWordHistory.slice():[];
-    for(const w of members){if(w===primary)continue; if(w.id===primary.id||aliases.has(w.id))continue;
-      archive.push({...w}); if(w.id)aliases.add(w.id); for(const id of w.mergedWordIds||[])aliases.add(id);
-      for(const f of counterFields)if(w[f]!=null||primary[f]!=null)primary[f]=(Number(primary[f])||0)+(Number(w[f])||0);
-      // The strongest verified learning level survives, but two partial cards do not automatically become mastered.
-      primary.newWordCorrectCount=Math.max(progress,wordProgress(w)); progress=primary.newWordCorrectCount;
-      for(const f of ['repetitions','interval','ef'])if(w[f]!=null)primary[f]=Math.min(Number(primary[f])||0,Number(w[f])||0);
-      for(const f of ['addedAt','firstExposureAt','statsTrackingStartedAt','nextReview'])if(w[f]&&(!primary[f]||w[f]<primary[f]))primary[f]=w[f];
-      for(const f of ['lastReviewed','lastAnswerAt','lastExposureAt'])if(w[f]&&(!primary[f]||w[f]>primary[f])){primary[f]=w[f];if(f==='lastAnswerAt')primary.lastAnswerSource=w.lastAnswerSource;if(f==='lastExposureAt'){primary.lastExposureSource=w.lastExposureSource;primary.lastExposureEventKey=w.lastExposureEventKey;}}
-      primary.isActiveMistake=!!(primary.isActiveMistake||w.isActiveMistake);
-      for(const [f,dir] of [['learningNextExposure','learningNextAskTrToEn'],['mistakeNextExposure','mistakeAskTrToEn']])if(w[f]!=null&&(primary[f]==null||Number(w[f])<Number(primary[f]))){primary[f]=w[f];primary[dir]=w[dir];}
-    }
-    function wordProgress(w){const x=w.newWordCorrectCount;return Math.max(0,Math.min(5,x!=null&&Number.isFinite(Number(x))?Number(x):Number(w.reviewCount)||0));}
-    if(progress>=5){delete primary.learningNextExposure;delete primary.learningNextAskTrToEn;}
-    if(!primary.isActiveMistake){delete primary.mistakeNextExposure;delete primary.mistakeAskTrToEn;}
-    primary.en=base;
-    if(native){for(const f of ['tr','example','exampleTr','pos'])primary[f]=native[f];}
-    if(aliases.size)primary.mergedWordIds=[...aliases];
-    if(archive.length)primary.mergedWordHistory=archive;
-    for(const w of members)if(w!==primary)result.splice(result.indexOf(w),1);
-  }
-  return result;
-}
-function llReconcileFamilyCycle(state,words){
-  if(!state)return;
-  const lookup=new Map();for(const w of words||[])for(const id of w.mergedWordIds||[])lookup.set(id,w.id);
-  for(const key of ['usedWords','recentQuizWords'])if(Array.isArray(state[key]))state[key]=[...new Set(state[key].map(id=>lookup.get(id)||id))];
-}
-
 
 // 2026 WORLD CUP TEAMS & GROUPS (Görsel referanslı 12 Grup)
 const WC_TEAMS = [
@@ -3679,7 +3484,7 @@ function renderLexiconLeagueLanding(){
   llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel">
     <div class="ll-topbar"><div class="ll-brand"><div class="ll-brand-mark">🎲⚽</div><div><div class="ll-title">Lexicon <em>League</em></div><div class="ll-muted">Kelime öğrenme + zar düellosu + menajerlik RPG</div></div></div><button class="ll-btn" onclick="llGoMainMenu()">← Ana Menü</button></div>
     <div class="ll-grid"><div class="ll-card"><div class="ll-card-title">Lig Anayasası</div>
-      <div class="ll-sub">18 takım, çift devreli 34 hafta. Her maç öncesi 15 kelime; doğru kelime başına 5 AP. Zarlar mevkileri temsil eder ve yıldız seviyesi yalnızca atış aralığını belirler.</div>
+      <div class="ll-sub">18 takım, çift devreli 34 hafta. Her maç öncesi 10 kelime; doğru kelime başına 5 AP. Zarlar mevkileri temsil eder ve yıldız seviyesi yalnızca atış aralığını belirler.</div>
       <div class="ll-metrics"><div class="ll-metric"><strong>18</strong><span>Takım</span></div><div class="ll-metric"><strong>34</strong><span>Hafta</span></div><div class="ll-metric"><strong>300</strong><span>Kart</span></div><div class="ll-metric"><strong>3</strong><span>Zar</span></div></div>
       <div class="ll-notice"><b>Ham zar aralıkları:</b> 1★ = 1-4, 2★ = 1-5, 3★ = 2-6, 4★ = 3-6, 5★ = 4-6. Sınav ve kart bonusları ham sonucu aralığın üzerine çıkarabilir. Takım gücünden kendiliğinden sanal gol gelmez.</div>
     </div><div class="ll-card"><div class="ll-card-title">Kariyer</div>
@@ -3750,11 +3555,11 @@ function llRenderDashboard(){
     <div class="ll-topbar"><div class="ll-brand"><div class="ll-brand-mark">${llTeamLogo(def,'brand')}</div><div><div class="ll-title">${llEscape(s.playerTeam)}</div><div class="ll-muted">Sezon ${s.season} · ${s.week}. Hafta / 34</div></div></div><div class="ll-actions"><button class="ll-btn" onclick="llRenderStandings()">📊 Lig Tablosu</button><button class="ll-btn" onclick="llGoMainMenu()">Ana Menü</button></div></div>
     <div class="ll-metrics"><div class="ll-metric"><strong>${s.ap}</strong><span>AP</span></div><div class="ll-metric"><strong>${s.lp}</strong><span>LP</span></div><div class="ll-metric"><strong>${llStars(team.stars)}</strong><span>Yıldız</span></div><div class="ll-metric"><strong>${llSortTable().findIndex(x=>x.team===s.playerTeam)+1}.</strong><span>Sıra</span></div></div>
     <div class="ll-grid"><div><div class="ll-card"><div class="ll-card-title">Sıradaki Maç</div><div class="ll-next-match"><div class="ll-club"><div class="ll-club-icon">${llTeamLogo(def,'match')}</div><b>${llEscape(s.playerTeam)}</b><div class="ll-stars">${llStars(team.stars)}</div></div><div class="ll-vs">${fixture.neutral?'NÖTR':isHome?'EV':'DEP'}<br>VS</div><div class="ll-club"><div class="ll-club-icon">${llTeamLogo(oppDef,'match')}</div><b>${llEscape(opponentName)}</b><div class="ll-stars">${llStars(opp.stars)}</div>${llOpponentIcons(opponentName)}</div></div>
-      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px"><button class="ll-btn primary" onclick="llStartMatchPreparation()">15 Kelimelik Maça Başla</button>${transferOpen?`<button class="ll-btn gold" onclick="llRenderShop()">🛒 ${s.week}. Hafta Transfer Merkezi</button>`:''}</div></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px"><button class="ll-btn primary" onclick="llStartMatchPreparation()">10 Kelimelik Maça Başla</button>${transferOpen?`<button class="ll-btn gold" onclick="llRenderShop()">🛒 ${s.week}. Hafta Transfer Merkezi</button>`:''}</div></div>
       <div class="ll-card" style="margin-top:16px"><div class="ll-card-title">Kadro ve Yetenekler</div><div class="ll-squad">${LL_POSITIONS.map(pos=>`<div class="ll-slot"><div class="ll-slot-head"><span class="ll-position">${LL_POSITION_ICONS[pos]} ${pos}</span><span class="ll-die-mini star${team.stars}">${llRangeText(team.stars)}</span></div>${llCardHtml(team.cards[pos],s.playerTeam)}</div>`).join('')}</div>
       <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px">${upgradeCost?`<button class="ll-btn" onclick="llUpgradeStars()">Yıldızı Yükselt · ${upgradeCost} LP</button><span class="ll-muted">${team.stars}★ → ${team.stars+1}★</span>`:`<span class="ll-notice">Takım maksimum 6 yıldıza ulaştı.</span>`}</div></div></div>
       <div><div class="ll-card"><div class="ll-card-title">Son Sonuçlar</div>${recent.length?`<div class="ll-result-list">${recent.map(r=>`<div class="ll-result-row"><span>${llEscape(r.home)}</span><b>${r.homeGoals}-${r.awayGoals}</b><span>${llEscape(r.away)}</span></div>`).join('')}</div>`:`<div class="ll-muted">Henüz maç oynanmadı.</div>`}</div>
-      <div class="ll-card" style="margin-top:16px"><div class="ll-card-title">Ekonomi</div><div class="ll-sub">Doğru kelime: <b>5 AP</b><br>Galibiyet: <b>50 LP</b><br>Beraberlik: <b>20 LP</b><br>Mağlubiyet: <b>5 LP</b><br>15/15: ayrıca <b>10 LP + maçlık +1 ve 1 reroll</b><br>13/15 veya 14/15: <b>1 reroll</b></div></div></div></div>
+      <div class="ll-card" style="margin-top:16px"><div class="ll-card-title">Ekonomi</div><div class="ll-sub">Doğru kelime: <b>5 AP</b><br>Galibiyet: <b>50 LP</b><br>Beraberlik: <b>20 LP</b><br>Mağlubiyet: <b>5 LP</b><br>10/10: ayrıca <b>10 LP + maçlık +1</b><br>9/10: <b>1 reroll</b></div></div></div></div>
   </div></div>`;
 }
 function llUpgradeStars(){
@@ -3775,7 +3580,6 @@ function llRenderStandings(){
 // Yeni kelime öğrenme katmanı. Ana 533 kelimelik döngü korunur; yeni/yanlış
 // kelimeler kontrollü aralıklarla ek tekrar önceliği alır.
 const LL_CORE_RECENT_QUIZ_WORD_LIMIT=30;
-const LL_NORMAL_MATCH_WORD_COUNT=15;
 const LL_NEW_WORD_CORRECT_TARGET=5;
 const LL_NEW_WORD_REVIEW_GAPS=[20,30,45,60];
 const LL_MISTAKE_REVIEW_GAP=12;
@@ -3854,90 +3658,53 @@ function llMarkFirstExposure(word){
   }catch(error){try{globalThis.llQuizDiagnostic?.('first_exposure_save_error',{wordId:word.id||null,message:String(error?.message||error)});}catch{}}
   return true;
 }
-function llPickQuizWords(count=LL_NORMAL_MATCH_WORD_COUNT){
+function llPickQuizWords(count=10){
   const words=loadUserWords();if(!words.length)return [];
   const target=Math.min(count,words.length),state=lexLeague.state;
-  if(!Array.isArray(state.usedWords))state.usedWords=[];
-  if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
-  const recent=new Set(state.recentQuizWords.slice(-LL_CORE_RECENT_QUIZ_WORD_LIMIT));
-  const sequence=llCurrentWordExposureSeq();
-  const picked=new Set(),queue=[];
-  const pending=llPriorityIntroductionOrder(words.filter(llNeedsPriorityIntroduction)).reverse();
-  // Normal 15 soru: 3 ilk tanıtım + 7 zamanı gelmiş tekrar + 5 normal döngü.
-  // İlk tanıtım kalmadığında 10 tekrar + 5 normal döngüye geçilir.
-  // Bağımsız 12 soruluk özel sınavlar eski 3 + 4 + 5 dağılımını korur.
-  // Tarihi gelmemiş kelimeleri sırf kontenjan dolsun diye erken tekrarlamayız.
-  const introQuota=(target===LL_NORMAL_MATCH_WORD_COUNT||target===12)?Math.min(3,pending.length):0;
-  const introWords=pending.slice(0,introQuota);
-  const introIds=new Set(introWords.map(w=>w.id));
-  const pendingIds=new Set(pending.map(w=>w.id));
-  const dueInfo=(word)=>{
-    const learning=llNewWordCorrectCount(word)<LL_NEW_WORD_CORRECT_TARGET&&Number.isFinite(Number(word.learningNextExposure))&&word.learningNextExposure!=null&&Number(word.learningNextExposure)<=sequence;
-    const mistake=word.mistakeNextExposure!=null&&Number.isFinite(Number(word.mistakeNextExposure))&&Number(word.mistakeNextExposure)<=sequence;
-    return {learning,mistake,dueAt:Math.min(learning?Number(word.learningNextExposure):Infinity,mistake?Number(word.mistakeNextExposure):Infinity)};
+  if(!Array.isArray(state.usedWords))state.usedWords=[];if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
+  const used=new Set(state.usedWords),recent=new Set(state.recentQuizWords.slice(-LL_CORE_RECENT_QUIZ_WORD_LIMIT));
+  const choose=(pool,needed,blocked,allowCooldownFallback=false)=>{
+    const fresh=llShuffle(pool.filter(w=>!blocked.has(w.id)&&!recent.has(w.id))).slice(0,needed);
+    if(fresh.length>=needed||!allowCooldownFallback)return fresh;
+    const freshIds=new Set(fresh.map(w=>w.id));
+    return [...fresh,...llShuffle(pool.filter(w=>!blocked.has(w.id)&&!freshIds.has(w.id))).slice(0,needed-fresh.length)];
   };
-  const due=words.filter(w=>!pendingIds.has(w.id)&&!introIds.has(w.id)&& (dueInfo(w).learning||dueInfo(w).mistake))
-    .sort((a,b)=>{
-      const A=dueInfo(a),B=dueInfo(b);
-      // Geciken hatalar önce, ardından en uzun süredir bekleyen kelimeler.
-      if(A.mistake!==B.mistake)return A.mistake?-1:1;
-      if(A.dueAt!==B.dueAt)return A.dueAt-B.dueAt;
-      return String(a.id).localeCompare(String(b.id));
-    });
-  const reviewQuota=target===LL_NORMAL_MATCH_WORD_COUNT?10-introQuota:target===12?7-introQuota:0;
-  const take=(pool,number,withRecentFallback=true)=>{
-    const available=pool.filter(w=>!picked.has(w.id));
-    const fresh=available.filter(w=>!recent.has(w.id));
-    const chosen=fresh.slice(0,number);
-    if(withRecentFallback&&chosen.length<number)chosen.push(...available.filter(w=>recent.has(w.id)).slice(0,number-chosen.length));
-    chosen.forEach(w=>picked.add(w.id));return chosen;
-  };
-  // Tanıtımlar her sınavda ilerler; yeni eklemeler eski bekleyenleri geriye itmez.
-  const intros=take(introWords,introQuota);
-  const reviews=take(due,reviewQuota);
-  // Normal döngü yeni kelime ilk-tanıtım kuyruğunu atlamaz ve planlı tekrarlarla
-  // aynı sınavda çakışmaz; eski usedWords döngüsü aynen korunur.
-  const core=words.filter(w=>!pendingIds.has(w.id)&&!picked.has(w.id));
-  const otherCore=core.filter(w=>!dueInfo(w).learning&&!dueInfo(w).mistake);
-  let used=new Set(state.usedWords);
-  const coreNeed=target-intros.length-reviews.length;
-  const normal=[],normalResetIndices=new Set();
-  const drawCore=(pool,needed,afterReset=false)=>{
-    const ordered=llShuffle(pool.filter(w=>!picked.has(w.id)&&!used.has(w.id)));
-    const selected=take(ordered,needed);
-    if(afterReset&&selected.length)normalResetIndices.add(normal.length);
-    normal.push(...selected);
-  };
-  drawCore(otherCore,coreNeed);
-  if(normal.length<coreNeed)drawCore(core,coreNeed-normal.length);
-  if(normal.length<coreNeed){
-    used=new Set();
-    drawCore(otherCore,coreNeed-normal.length,true);
-    if(normal.length<coreNeed)drawCore(core,coreNeed-normal.length,true);
-  }
-  // Küçük kelime havuzlarında döngü/planlama kısıtları sınavı eksiltmesin.
-  if(intros.length+reviews.length+normal.length<target){
-    const remaining=llShuffle(words.filter(w=>!picked.has(w.id)));
-    normal.push(...take(remaining,target-intros.length-reviews.length-normal.length));
-  }
-  const makeRef=(w,kind,index)=>{
-    const info=dueInfo(w);
-    const direction=kind==='review'?(info.mistake?w.mistakeAskTrToEn:w.learningNextAskTrToEn):undefined;
-    return {id:w.id,askTrToEn:typeof direction==='boolean'?direction:Math.random()>.5,
-      introPriority:kind==='intro',learningPriority:kind==='review'&&info.learning,
-      mistakePriority:kind==='review'&&info.mistake,
-      cycleStart:kind==='normal'&&normalResetIndices.has(index)};
-  };
-  // İlk tanıtımları ve tekrarları seçilen soru sayısına eşit aralıklarla dağıt.
-  const special=[...intros.map(w=>makeRef(w,'intro',0)),...reviews.map(w=>makeRef(w,'review',0))];
-  const normalRefs=normal.map((w,i)=>makeRef(w,'normal',i));
-  if(!special.length)return normalRefs.slice(0,target);
-  let sp=0,np=0;
-  for(let i=0;i<target;i++){
-    const placeSpecial=sp<special.length&&Math.floor((i+1)*special.length/target)>Math.floor(i*special.length/target);
-    if(placeSpecial)queue.push(special[sp++]);
-    else if(np<normalRefs.length)queue.push(normalRefs[np++]);
-    else if(sp<special.length)queue.push(special[sp++]);
+
+  const pending=target===10?llPriorityIntroductionOrder(words.filter(llNeedsPriorityIntroduction)):[];
+  const introduced=target===10?words.filter(word=>!llNeedsPriorityIntroduction(word)):words;
+  // Yerleşik havuzda 10 soruluk ana sınavın kontrollü hedefi NET 5 yeni
+  // kelimedir: 5 normal döngü kelimesi + en son eklenen 5 ilk-tanıtım kelimesi.
+  // 5'ten az bekleyen yeni kelime varsa olmayan kelimeyi tekrar ederek doldurmayız;
+  // mevcut bekleyenlerin tamamı kullanılır. Fresh kurulumda yeterli normal havuz
+  // yoksa sınavı kilitlememek için eski genel seçim davranışı korunur.
+  const desiredIntroCount=target===10?Math.min(5,pending.length):0;
+  const canInjectIntroductions=target===10&&desiredIntroCount>0&&introduced.length>=target-desiredIntroCount;
+  const priorities=canInjectIntroductions?pending.slice(0,desiredIntroCount):[];
+  const priorityIds=new Set(priorities.map(word=>word.id));
+  const selectable=priorities.length?[...introduced,...priorities]:words;
+  const closingPool=selectable.filter(w=>!used.has(w.id));
+  let closing=[];
+  if(priorities.length){
+    const normalClosing=choose(closingPool.filter(word=>!priorityIds.has(word.id)),target-priorities.length,new Set(),true);
+    // 5 yeni kelime mevcutsa 2., 4., 6., 8. ve 10. sorulara dağıt.
+    // Daha az bekleyen varsa sınav boyunca mümkün olduğunca aralıklı yerleştir.
+    const introSlots=priorities.length===5?[1,3,5,7,9]:priorities.length===4?[1,3,6,8]:priorities.length===3?[1,4,7]:priorities.length===2?[2,6]:[3];
+    let normalIndex=0,introIndex=0;
+    for(let position=0;position<target&&(normalIndex<normalClosing.length||introIndex<priorities.length);position++){
+      if(introSlots.includes(position)&&introIndex<priorities.length)closing.push(priorities[introIndex++]);
+      else if(normalIndex<normalClosing.length)closing.push(normalClosing[normalIndex++]);
+      else if(introIndex<priorities.length)closing.push(priorities[introIndex++]);
+    }
+    while(normalIndex<normalClosing.length)closing.push(normalClosing[normalIndex++]);
+    while(introIndex<priorities.length)closing.push(priorities[introIndex++]);
+  }else closing=choose(closingPool,target,new Set(),true);
+
+  const queue=closing.map(w=>({id:w.id,askTrToEn:Math.random()>.5,cycleStart:false,introPriority:priorityIds.has(w.id)}));
+  if(queue.length<target){
+    const chosenIds=new Set(queue.map(ref=>ref.id));
+    let nextCycle=choose(selectable,target-queue.length,chosenIds,false);
+    if(nextCycle.length<target-queue.length)nextCycle=choose(selectable,target-queue.length,chosenIds,true);
+    nextCycle.slice(0,target-queue.length).forEach((w,index)=>queue.push({id:w.id,askTrToEn:Math.random()>.5,cycleStart:index===0,introPriority:priorityIds.has(w.id)}));
   }
   return queue;
 }
@@ -3954,8 +3721,8 @@ function llStartMatchPreparation(){
   fcQueue=[];
   const fixture=typeof llPlayerFixture==='function'?llPlayerFixture():null;
   if(!fixture){alert('Sıradaki maç bulunamadı. Dashboarda dönüp fikstürün yeniden oluşturulmasını bekle.');return;}
-  const queue=llPickQuizWords(LL_NORMAL_MATCH_WORD_COUNT);
-  if(queue.length<LL_NORMAL_MATCH_WORD_COUNT){alert(`Maç için en az ${LL_NORMAL_MATCH_WORD_COUNT} kelime gerekiyor. Kullanılabilir kelime: ${queue.length}. Ana menüden “Hata Kaydını İndir” dosyasını gönder.`);return;}
+  const queue=llPickQuizWords(10);
+  if(queue.length<10){alert(`Maç için en az 10 kelime gerekiyor. Kullanılabilir kelime: ${queue.length}. Ana menüden “Hata Kaydını İndir” dosyasını gönder.`);return;}
   lexLeague.quiz={queue,index:0,correct:0,revealed:false,committed:false,recoveredWords:0,recoveryBonus:0,skipped:false,wordTrackingVersion:2,fixture:{...fixture}};
   llRenderLeagueQuiz();
 }
@@ -3981,11 +3748,11 @@ function llRenderLeagueQuiz(){
   const exampleHtml=example?llExampleSentenceHtml(word,example,`league-${q.index}-${word.id}`):'';
   const questionHtml=ref.askTrToEn?llEscape(question):`<div class="pronounce-line"><span>${llEnglishWordHtml(word,question)}</span>${llPronounceButton(word.en)}</div>`;
   const answerHtml=ref.askTrToEn?`<div class="pronounce-line"><span>${llEnglishWordHtml(word,answer)}</span>${llPronounceButton(word.en)}</div>`:llEscape(answer);
-  // Normal 15 kelimelik sinavda ornek cumlede cevap gizlenmisse, cevap acilinca
+  // Normal 10 kelimelik sinavda ornek cumlede cevap gizlenmisse, cevap acilinca
   // kelimenin cumle icindeki tam Ingilizce kullanimini da goster.
   const answerExampleHtml=q.revealed?llFullExampleSentenceHtml(word):'';
   const pct=(q.index/q.queue.length)*100;
-  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"${nationalTheme?` data-ll-national-theme="${llEscape(nationalTheme)}"`:''}><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Maç Öncesi <em>Sınav</em></div><div class="ll-muted">${q.index+1}/${q.queue.length} · Her doğru ${llQuizApPerWord()} AP · Önceki hatayı düzeltme +3 AP</div></div><div class="ll-stars">Doğru: ${q.correct}${q.recoveredWords?` · Geri kazanım: ${q.recoveredWords}`:''}</div></div><div class="ll-progress"><div style="width:${pct}%"></div></div>
+  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"${nationalTheme?` data-ll-national-theme="${llEscape(nationalTheme)}"`:''}><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Maç Öncesi <em>Sınav</em></div><div class="ll-muted">${q.index+1}/10 · Her doğru ${llQuizApPerWord()} AP · Önceki hatayı düzeltme +3 AP</div></div><div class="ll-stars">Doğru: ${q.correct}${q.recoveredWords?` · Geri kazanım: ${q.recoveredWords}`:''}</div></div><div class="ll-progress"><div style="width:${pct}%"></div></div>
   <div class="ll-question" onclick="llRevealQuiz()"><div><div class="ll-position">${ref.askTrToEn?'TÜRKÇE → İNGİLİZCE':'İNGİLİZCE → TÜRKÇE'}</div><div class="ll-question-word">${questionHtml}</div>${exampleHtml}${q.revealed?`<div class="ll-answer">${answerHtml}${answerExampleHtml}</div>`:`<div class="ll-muted" style="margin-top:25px">Cevabı açmak için karta tıkla</div>`}</div></div>
   <div class="ll-quiz-actions" style="${q.revealed?'':'opacity:.35;pointer-events:none'}"><button type="button" class="ll-btn danger" data-quiz-answer="unknown" onclick="llRateLeagueQuiz(false)">✗ Bilmiyorum</button><button type="button" class="ll-btn primary" data-quiz-answer="known" onclick="llRateLeagueQuiz(true)">✓ Bildim</button></div><button class="ll-btn" style="width:100%;margin-top:10px" onclick="llSkipLeagueQuiz()">Geç · ${q.index} cevap üzerinden puanı al ve maça devam et</button></div></div>`;
   markNewWordFrame(word,llArea().querySelector('.ll-question'));
@@ -4053,13 +3820,15 @@ function llRateLeagueQuiz(correct){
 function llFinishLeagueQuiz(){
   const q=lexLeague.quiz;if(!q||q.committed)return;q.committed=true;
   const baseAp=q.correct*5,recoveryAp=Number(q.recoveryBonus||0),ap=baseAp+recoveryAp;lexLeague.state.ap+=ap;
-  const completed=!q.skipped&&q.index>=q.queue.length;let reward='none';if(completed&&q.correct===q.queue.length){reward='perfect';lexLeague.state.lp+=10;}else if(completed&&q.correct>=q.queue.length-((q.queue.length===LL_NORMAL_MATCH_WORD_COUNT||q.queue.length===12)?2:1))reward='reroll';
+  const completed=!q.skipped&&q.index>=q.queue.length;
+  if (completed) incrementDailyWordMatchProgress();
+  let reward='none';if(completed&&q.correct===10){reward='perfect';lexLeague.state.lp+=10;}else if(completed&&q.correct===9)reward='reroll';
   q.baseApEarned=baseAp;q.recoveryApEarned=recoveryAp;q.apEarned=ap;q.reward=reward;llSave();llRenderQuizReward();
 }
 function llRenderQuizReward(){
   const q=lexLeague.quiz;
-  const answered=Number.isFinite(q.totalAnswered)?q.totalAnswered:q.index,completed=!q.skipped&&answered>=q.queue.length,recoveryAp=Number(q.recoveryApEarned||0),text=(q.skipped?`${answered} soru cevaplandı; yalnızca bu cevapların AP kazancı işlendi. Cevaplanmayan kelimeler kullanılmış sayılmadı ve sonraki maçlarda yeniden gelebilir; yakın tekrar koruması, yeterli başka kelime varsa hemen peş peşe gelmelerini engeller.`:(completed&&q.correct===q.queue.length)?'Kusursuz! +10 LP, seçtiğin mevkiye maçlık +1 ve ayrıca 1 reroll kazandın.':(completed&&q.reward==='reroll')?'Formdasın! Maç içinde bir zarını yeniden atabileceksin.':'Taktik ödülü yok; AP kazancın kasaya işlendi.')+(recoveryAp?` Daha önce yanlış bildiğin ${q.recoveredWords} kelimeyi düzelttiğin için ayrıca +${recoveryAp} AP aldın.`:'');
-  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div style="font-size:52px">${completed&&q.correct===q.queue.length?'🏆':completed&&q.reward==='reroll'?'🎯':q.skipped?'⏭️':'📚'}</div><div class="quiz-start-title" style="margin-top:8px">${q.correct}/${answered} <em>Doğru</em></div><div class="ll-metrics" style="grid-template-columns:${recoveryAp?'repeat(3,1fr)':'1fr 1fr'};max-width:${recoveryAp?'600px':'420px'};margin:18px auto"><div class="ll-metric"><strong>+${q.apEarned}</strong><span>Toplam AP</span></div>${recoveryAp?`<div class="ll-metric"><strong>+${recoveryAp}</strong><span>Hata Geri Kazanım AP</span></div>`:''}<div class="ll-metric"><strong>${completed&&q.correct===q.queue.length?'+10':'0'}</strong><span>LP</span></div></div><div class="ll-notice" style="text-align:left">${text}</div>
+  const answered=Number.isFinite(q.totalAnswered)?q.totalAnswered:q.index,completed=!q.skipped&&answered>=q.queue.length,recoveryAp=Number(q.recoveryApEarned||0),text=(q.skipped?`${answered} soru cevaplandı; yalnızca bu cevapların AP kazancı işlendi. Cevaplanmayan kelimeler kullanılmış sayılmadı ve sonraki maçlarda yeniden gelebilir; yakın tekrar koruması, yeterli başka kelime varsa hemen peş peşe gelmelerini engeller.`:q.correct===10?'Kusursuz! +10 LP, seçtiğin mevkiye maçlık +1 ve ayrıca 1 reroll kazandın.':q.correct===9?'Formdasın! Maç içinde bir zarını yeniden atabileceksin.':'Taktik ödülü yok; AP kazancın kasaya işlendi.')+(recoveryAp?` Daha önce yanlış bildiğin ${q.recoveredWords} kelimeyi düzelttiğin için ayrıca +${recoveryAp} AP aldın.`:'');
+  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div style="font-size:52px">${completed&&q.correct===10?'🏆':completed&&q.correct===9?'🎯':q.skipped?'⏭️':'📚'}</div><div class="quiz-start-title" style="margin-top:8px">${q.correct}/${answered} <em>Doğru</em></div><div class="ll-metrics" style="grid-template-columns:${recoveryAp?'repeat(3,1fr)':'1fr 1fr'};max-width:${recoveryAp?'600px':'420px'};margin:18px auto"><div class="ll-metric"><strong>+${q.apEarned}</strong><span>Toplam AP</span></div>${recoveryAp?`<div class="ll-metric"><strong>+${recoveryAp}</strong><span>Hata Geri Kazanım AP</span></div>`:''}<div class="ll-metric"><strong>${completed&&q.correct===10?'+10':'0'}</strong><span>LP</span></div></div><div class="ll-notice" style="text-align:left">${text}</div>
   ${q.reward==='plusOne'||q.reward==='perfect'?`<div class="ll-card-title" style="margin-top:20px">+1 Uygulanacak Zarı Seç</div><div class="ll-squad">${LL_POSITIONS.map(pos=>`<button class="ll-team-option" onclick="llBeginMatch('${pos}')"><div class="ll-team-name">${LL_POSITION_ICONS[pos]} ${pos}</div><div class="ll-range">Bu maç zar sonucuna +1${q.reward==='perfect'?' · 1 reroll ayrıca hazır':''}</div></button>`).join('')}</div>`:`<button class="ll-btn primary" style="margin-top:18px" onclick="llBeginMatch(null)">Zar Düellosuna Geç</button>`}
   </div></div>`;
 }
@@ -5004,11 +4773,8 @@ function llExampleSentenceHtml(card, shownExample, token='', compact=false) {
 // bütün kelime quizlerinde aynı görünümle gösterir.
 function llFullExampleSentenceHtml(card) {
   const fullExample = String(card?.example || '').trim();
-  const family=LL_WORD_FAMILY_CONTENT.get(llFamilyKey(card?.en))||[];
-  const details=family.filter(w=>llFamilyKey(w.en)!==llFamilyKey(card?.en));
-  const clapDetails=llFamilyKey(card?.en)==='clap'?`<div class="ll-answer-example"><span class="ll-answer-example-label">Fiil çekimi</span><b>Clap – Clapped – Clapped</b></div><div class="ll-answer-example"><span class="ll-answer-example-label">Benzer kelime</span><b>Applaud</b> (v) — ${llEscape(LL_FAMILY_EXTRA_CONTENT.applaud.tr)}<div class="ll-muted">${llEscape(LL_FAMILY_EXTRA_CONTENT.applaud.example)}</div><div class="ll-muted">${llEscape(LL_FAMILY_EXTRA_CONTENT.applaud.exampleTr)}</div><div><b>Kullanım farkı:</b> Clap fiziksel alkışlama hareketidir; applaud alkışlamak veya bir davranışı takdir etmek anlamına gelir.</div></div>`:'';
-  const familyHtml=clapDetails|| (details.length?`<div class="ll-answer-example"><span class="ll-answer-example-label">Kelime ailesi</span>${details.map(w=>`<div><b>${llEscape(w.en)}</b> (${llEscape(w.pos||'')}) — ${llEscape(w.tr)}${w.example?`<div class="ll-muted">${llEscape(w.example)}</div>`:''}${w.exampleTr?`<div class="ll-muted">${llEscape(w.exampleTr)}</div>`:''}</div>`).join('')}</div>`:'');
-  return (fullExample?`<div class="ll-answer-example"><span class="ll-answer-example-label">Cümle içinde</span>“${llEscape(fullExample)}”</div>`:'')+familyHtml+llRelatedWordHtml(card);
+  if (!fullExample) return '';
+  return `<div class="ll-answer-example"><span class="ll-answer-example-label">Cümle içinde</span>“${llEscape(fullExample)}”</div>`;
 }
 function toggleExampleTranslation(event, panelId) {
   event?.preventDefault();
@@ -5103,7 +4869,6 @@ function initDatabase() {
       word.pos = llInferWordPos(word);
     });
 
-    existingWords = llMergeWordFamilies(existingWords);
     const synchronizedPool = NATIVE_USER_DATA.map((w, idx) => {
       const foundMatch = existingWords.find(ex => ex.en.toLowerCase() === w.en.toLowerCase() && ex.source === 'user');
       if (foundMatch) {
@@ -5137,13 +4902,7 @@ function loadUserWords() {
   try {
     const allWords = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
     const userWords = allWords.filter(w => w && w.source === 'user');
-    if (userWords.length >= 10) {
-      const needsMerge=userWords.some(w=>LL_WORD_FAMILY_ALIASES.has(llFamilyKey(w.en)));
-      const merged=needsMerge?llMergeWordFamilies(userWords):userWords;
-      if(needsMerge)localStorage.setItem(DB_KEY,JSON.stringify([...allWords.filter(w=>w?.source!=='user'),...merged]));
-      llReconcileFamilyCycle(lexLeague?.state,merged);
-      return merged;
-    }
+    if (userWords.length >= 10) return userWords;
   } catch (e) { console.error(e); }
   if (LL_RUNTIME_WORD_FALLBACK.length < 10) {
     initDatabase();
@@ -5164,7 +4923,7 @@ function saveWordsToStorage(updatedWords) {
       return updated ? updated : w;
     });
     updatedWords.forEach(uw => { if(!mergedWords.find(mw => mw.id === uw.id)) mergedWords.push(uw); });
-    localStorage.setItem(DB_KEY, JSON.stringify(llMergeWordFamilies(mergedWords)));
+    localStorage.setItem(DB_KEY, JSON.stringify(mergedWords));
   } catch (e) {}
 }
 
@@ -5192,6 +4951,50 @@ function todayStr() {
   return d.toISOString().split('T')[0];
 }
 
+function getDailyWordMatchProgress() {
+  const meta = loadMeta();
+  const today = todayStr();
+  const saved = meta.dailyWordMatchGoal || null;
+  if (!saved || saved.date !== today) return { date: today, completed: 0 };
+  return { date: today, completed: Math.max(0, Math.min(DAILY_WORD_MATCH_GOAL, Number(saved.completed) || 0)) };
+}
+
+function setDailyWordMatchProgress(completed) {
+  const meta = loadMeta();
+  meta.dailyWordMatchGoal = { date: todayStr(), completed: Math.max(0, Math.min(DAILY_WORD_MATCH_GOAL, Number(completed) || 0)) };
+  saveMeta(meta);
+  return meta.dailyWordMatchGoal;
+}
+
+function incrementDailyWordMatchProgress() {
+  const progress = getDailyWordMatchProgress();
+  return setDailyWordMatchProgress(progress.completed + 1);
+}
+
+function countCompletedDailyWordMatch() {
+  if (!fcCountsForDailyGoal || fcQueue.length === 0 || fcIndex < fcQueue.length) return;
+  fcCountsForDailyGoal = false;
+  incrementDailyWordMatchProgress();
+}
+
+function dailyWordMatchWidgetHtml() {
+  const progress = getDailyWordMatchProgress();
+  const completed = progress.completed;
+  const percent = Math.round((completed / DAILY_WORD_MATCH_GOAL) * 100);
+  const remaining = Math.max(0, DAILY_WORD_MATCH_GOAL - completed);
+  return `
+    <div style="margin:16px auto 18px;max-width:420px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg, rgba(201,168,76,0.10), rgba(255,255,255,0.02));">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+        <div style="font-size:13px;color:var(--text);font-weight:600;">📆 Günlük Kelime Maçı Hedefi</div>
+        <div style="font-size:12px;color:var(--gold2);font-weight:700;">${completed} / ${DAILY_WORD_MATCH_GOAL}</div>
+      </div>
+      <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+        <div style="height:100%;width:${percent}%;background:linear-gradient(90deg, var(--gold), var(--gold2));border-radius:999px;transition:width .25s ease;"></div>
+      </div>
+      <div style="margin-top:7px;font-size:11px;color:var(--text2);text-align:right;">${remaining > 0 ? `${remaining} maç daha kaldı` : 'Bugünkü hedef tamamlandı 🎉'}</div>
+    </div>`;
+}
+
 function renderPreStart() {
   document.querySelector('.container')?.classList.remove('league-wide');
   if (typeof lexLeague !== 'undefined') lexLeague.active = false;
@@ -5206,6 +5009,7 @@ function renderPreStart() {
     <div class="quiz-start-card">
       <div class="quiz-start-title">Teste <em>Hazır</em> mısın?</div>
       <div class="quiz-count-badge">${userWords.length} Özel Kelime Yüklü</div>
+      ${dailyWordMatchWidgetHtml()}
 
       <div class="quiz-settings">
         <div class="quiz-settings-title">KAÇ KART ÇALIŞMAK İSTERSİNİZ?</div>
@@ -5277,8 +5081,6 @@ function renderWordList() {
         <div class="word-info">
           <div class="pronounce-line dictionary"><div class="word-en">${llEnglishWordHtml(w)}</div>${llPronounceButton(w.en,true)}</div><div class="word-tr">${llEscape(w.tr)}</div>
           ${w.example ? llExampleSentenceHtml(w,w.example,`dictionary-${w.id}`,true) : ''}
-          ${(LL_WORD_FAMILY_CONTENT.get(llFamilyKey(w.en))||[]).filter(f=>llFamilyKey(f.en)!==llFamilyKey(w.en)).map(f=>`<div class="word-tr">${llEscape(f.en)} (${llEscape(f.pos||'')}) — ${llEscape(f.tr)}</div>`).join('')}
-          ${llRelatedWordHtml(w)}
         </div>
         <div class="word-stats">
           <div class="w-stat"><span class="w-stat-val">${wTotal}</span><span class="w-stat-lbl">Tekrar</span></div>
@@ -5482,6 +5284,7 @@ function startDiceCupMatchWords() {
 }
 
 function showDiceCupWordSummary() {
+  countCompletedDailyWordMatch();
   diceCup.preMatchCorrect = fcCorrect;
   diceCup.preMatchTotal = fcTotal;
   const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
@@ -5953,7 +5756,7 @@ function renderDiceUclLanding() {
         36 kulüpten biri rastgele atanır. Lig aşamasında her torbadan iki farklı rakiple, toplam sekiz maç oynarsın.
       </p>
       <div class="dice-rule-box">
-        Her lig maçı 15 kelimeyle başlar. Ardından üçer zar atılır ve istediğin tek zarı 5/5 kelime sınavıyla bir kez reroll edebilirsin. İlk 8 direkt Son 16'ya, 9–24 play-off'a yükselir; 25–36 elenir.
+        Her lig maçı 10 kelimeyle başlar. Ardından üçer zar atılır ve istediğin tek zarı 5/5 kelime sınavıyla bir kez reroll edebilirsin. İlk 8 direkt Son 16'ya, 9–24 play-off'a yükselir; 25–36 elenir.
       </div>
       <div class="ucl-pot-grid">${pots}</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -6084,6 +5887,7 @@ function startDiceUclMatchWords() {
 }
 
 function showDiceUclWordSummary() {
+  countCompletedDailyWordMatch();
   diceUcl.preMatchCorrect = fcCorrect;
   diceUcl.preMatchTotal = fcTotal;
   const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
@@ -6701,6 +6505,7 @@ function showWCSummary() {
     return;
   }
 
+  countCompletedDailyWordMatch();
   let tableHTML = "";
   let actionButton = "";
 
@@ -6802,7 +6607,6 @@ function showWCSummary() {
 // soğuma mesafeli seçim. Havuz 12'den küçükse zorunlu tekrar en sona bırakılır.
 function llTakeSpacedLoopWords(words, count, loopState, options = {}) {
   const pool = (Array.isArray(words) ? words : []).filter(word => word && word.id);
-  llReconcileFamilyCycle(loopState,pool);
   const target = Math.min(Math.max(0, Number(count) || 0), pool.length);
   if (!target || !loopState) return [];
   if (!Array.isArray(loopState.usedWords)) loopState.usedWords = [];
@@ -6859,6 +6663,7 @@ function llMarkSpacedLoopWordShown(card, loopState) {
 
 function startFlashcard(onlyMistakes = false, limitOverride = null) {
   let pool = loadUserWords();
+  fcCountsForDailyGoal = true;
 
   const loopState = wc.active ? wc : (diceCup.active ? diceCup : (diceUcl.active ? diceUcl : null));
   
@@ -7015,6 +6820,9 @@ function rateFlashcard(cardId, quality) {
 function showFlashcardSummary() {
   const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
   const area = document.getElementById('flashcard-area');
+  const dailyProgress = fcCountsForDailyGoal && fcIndex >= fcQueue.length ? incrementDailyWordMatchProgress() : getDailyWordMatchProgress();
+  fcCountsForDailyGoal = false;
+  const dailyCompleted = Math.max(0, Math.min(DAILY_WORD_MATCH_GOAL, Number(dailyProgress.completed) || 0));
 
   area.innerHTML = `
     <div class="quiz-start-card">
@@ -7032,6 +6840,15 @@ function showFlashcardSummary() {
         <div style="text-align:center">
           <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold)">${accuracy}%</div>
           <div style="color:var(--text3);font-size:12px">Başarı Oranı</div>
+        </div>
+      </div>
+      <div style="margin: 0 auto 18px; max-width: 360px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.03);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+          <div style="font-size:12px;color:var(--text2);">Günlük kelime maçı hedefi</div>
+          <div style="font-size:12px;color:var(--gold2);font-weight:700;">${dailyCompleted} / ${DAILY_WORD_MATCH_GOAL}</div>
+        </div>
+        <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+          <div style="height:100%;width:${(dailyCompleted / DAILY_WORD_MATCH_GOAL) * 100}%;background:linear-gradient(90deg, var(--gold), var(--gold2));"></div>
         </div>
       </div>
       <div style="display:flex;gap:10px;justify-content:center">
@@ -7055,7 +6872,7 @@ document.addEventListener('keydown', e => {
 initDatabase();
 renderPreStart();
 </script>
-<script src="league-v2.js?v=20261123-15-word-normal"></script>
+<script src="league-v2.js?v=20260906-week-results-summary-v1"></script>
 <script src="save-backup-hardening.js?v=20260723-1"></script>
 <script src="manager-market.js?v=20261023-resume-signed-selection"></script>
 <script src="europe-knockout-center.js?v=20260916-bracket-integrity-v2"></script>
@@ -7068,13 +6885,13 @@ renderPreStart();
 <script src="multi-league-engine.js?v=20260906-reserve-save-repair-v2"></script>
 <script src="team-star-rebalance.js?v=20260729-1"></script>
 <script src="country-browser.js?v=20260803-2"></script>
-<script src="diagnostics.js?v=20261123-15-word-normal"></script>
+<script src="diagnostics.js?v=20260906-learning-priority-v1"></script>
 <script src="trophy-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
 <script src="competition-consistency.js?v=20260810-domestic-cup-country-source-1"></script>
 <script src="indexeddb-storage.js?v=20260811-season-bootstrap-v3"></script>
 <script src="die-upgrade-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
-<script src="club-facility-progression.js?v=20261123-15-word-normal"></script>
-<script src="competition-badge-dice.js?v=20261123-all-competitions-badge-3"></script>
+<script src="club-facility-progression.js?v=20260814-manager-achievement-1"></script>
+<script src="competition-badge-dice.js?v=20260810-club-owned-badge-1"></script>
 <script src="derby-achievements.js?v=20260831-reserve-promotion-v1"></script>
 <script src="achievement-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
 <script src="competition-achievements.js?v=20260810-competition-titles-1"></script>
@@ -7083,11 +6900,11 @@ renderPreStart();
 <script src="team-star-rise-report.js?v=20260806-1"></script>
 <script src="manager-job-market.js?v=20261023-persist-application-signing"></script>
 <script src="manager-profile-overview.js?v=20260804-2"></script>
-<script src="board-confidence-reputation.js?v=20261123-15-word-normal"></script>
+<script src="board-confidence-reputation.js?v=20260911-full-example-sentence-v1"></script>
 <script src="manager-offer-fit.js?v=20260831-reserve-promotion-v1"></script>
 <script src="europe-calendar-guard.js?v=20260905-national-europe-protection-v2"></script>
-<script src="legend-call.js?v=20261123-15-word-normal"></script>
-<script src="welcome-to-hell.js?v=20261123-15-word-normal"></script>
+<script src="legend-call.js?v=20260911-full-example-sentence-v1"></script>
+<script src="welcome-to-hell.js?v=20260911-full-example-sentence-v1"></script>
 <script src="season-vocabulary-stats.js?v=20260812-1"></script>
 <script src="relative-clause-quiz.js?v=20260906-no-ghost-word-v1"></script>
 <script src="gerund-infinitive-quiz.js?v=20260906-learning-no-ghost-v1"></script>
@@ -7095,645 +6912,13 @@ renderPreStart();
 <script src="tense-quiz.js?v=20261021-1"></script>
 <script src="in-on-at-question-bank.js?v=20261023-1"></script>
 <script src="in-on-at-quiz.js?v=20261023-1"></script>
-<script src="national-tournaments.js?v=20261116-12-quiz-audit"></script>
+<script src="national-tournaments.js?v=20261023-national-final-replay-one-time-v1"></script>
 <script src="interactive-penalty-quiz.js?v=20261023-national-word-penalties-v1"></script>
 <script src="standings-movement.js?v=20260830-restore-position-arrows-1"></script>
 <script src="season-opening-supercups.js?v=20260830-opening-supercups-v1"></script>
-<script src="europe-draw-cinematic.js?v=20261124-related-words-v1"></script>
+<script src="europe-draw-cinematic.js?v=20260906-mandatory-career-draw-v1"></script>
 <script src="national-draw-cinematic.js?v=20260911-full-example-sentence-v1"></script>
 <script src="financial-crisis.js?v=20260921-all-slotted-cards-v5"></script>
 <script src="team-league-navigation.js?v=20260916-team-league-nav-v1"></script>
-<script src="cm-ui.js?v=20261030-standings-one-line"></script>
-<script>
-/* Inline knockout bracket renderer — no separate upload required */
-/* Lexicon League: read-only, tournament-wide knockout bracket.
- * Reads already-established fixtures; never draws opponents, simulates matches or saves data.
- */
-(function (global) {
-  'use strict';
-  const labels = {r32:'Son 32', r16:'Son 16', playoff:'Play-Off', qf:'Çeyrek Final', sf:'Yarı Final', final:'Final'};
-  const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const has = (list, team) => list.some(m => m.home === team || m.away === team);
-  const stageMatch = (raw, opts={}) => {
-    if (!raw) return null;
-    const home = raw.home || raw.a || null, away = raw.away || raw.b || null;
-    const legs = Array.isArray(raw.legs) ? raw.legs.filter(Boolean) : null;
-    const done = raw.played === true || !!raw.winner;
-    let score = '';
-    if (legs && legs.length) {
-      const goals = {[home]:0, [away]:0};
-      legs.forEach(leg => {
-        goals[leg.home] = (goals[leg.home] || 0) + (Number(leg.homeGoals) || 0);
-        goals[leg.away] = (goals[leg.away] || 0) + (Number(leg.awayGoals) || 0);
-      });
-      score = `${goals[home] || 0}-${goals[away] || 0}`;
-      if (legs.length === 1 && !raw.winner && opts.twoLegs) score += ' · 1. maç';
-    } else if (raw.played === true && Number.isFinite(Number(raw.homeGoals)) && Number.isFinite(Number(raw.awayGoals))) {
-      score = `${Number(raw.homeGoals)}-${Number(raw.awayGoals)}`;
-      const penalties = raw.penalties || raw.penaltyShootout;
-      if (penalties && penalties.home != null && penalties.away != null) score += ` · P ${penalties.home}-${penalties.away}`;
-    }
-    const winner = raw.winner || raw.knockoutWinner || raw.penaltyShootout?.winner || null;
-    return {home,away,score,winner,played:done || (legs && legs.length > 0),id:raw.id || null};
-  };
-
-  // WC match IDs are ordered here by the real FIFA round-to-round path, not by their numeric IDs.
-  const wcIds = {
-    r32:['M74','M77','M73','M75','M83','M84','M81','M82','M76','M78','M79','M80','M86','M88','M85','M87'],
-    r16:['M89','M90','M93','M94','M91','M92','M95','M96'],
-    qf:['M97','M98','M99','M100'],sf:['M101','M102'],final:['M104']
-  };
-  const euroIds = {
-    r16:['E1','E2','E3','E4','E5','E6','E7','E8'],
-    qf:['E9','E10','E11','E12'],sf:['E13','E14'],final:['E15']
-  };
-  const ordered = (list, ids) => {
-    const byId = new Map((list || []).map(match => [match.id, match]));
-    return ids.map(id => byId.get(id) || null);
-  };
-
-  function nationalConfig(rec, badge) {
-    const ed=rec?.edition, bracket=ed?.bracket || {};
-    const wc=rec?.type==='wc';
-    const ids=wc?wcIds:euroIds;
-    const first=wc?'r32':'r16';
-    if (!Array.isArray(bracket[first]) || !bracket[first].length) return null; // group stage still ongoing
-    const stages=Object.keys(ids).map(key=>({key,label:labels[key],matches:ordered(bracket[key],ids[key]).map(x=>stageMatch(x))}));
-    const third=wc&&Array.isArray(bracket.third)?bracket.third[0]:null;
-    return {title:wc?'Dünya Kupası':'Avrupa Şampiyonası',detail:`${safe(rec.year || '')} · Eleme aşaması`,stages,player:rec.selectedTeam,badge,extra:third?`<div class="ll-bracket-third"><strong>Üçüncülük Maçı</strong><span>${badge(third.home)} ${safe(third.home)} — ${badge(third.away)} ${safe(third.away)} ${third.played?`· ${safe(stageMatch(third).score)}`:''}</span></div>`:''};
-  }
-
-  // Each European tournament has its own 36-team phase. The career engine only
-  // creates official knockout pairs for the competition managed by the player.
-  // Simulate and SAVE the other cups' independent knockout schedules, so the
-  // Europa/Conference trees do not depend on the player's qualification.
-  const europeanTypes=['ucl','uel','uecl'];
-  const europeanRounds=['playoff','r16','qf','sf','final'];
-  function otherCupsStore(state) {
-    if (!state.otherCupKnockouts || Number(state.otherCupKnockouts.season)!==Number(state.season)) {
-      state.otherCupKnockouts={season:state.season,competitions:{}};
-    }
-    return state.otherCupKnockouts.competitions;
-  }
-  function makePair(a,b,stage,index) {
-    return {id:`${stage}-${index+1}`,stage,a,b,legs:[],winner:null};
-  }
-  function simulatePair(pair,stage,legCount) {
-    const totalLegs=stage==='final'?1:2;
-    for(let i=(pair.legs||[]).filter(Boolean).length;i<Math.min(totalLegs,legCount);i++) {
-      const home=(stage==='final'||i===0)?pair.a:pair.b;
-      const away=home===pair.a?pair.b:pair.a;
-      const result=typeof global.llV2SimpleEuropeScore==='function'
-        ?global.llV2SimpleEuropeScore(home,away):{homeGoals:0,awayGoals:0};
-      pair.legs[i]={home,away,homeGoals:Number(result.homeGoals)||0,awayGoals:Number(result.awayGoals)||0,userMatch:false};
-    }
-    if(!pair.winner && pair.legs.filter(Boolean).length>=totalLegs){
-      const goals={[pair.a]:0,[pair.b]:0};
-      pair.legs.forEach(leg=>{goals[leg.home]+=leg.homeGoals;goals[leg.away]+=leg.awayGoals;});
-      // Equal aggregate goals are resolved without a speculative away-goals rule.
-      // Ranking is used as a stable fallback for AI-only cups.
-      pair.winner=goals[pair.a]===goals[pair.b]?pair.a:(goals[pair.a]>goals[pair.b]?pair.a:pair.b);
-    }
-  }
-  function spectatorKnockout(state,type,table) {
-    const store=otherCupsStore(state),season=Number(state.season),last=LL_EURO_LEAGUE_WEEKS[type].slice(-1)[0];
-    const sorted=global.llV2SortEuropeTable(type).map(row=>row.team);
-    if(sorted.length<24)return null;
-    let comp=store[type];
-    let changed=false;
-    if (!comp || comp.version!==2 || comp.leagueEnd!==last || !comp.stages?.playoff?.pairs?.length) {
-      const pairs=Array.from({length:8},(_,i)=>makePair(sorted[8+i],sorted[23-i],'playoff',i));
-      comp={version:2,season,leagueEnd:last,stages:{playoff:{stage:'playoff',pairs,complete:false},r16:{stage:'r16',pairs:sorted.slice(0,8).map((team,i)=>makePair(team,null,'r16',i)),complete:false}}};
-      store[type]=comp;changed=true;
-    }
-    // Two-legged rounds occupy two weekly slots. Final is one match.
-    const current=Number(state.week)||0;
-    for(let si=0;si<europeanRounds.length;si++){
-      const stage=europeanRounds[si],start=last+1+2*si;
-      let round=comp.stages[stage];
-      if(stage==='r16' && round && comp.stages.playoff?.complete && round.pairs.some(pair=>!pair.b)){
-        const winners=comp.stages.playoff.pairs.map(pair=>pair.winner);
-        round.pairs.forEach((pair,i)=>{pair.b=winners[7-i];});
-        changed=true;
-      }
-      if(!round){
-        const prior=comp.stages[europeanRounds[si-1]];
-        if(!prior?.complete)break;
-        const winners=prior.pairs.map(pair=>pair.winner);
-        if(winners.some(w=>!w))break;
-        let pairs;
-        if(stage==='r16')pairs=sorted.slice(0,8).map((team,i)=>makePair(team,winners[7-i],stage,i));
-        else pairs=Array.from({length:winners.length/2},(_,i)=>makePair(winners[2*i],winners[2*i+1],stage,i));
-        round={stage,pairs,complete:false};comp.stages[stage]=round;changed=true;
-      }
-      const legCount=current>=start?(stage==='final'?1:current>=start+1?2:1):0;
-      if(legCount>0){
-        const before=round.pairs.reduce((n,p)=>n+p.legs.filter(Boolean).length,0);
-        round.pairs.forEach(pair=>simulatePair(pair,stage,legCount));
-        const after=round.pairs.reduce((n,p)=>n+p.legs.filter(Boolean).length,0);
-        if(after!==before)changed=true;
-      }
-      if(!round.complete&&round.pairs.every(pair=>!!pair.winner)){round.complete=true;changed=true;}
-      if(!round.complete)break;
-    }
-    if(changed && typeof global.llSave==='function')global.llSave();
-    return comp;
-  }
-  function europeanConfig(state, type) {
-    if (!europeanTypes.includes(type)) return null;
-    const table=typeof global.llV2EnsureEuropeStandings==='function'?global.llV2EnsureEuropeStandings(state)?.[type]:null;
-    const target=LL_EURO_LEAGUE_WEEKS[type]?.length||0;
-    const results=(state.results||[]).some(r=>Number(r.season)===Number(state.season)&&r.competition===type&&r.league==='euro-knockout');
-    const inKnockout=state.europe?.type===type && ['playoff','r16','qf','sf','final','winner','eliminated'].includes(state.europe.phase);
-    if(!(target && Number(table?.playedRounds)>=target)&&!results&&!inKnockout)return null;
-    // Never fabricate a new draw for the player's career tournament: use
-    // existing live ties and recorded match results there.
-    const isPlayersCup=state.europe?.type===type;
-    const comp=isPlayersCup
-      ?(typeof global.llV11SyncEuropeKnockout==='function'?global.llV11SyncEuropeKnockout(type):null)
-      :spectatorKnockout(state,type,table);
-    const displayRounds=comp?.stages?.playoff?.pairs?.length?['playoff','r16','qf','sf','final']:['r16','qf','sf','final'];
-    const stages=displayRounds.map(key=>({
-      key,label:labels[key],matches:Array.from({length:key==='playoff'||key==='r16'?8:key==='qf'?4:key==='sf'?2:1},(_,i)=>stageMatch(comp?.stages?.[key]?.pairs?.[i],{twoLegs:key!=='final'}))
-    }));
-    const play=comp?.stages?.playoff?.pairs;
-    const anyDraw=!!(play?.length||comp?.stages?.r16?.pairs?.length);
-    // A seeded/playoff draw should be shown immediately after the league phase;
-    // blank Son 16 slots are appropriate only before playoff winners emerge.
-    let extra='';
-    if(Array.isArray(play)&&play.length){
-      extra=`<details class="ll-bracket-playoffs" ${!comp?.stages?.playoff?.complete?'open':''}><summary>Play-Off Eşleşmeleri (${play.length})</summary><div class="ll-bracket-playoff-list">`+play.map(pair=>{
-        const m=stageMatch(pair,{twoLegs:true});
-        return `<span>${teamLine(m.home,clubBadge,m.winner===m.home)} <b>—</b> ${teamLine(m.away,clubBadge,m.winner===m.away)} ${m.score?`<small>${safe(m.score)}</small>`:''}</span>`;
-      }).join('')+'</div></details>';
-    }
-    const label={ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'}[type];
-    const hint=!anyDraw?' · İlk eşleşmeler oluşuyor':isPlayersCup?' · Kariyer kura kayıtları':' · Diğer takımların simüle edilen maçları';
-    return {title:label,detail:'Lig aşamasının ardından eleme tablosu'+hint,stages,player:state.playerTeam,badge:clubBadge,extra};
-  }
-
-  function spectatorResultsHtml(state,type) {
-    if(state.europe?.type===type)return '';
-    const comp=state.otherCupKnockouts?.season==state.season?state.otherCupKnockouts?.competitions?.[type]:null;
-    if(!comp)return '';
-    const body=europeanRounds.map(stage=>{
-      const pairs=comp.stages?.[stage]?.pairs;
-      if(!pairs?.length)return '';
-      const rows=pairs.map(pair=>{
-        const m=stageMatch(pair,{twoLegs:stage!=='final'});
-        const legs=(pair.legs||[]).filter(Boolean).map(leg=>`${safe(leg.home)} ${Number(leg.homeGoals)}-${Number(leg.awayGoals)} ${safe(leg.away)}`).join(' · ');
-        return `<div class="ll-cup-row"><span>${teamLine(pair.a,clubBadge,pair.winner===pair.a)}</span><span>${m.score?safe(m.score):'VS'}</span><span>${teamLine(pair.b,clubBadge,pair.winner===pair.b)}</span>${legs?`<small title="${safe(legs)}">${safe(legs)}</small>`:''}</div>`;
-      }).join('');
-      return `<details class="ll-round-card" ${stage==='playoff'&&!comp.stages.playoff.complete?'open':''}><summary>${safe(labels[stage])} · ${pairs.filter(pair=>pair.winner).length}/${pairs.length} tamamlandı</summary><div class="ll-cup-list ll-spectator-results">${rows}</div></details>`;
-    }).join('');
-    return `<div class="ll-card ll-spectator-results-card" style="margin-top:14px"><div class="ll-card-title">${safe(({ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'})[type])} · Diğer Takımların Eleme Sonuçları</div>${body}</div>`;
-  }
-  function clubBadge(team) {
-    return team && typeof global.llTeamLogo==='function'?global.llTeamLogo(team,'table'):'';
-  }
-  function cupConfig(state) {
-    const cup=state?.cup;
-    if (!cup || !cup.history || !(cup.history[0]?.length || cup.pending || cup.round>0)) return null;
-    if (typeof global.llV2CupRoundField!=='function' || typeof LL_CUP_ROUNDS==='undefined') return null;
-    const results=(state.results || []).filter(r=>r.competition==='cup' && Number(r.season)===Number(state.season));
-    let previous=0;
-    const stages=LL_CUP_ROUNDS.map((label,index)=>{
-      const field=global.llV2CupRoundField(index);
-      const entries=[];
-      if (Array.isArray(field)) for (let n=0;n<field.length;n+=2) {
-        const home=field[n] || null,away=field[n+1] || null;
-        const result=results.find(r=>typeof global.llV2CupResultRound==='function' && global.llV2CupResultRound(r)===index && ((r.home===home&&r.away===away)||(r.home===away&&r.away===home)));
-        const m=stageMatch(result?{...result,played:true,winner:typeof global.llV2CupRecordedWinner==='function'?global.llV2CupRecordedWinner(result):result.knockoutWinner}: {home,away});
-        if (home && !away) {m.winner=home;m.played=true;m.score='BAY';}
-        entries.push(m);
-      }
-      // No invented opponents: future rounds contain explicitly empty slots.
-      const count=Math.max(entries.length,index===0?0:Math.ceil(previous/2),1);
-      previous=count;
-      while (entries.length<count) entries.push(null);
-      return {key:`cup-${index}`,label,matches:entries};
-    });
-    const title=typeof global.llDomesticCupLabelForFixture==='function'?global.llDomesticCupLabelForFixture(null,state):'Yerel Kupa';
-    return {title,detail:'Yerel kupa eleme turları',stages,player:state.playerTeam,badge:clubBadge};
-  }
-
-  function teamLine(name, badge, win) {
-    if (!name) return '<span class="ll-bracket-team ll-bracket-tbd">Henüz belli değil</span>';
-    const emblem=badge?badge(name):'';
-    return `<span class="ll-bracket-team${win?' ll-bracket-winner':''}">${emblem}<span title="${safe(name)}">${safe(name)}</span></span>`;
-  }
-  function matchCard(m, cfg, left, top, width) {
-    if (!m) return `<div class="ll-bracket-match ll-bracket-empty" style="left:${left}px;top:${top}px;width:${width}px"><span class="ll-bracket-team ll-bracket-tbd">Henüz belli değil</span><span class="ll-bracket-team ll-bracket-tbd">Henüz belli değil</span></div>`;
-    const player=m.home===cfg.player||m.away===cfg.player;
-    return `<div class="ll-bracket-match${player?' ll-bracket-player':''}${m.winner?' ll-bracket-finished':''}" style="left:${left}px;top:${top}px;width:${width}px" role="group" aria-label="${safe(m.home || 'Bekleniyor')} - ${safe(m.away || 'Bekleniyor')}">
-      ${teamLine(m.home,cfg.badge,m.winner===m.home)}${teamLine(m.away,cfg.badge,m.winner===m.away)}${m.score?`<small class="ll-bracket-score">${safe(m.score)}</small>`:''}</div>`;
-  }
-
-  function bracketHtml(cfg) {
-    if (!cfg?.stages?.length || !cfg.stages[0].matches.length) return '';
-    const col=224, cardW=188, cardH=58, step=78, pad=18, head=70, len=cfg.stages.length;
-    const first=Math.max(1,cfg.stages[0].matches.length);
-    const stageCentres=[];
-    for (let s=0;s<len;s++) {
-      const matches=cfg.stages[s].matches;
-      const ys=[];
-      if (s===0) for(let i=0;i<matches.length;i++) ys.push(head+cardH/2+i*step);
-      else for(let i=0;i<matches.length;i++) {
-        const prior=stageCentres[s-1];
-        const sameCount=prior.length===matches.length;
-        const a=prior[sameCount?i:i*2], b=sameCount?a:prior[i*2+1];
-        ys.push(a==null?head+cardH/2+i*step*(1<<s):(b==null?a:(a+b)/2));
-      }
-      stageCentres.push(ys);
-    }
-    const width=pad*2+col*len-34,height=Math.max(head+cardH+14,head+first*step+24);
-    const paths=[];let nodes='';
-    cfg.stages.forEach((stage,i)=>{
-      const x=pad+i*col;
-      nodes+=`<div class="ll-bracket-round-title" style="left:${x}px;top:20px;width:${cardW}px">${safe(stage.label)}</div>`;
-      stage.matches.forEach((m,j)=>nodes+=matchCard(m,cfg,x,stageCentres[i][j]-cardH/2,cardW));
-      if (i===len-1) return;
-      const after=cfg.stages[i+1];
-      stage.matches.forEach((m,j)=>{
-        let dest=-1;
-        const winner=m?.winner || (m?.home&&!m.away?m.home:null);
-        if(winner) dest=after.matches.findIndex(next=>next && has([next],winner));
-        const slot=stage.matches.length===after.matches.length?j:Math.floor(j/2);
-        // The playoff winner feeds exactly one seeded R16 match; the
-        // normal remaining stages join pairs of previous winners.
-        if(dest<0 && (stage.key==='playoff'||!after.matches[slot])) dest=slot;
-        if(dest<0 || dest>=after.matches.length) return;
-        const x1=x+cardW,x2=x+col,mid=(x1+x2)/2,y1=stageCentres[i][j],y2=stageCentres[i+1][dest];
-        const tentative=!winner;
-        paths.push(`<path class="ll-bracket-wire${tentative?' ll-bracket-dashed':''}" d="M ${x1} ${y1} H ${mid} V ${y2} H ${x2}"/>`);
-      });
-    });
-    const endX=pad+(len-1)*col+cardW;
-    nodes+=`<div class="ll-bracket-trophy" style="left:${endX+6}px;top:${stageCentres[len-1][0]-10}px" aria-label="Şampiyonluk">🏆</div>`;
-    return `<section class="ll-knockout-bracket" aria-label="${safe(cfg.title)} eşleşme ağacı">
-      <div class="ll-bracket-head"><div><strong>${safe(cfg.title)} · Eleme Ağacı</strong><small>${cfg.detail || 'Son 16 · Çeyrek Final · Yarı Final · Final'}</small></div><span>← Kaydır →</span></div>
-      <div class="ll-bracket-scroll" tabindex="0" aria-label="Eşleşme ağacını yatay kaydır"><div class="ll-bracket-canvas" style="width:${width}px;height:${height}px"><svg class="ll-bracket-lines" viewBox="0 0 ${width} ${height}" aria-hidden="true">${paths.join('')}</svg>${nodes}</div></div>${cfg.extra||''}
-    </section>`;
-  }
-
-  global.llKnockoutBracketHtml=bracketHtml;
-  global.llNationalKnockoutBracketHtml=(rec,badge)=>bracketHtml(nationalConfig(rec,badge||(()=>'')));
-  global.llEuropeanKnockoutBracketHtml=(state,type)=>bracketHtml(europeanConfig(state,type));
-  global.llCupKnockoutBracketHtml=state=>bracketHtml(cupConfig(state));
-
-  function bracketMenuActions(type) {
-    const options=[['ucl','Şampiyonlar Ligi'],['uel','Avrupa Ligi'],['uecl','Konferans Ligi'],['cup','Yerel Kupa'],['wc','Dünya Kupası'],['euro','Avrupa Şampiyonası'],['league','Lig Sonuçları']];
-    return `<nav class="ll-bracket-hub-tabs" aria-label="Turnuvalar">${options.map(([key,label])=>`<button class="ll-btn ${key===type?'primary':''}" onclick="llRenderKnockoutHub('${key}')">${safe(label)}</button>`).join('')}</nav>`;
-  }
-  function latestNational(state,type){
-    const seasons=state.nationalTournaments?.seasons||{};
-    return Object.values(seasons).filter(rec=>rec?.type===type&&rec.edition).sort((a,b)=>Number(b.year||0)-Number(a.year||0))[0]||null;
-  }
-  function unavailable(text){return `<div class="ll-bracket-wait"><strong>Henüz eleme aşamasına geçilmedi</strong><p>${safe(text)}</p></div>`;}
-  // Direct entry from the career's main dashboard. All seven categories stay
-  // available independently of the player's qualification.
-  global.llRenderKnockoutHub=function(type=null,view='tree'){
-    const state=global.lexLeague?.state;if(!state)return;
-    if(!type)type=state.europe?.type||'ucl';
-    if(!['ucl','uel','uecl','cup','wc','euro','league'].includes(type))type='ucl';
-    if(typeof global.llSetWide==='function')global.llSetWide(true);
-    const isEurope=europeanTypes.includes(type);
-    let tree='',records='',showTree=view!=='results'&&type!=='league';
-    if(isEurope){
-      tree=global.llEuropeanKnockoutBracketHtml(state,type);
-      if(!tree)tree=unavailable('Bu kupada lig aşaması tamamlanınca play-off ve üst tur eşleşmeleri burada açılacak.');
-      if(typeof global.llV2EuropeTableHtml==='function'&&typeof global.llV2EuropeFixturesHtml==='function'){
-        records=`<div class="ll-card"><div class="ll-card-title">Puan Durumu · ${safe(type.toUpperCase())}</div>${global.llV2EuropeTableHtml(type)}</div><div class="ll-card" style="margin-top:12px"><div class="ll-card-title">Lig ve Eleme Maç Sonuçları</div>${global.llV2EuropeFixturesHtml(type)}</div>${spectatorResultsHtml(state,type)}`;
-      }
-    } else if(type==='cup'){
-      tree=global.llCupKnockoutBracketHtml(state)||unavailable('Kupanın ilk tur eşleşmeleri henüz oluşmadı.');
-      if(typeof global.llV2CupRoundsHtml==='function')records=`<div class="ll-card"><div class="ll-card-title">Yerel Kupa · Tüm Tur Sonuçları</div>${global.llV2CupRoundsHtml()}</div>`;
-    } else if(type==='wc'||type==='euro'){
-      const rec=latestNational(state,type);
-      tree=rec?global.llNationalKnockoutBracketHtml(rec,team=>typeof global.llNationalTeamBadge==='function'?global.llNationalTeamBadge(team):''):'';
-      if(!tree)tree=unavailable('Milli turnuvanın grup aşaması tamamlanınca eleme ağacı açılır.');
-      records=`<div class="ll-bracket-wait">Grup tabloları ve milli maç sonuçları <button class="ll-btn" onclick="llRenderNationalTournaments('${type}')">Milli Turnuvalar ekranında</button> korunuyor.</div>`;
-    } else {
-      showTree=false;
-      const leagueKey=typeof global.llTeamLeague==='function'?global.llTeamLeague(state.playerTeam):'super';
-      records=`<div class="ll-bracket-view-tabs"><button class="ll-btn" onclick="llRenderCompetitionCenter('league','super')">Süper Lig</button><button class="ll-btn" onclick="llRenderCompetitionCenter('league','first')">TFF 1. Lig</button></div><div class="ll-card"><div class="ll-card-title">Lig Tablosu</div>${typeof global.llTableHtml==='function'?global.llTableHtml(leagueKey):''}</div><div class="ll-card" style="margin-top:12px"><div class="ll-card-title">Lig Maç Sonuçları</div>${typeof global.llV2LeagueFixturesHtml==='function'?global.llV2LeagueFixturesHtml(leagueKey):''}</div>`;
-    }
-    const heading=type==='league'?'Lig Sonuçları':type==='cup'?'Yerel Kupa':type==='wc'?'Dünya Kupası':type==='euro'?'Avrupa Şampiyonası':{ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'}[type];
-    const viewTabs=type==='league'?'':`<div class="ll-bracket-view-tabs"><button class="ll-btn ${showTree?'primary':''}" onclick="llRenderKnockoutHub('${type}','tree')">🏆 Eşleşme Ağacı</button><button class="ll-btn ${!showTree?'primary':''}" onclick="llRenderKnockoutHub('${type}','results')">📊 Puan Durumu ve Sonuçlar</button></div>`;
-    global.llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">🏆 Turnuva <em>Eleme Ağacı</em></div><div class="ll-muted">Sezon ${safe(state.season)} · ${safe(heading)} · Takımlar, eşleşmeler ve maç sonuçları</div></div><button class="ll-btn" onclick="llRenderDashboard()">← Dashboard</button></div>${bracketMenuActions(type)}${viewTabs}${showTree?tree:records}</div></div>`;
-  };
-
-  global.llBracketSwitchView=function(button,view){
-    const root=button?.closest('.ll-bracket-center-view');if(!root)return;
-    root.querySelectorAll('[data-bracket-view]').forEach(el=>{el.hidden=el.dataset.bracketView!==view;});
-    root.querySelectorAll('[data-bracket-target]').forEach(el=>{const selected=el.dataset.bracketTarget===view;el.classList.toggle('primary',selected);el.setAttribute('aria-pressed',String(selected));});
-  };
-
-  // Decorate the competition center. Bracket becomes its first screen only
-  // after a draw exists; its original league standings, fixtures and results
-  // stay in a separately selectable tab rather than being deleted.
-  const base=global.llRenderCompetitionCenter;
-  if(typeof base==='function')global.llRenderCompetitionCenter=function(tab,key){
-    const result=base.apply(this,arguments);
-    const state=global.lexLeague?.state;
-    if(!state||!['cup','europe'].includes(tab)||typeof global.llArea!=='function')return result;
-    if(tab==='europe'&&key==='supercup')return result;
-    const type=europeanTypes.includes(key)?key:(state.europe?.type||'ucl');
-    const html=tab==='cup'?global.llCupKnockoutBracketHtml(state):global.llEuropeanKnockoutBracketHtml(state,type);
-    const panel=global.llArea()?.querySelector('.ll-shell > .ll-panel');
-    if(!panel||panel.querySelector('.ll-bracket-center-view'))return result;
-    const status=panel.querySelector('.ll-cup-status');
-    if(!status)return result;
-    const rest=document.createElement('div');rest.className='ll-bracket-center-records';rest.dataset.bracketView='results';
-    let cursor=status.nextElementSibling;
-    while(cursor){const next=cursor.nextElementSibling;rest.appendChild(cursor);cursor=next;}
-    const frame=document.createElement('div');frame.className='ll-bracket-center-view';
-    frame.innerHTML=`<div class="ll-bracket-view-tabs"><button class="ll-btn ${html?'primary':''}" data-bracket-target="tree" aria-pressed="${!!html}" onclick="llBracketSwitchView(this,'tree')">🏆 Eşleşme Ağacı</button><button class="ll-btn ${html?'':'primary'}" data-bracket-target="results" aria-pressed="${!html}" onclick="llBracketSwitchView(this,'results')">📊 ${tab==='cup'?'Kupa':'Lig'} Sonuçları ve Fikstür</button><button class="ll-btn" onclick="llRenderKnockoutHub('${tab==='cup'?'cup':type}')">Tüm Turnuvalar ↗</button></div><div data-bracket-view="tree">${html||unavailable('Eleme eşleşmeleri henüz oluşmadı.')}</div>`;
-    if(tab==='europe')rest.insertAdjacentHTML('beforeend',spectatorResultsHtml(state,type));
-    frame.appendChild(rest);status.insertAdjacentElement('afterend',frame);
-    frame.querySelector('[data-bracket-view="tree"]').hidden=!html;
-    rest.hidden=!!html;
-    return result;
-  };
-
-  const renderDashboard=global.llRenderDashboard;
-  if(typeof renderDashboard==='function')global.llRenderDashboard=function(){
-    const result=renderDashboard.apply(this,arguments);
-    const area=typeof global.llArea==='function'?global.llArea():null;
-    const state=global.lexLeague?.state;
-    if(!area||!state)return result;
-
-    const actions=area.querySelector('.ll-shell .ll-topbar .ll-actions');
-    if(actions&&!actions.querySelector('[data-knockout-hub]')){
-      actions.insertAdjacentHTML('beforeend','<button class="ll-btn gold" data-knockout-hub onclick="llRenderKnockoutHub()">🏆 Eleme Ağaçları</button>');
-    }
-
-    // Do NOT append a full-width bracket below the dashboard metrics. A prior
-    // implementation placed it above the match grid, leaving the right-hand
-    // standings panel unchanged. The live knockout tree belongs in that panel.
-    area.querySelectorAll('[data-dashboard-bracket]').forEach(node=>node.remove());
-    const grid=area.querySelector('.ll-shell > .ll-panel > .ll-grid');
-    const sidebar=grid?.children?.[1];
-    if(!sidebar)return result;
-
-    const fixture=typeof global.llPlayerFixture==='function'
-      ?global.llPlayerFixture():state.pendingFixture;
-    const competition=fixture?.competition;
-    const activeEuro=europeanTypes.includes(competition)&&(
-      fixture?.league==='euro-knockout'||
-      (state.europe?.type===competition&&['playoff','r16','qf','sf','final','winner'].includes(state.europe.phase))
-    );
-    const activeCup=competition==='cup';
-    if(!activeEuro&&!activeCup)return result;
-
-    const type=activeEuro?competition:'cup';
-    const tree=activeEuro
-      ?global.llEuropeanKnockoutBracketHtml(state,type)
-      :global.llCupKnockoutBracketHtml(state);
-    if(!tree)return result; // Never replace the standings with an empty bracket.
-
-    // The current edition's knockout tree replaces *only* the right-hand
-    // dashboard standings card. Everything else (match, squad, results menus)
-    // remains untouched. This also works when league-v2.js already injected
-    // a tree before our dashboard wrapper runs.
-    const current=sidebar.querySelector('.ll-knockout-bracket');
-    const cards=Array.from(sidebar.children).filter(node=>{
-      const title=node.querySelector?.('.ll-card-title')?.textContent||'';
-      return /puan durumu|puan tablosu/i.test(title);
-    });
-    if(current){
-      cards.forEach(node=>node.remove());
-      // If league-v2 rendered a knockout tree already, use it in place. Wrap
-      // it for a consistent dashboard preview and avoid duplicate trees.
-      if(!current.closest('.ll-dashboard-knockout-side')){
-        const holder=document.createElement('div');
-        holder.className='ll-dashboard-knockout-side';
-        holder.dataset.dashboardKnockoutSide=type;
-        holder.innerHTML=`<div class="ll-dashboard-bracket-side-toolbar"><span>🏆 ${activeEuro?safe(({ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'})[type]):'Yerel Kupa'} · Eşleşmeler</span><button class="ll-btn" onclick="llRenderKnockoutHub('${type}')">Tam Ağacı Aç →</button></div>`;
-        current.insertAdjacentElement('beforebegin',holder);
-        holder.appendChild(current);
-      }
-      return result;
-    }
-    const wrapper=document.createElement('div');
-    wrapper.className='ll-dashboard-knockout-side';
-    wrapper.dataset.dashboardKnockoutSide=type;
-    wrapper.innerHTML=`<div class="ll-dashboard-bracket-side-toolbar"><span>🏆 ${activeEuro?safe(({ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'})[type]):'Yerel Kupa'} · Eşleşmeler</span><button class="ll-btn" onclick="llRenderKnockoutHub('${type}')">Tam Ağacı Aç →</button></div>${tree}`;
-    if(cards.length){
-      cards[0].insertAdjacentElement('beforebegin',wrapper);
-      cards.forEach(node=>node.remove());
-    }else sidebar.insertAdjacentElement('afterbegin',wrapper);
-    return result;
-  };
-})(window);
-
-</script>
-<script>
-/* European qualification integrity hotfix: UCL / UEL / UECL.
-   Uses league phase ranks and completed prior-round winners, not a random top-36 fallback.
-   Existing user-played fixtures and outcomes are never rewritten. */
-(function(){
-'use strict';
-const TYPES=['ucl','uel','uecl'], STAGES=['playoff','r16','qf','sf','final'];
-const oldOpponent=llV3KnockoutOpponent;
-const oldSync=llV11SyncEuropeKnockout;
-function rows(type){return llV2SortEuropeTable(type).map(x=>x.team);}
-function competition(type){return llV11CompetitionKnockout(lexLeague.state,type);}
-function leagueDone(type){const state=lexLeague.state,table=llV2EnsureEuropeStandings(state)?.[type];return !!table&&Number(table.playedRounds)>=LL_EURO_LEAGUE_WEEKS[type].length;}
-function userResults(type,stage){return (lexLeague.state.results||[]).filter(r=>r.competition===type&&r.league==='euro-knockout'&&r.userMatch&&r.euroStage===stage);}
-function pairOf(stage,team){return stage?.pairs?.find(p=>p.a===team||p.b===team);}
-function playedUser(type,stage){return userResults(type,stage).length>0;}
-function seededPlayoff(type){
- const rank=rows(type),pairs=Array.from({length:8},(_,i)=>({id:`playoff-${i+1}`,stage:'playoff',a:rank[8+i],b:rank[23-i],legs:[],winner:null}));
- const state=lexLeague.state,e=state.europe;
- // An already-recorded player's matchup has priority inside its eligible seed band.
- if(e?.type===type&&Number(e.seedRank)>8&&Number(e.seedRank)<=24){
-   const past=userResults(type,'playoff')[0],opp=past?(past.home===state.playerTeam?past.away:past.home):(e.tie?.stage==='playoff'?e.tie.opponent:null);
-   const p=pairOf({pairs},state.playerTeam),other=pairOf({pairs},opp);
-   const playerRank=rank.indexOf(state.playerTeam)+1,oppRank=rank.indexOf(opp)+1;
-   const valid=playerRank>=9&&playerRank<=24&&(
-      (playerRank<=16&&oppRank>=17&&oppRank<=24)||(playerRank>=17&&playerRank<=24&&oppRank>=9&&oppRank<=16));
-   if(valid&&p&&other&&p!==other){
-     const old=p.a===state.playerTeam?p.b:p.a;
-     if(p.a===state.playerTeam)p.b=opp;else p.a=opp;
-     if(other.a===opp)other.a=old;else other.b=old;
-   }
- }
- return {stage:'playoff',pairs,complete:false};
-}
-function simulateAI(type,stageData,stage,maxLegs){
- if(!stageData)return;
- const player=lexLeague.state.playerTeam,needed=stage==='final'?1:2;
- for(const p of stageData.pairs||[]){
-   if(!p.a||!p.b||p.a===player||p.b===player)continue;
-   if(!Array.isArray(p.legs))p.legs=[];
-   for(let n=p.legs.filter(Boolean).length;n<Math.min(maxLegs,needed);n++){
-     const home=n===0||stage==='final'?p.a:p.b,away=home===p.a?p.b:p.a;
-     const r=llV2SimpleEuropeScore(home,away);
-     p.legs[n]={home,away,homeGoals:Number(r.homeGoals)||0,awayGoals:Number(r.awayGoals)||0,userMatch:false};
-   }
-   if(!p.winner&&p.legs.filter(Boolean).length===needed){
-     const score={[p.a]:0,[p.b]:0};
-     p.legs.forEach(l=>{score[l.home]+=l.homeGoals;score[l.away]+=l.awayGoals;});
-     p.winner=score[p.a]===score[p.b]?p.a:score[p.a]>score[p.b]?p.a:p.b;
-   }
- }
- stageData.complete=!!stageData.pairs?.length&&stageData.pairs.every(p=>!!p.winner);
-}
-function intendedTeams(type,stage,comp){
- const rank=rows(type);
- if(stage==='playoff')return rank.slice(8,24);
- const previous=comp.stages[STAGES[STAGES.indexOf(stage)-1]];
- const winners=(previous?.pairs||[]).map(p=>p.winner);
- if(!previous?.complete||winners.some(w=>!w))return null;
- if(stage==='r16')return [...rank.slice(0,8),...winners];
- return winners;
-}
-function validStage(type,stage,s){
- const teams=intendedTeams(type,stage,competition(type));
- if(!teams||!s?.pairs?.length)return false;
- const flat=s.pairs.flatMap(p=>[p.a,p.b]);
- return flat.length===teams.length&&new Set(flat).size===flat.length&&flat.every(t=>teams.includes(t));
-}
-function playedLegs(type,stage){
- const state=lexLeague.state,e=state.europe;
- const played=userResults(type,stage).length;
- if(played)return Math.min(2,played);
- if(e?.type!==type)return 0;
- const now=STAGES.indexOf(e.phase),idx=STAGES.indexOf(stage);
- if(now>idx||e.phase==='winner')return 2;
- if(e.phase==='eliminated'){
-   const tagged=(state.results||[]).filter(r=>r.userMatch&&r.competition===type&&r.league==='euro-knockout');
-   if(tagged.some(r=>r.euroStage===stage))return 2;
- }
- if(e.phase===stage)return e.tie?.leg===2?1:0;
- return 0;
-}
-function fixAhead(type){
- if(!leagueDone(type))return;
- const state=lexLeague.state,e=state.europe,comp=competition(type),rank=rows(type),player=state.playerTeam;
- const doneStages=new Set((state.results||[]).filter(r=>r.competition===type&&r.league==='euro-knockout'&&r.userMatch).map(r=>r.euroStage));
- if(!validStage(type,'playoff',comp.stages.playoff)){
-   if(!playedUser(type,'playoff'))comp.stages.playoff=seededPlayoff(type);
-   else {
-     const fresh=seededPlayoff(type);
-     // Keep the player's real match and score even for an older inconsistent save.
-     const oldPair=pairOf(comp.stages.playoff,player);
-     if(oldPair){const target=pairOf(fresh,player);if(target){target.legs=oldPair.legs||[];target.winner=oldPair.winner||null;}}
-     comp.stages.playoff=fresh;
-   }
-   // All later AI-only draws must be regenerated from this qualified field.
-   STAGES.slice(1).forEach(stage=>{if(!playedUser(type,stage))delete comp.stages[stage];});
- }
- // Player's already-completed playoff score/advancement is sourced from match history.
- if(e?.type===type&&comp.stages.playoff){
-   const pair=pairOf(comp.stages.playoff,player),records=userResults(type,'playoff');
-   if(pair&&records.length){
-     for(const r of records){const n=Math.max(0,Math.min(1,(Number(r.euroLeg)||1)-1));pair.legs[n]={home:r.home,away:r.away,homeGoals:r.homeGoals,awayGoals:r.awayGoals,userMatch:true};}
-     if(records.length>=2){
-       const score={[pair.a]:0,[pair.b]:0};pair.legs.filter(Boolean).forEach(l=>{score[l.home]+=Number(l.homeGoals)||0;score[l.away]+=Number(l.awayGoals)||0;});
-       const playerAdvanced=e.phase!=='playoff'&&e.phase!=='eliminated' || e.phase==='winner';
-       pair.winner=e.phase==='eliminated'?(pair.a===player?pair.b:pair.a):playerAdvanced?player:(score[pair.a]>=score[pair.b]?pair.a:pair.b);
-     }
-   }
- }
- let legCount=playedLegs(type,'playoff');
- // Direct r16 qualifiers need playoff winners before their opponent is drawn.
- if(e?.type===type&&e.phase==='r16'&&!playedUser(type,'playoff'))legCount=2;
- if(e?.type===type&&STAGES.indexOf(e.phase)>1)legCount=2;
- simulateAI(type,comp.stages.playoff,'playoff',legCount);
- // Validate all subsequent existing rounds; discard stale AI pairings only.
- for(const stage of STAGES.slice(1)){
-   const current=comp.stages[stage];
-   if(current&&!validStage(type,stage,current)){
-     const playedPair=playedUser(type,stage)?pairOf(current,player):null;
-     const allowed=intendedTeams(type,stage,comp);
-     const keepPlayer=!!(playedPair&&allowed&&allowed.includes(playedPair.a)&&allowed.includes(playedPair.b));
-     if(keepPlayer){
-       const others=allowed.filter(t=>t!==playedPair.a&&t!==playedPair.b);
-       const newPairs=[playedPair];
-       for(let i=0;i<others.length/2;i++)newPairs.push({id:`${stage}-repair-${i+1}`,stage,a:others[i],b:others[others.length-1-i],legs:[],winner:null});
-       comp.stages[stage]={stage,pairs:newPairs,complete:false};
-     }else if(!playedPair){delete comp.stages[stage];}
-     // If a real match was played against an ineligible side, keep history intact.
-     STAGES.slice(STAGES.indexOf(stage)+1).forEach(later=>{if(!playedUser(type,later))delete comp.stages[later];});
-   }
-   if(comp.stages[stage]){
-     simulateAI(type,comp.stages[stage],stage,playedLegs(type,stage));
-   }
- }
-}
-// A round cannot field a side that finished outside the top 24, nor an unqualified
-// team in later rounds. Retain genuine previously-played outcomes in older saves.
-llV11StagePool=function(type,stage,comp){
- const rank=rows(type),qualified=intendedTeams(type,stage,comp);
- if(stage==='playoff')return rank.slice(8,24);
- return qualified||[];
-};
-llV11EnsureKnockoutStage=(function(base){return function(type,stage){
-  const comp=competition(type);
-  if(stage!=='playoff'&&!intendedTeams(type,stage,comp))return null;
-  if(comp.stages[stage]&&!validStage(type,stage,comp.stages[stage])&&!playedUser(type,stage))delete comp.stages[stage];
-  return base(type,stage);
-};})(llV11EnsureKnockoutStage);
-llV11SyncEuropeKnockout=function(type){
- if(TYPES.includes(type))fixAhead(type);
- const r=oldSync(type);
- if(TYPES.includes(type)&&leagueDone(type)){
-   // After the live player stage has been created, repair only AI pairings which are not eligible.
-   const comp=competition(type);
-   for(const stage of STAGES.slice(1)){
-     if(comp.stages[stage]&&!validStage(type,stage,comp.stages[stage])&&!playedUser(type,stage))delete comp.stages[stage];
-   }
- }
- return r;
-};
-llV3KnockoutOpponent=function(stage){
- const state=lexLeague.state,e=state.europe;
- if(!e||!TYPES.includes(e.type)||!leagueDone(e.type))return oldOpponent(stage);
- // Do not draw from all 36 teams when a seeded opponent was not found.
- const comp=llV11SyncEuropeKnockout(e.type),qualified=intendedTeams(e.type,stage,comp);
- if(!qualified)return null;
- const previous=comp?.stages?.[STAGES[STAGES.indexOf(stage)-1]];
- const eliminated=new Set((previous?.pairs||[]).filter(p=>p.winner).flatMap(p=>[p.a,p.b].filter(t=>t!==p.winner)));
- const taken=new Set([state.playerTeam,...(e.usedOpponents||[])]);
- const candidates=qualified.filter(t=>!taken.has(t)&&!eliminated.has(t));
- if(!candidates.length)return null;
- const ranking=rows(e.type),r=ranking.indexOf(state.playerTeam)+1;
- if(stage==='r16'){
-   const opponentRanks=r<=8?new Set((comp.stages.playoff?.pairs||[]).map(p=>p.winner)):
-     new Set(ranking.slice(0,8));
-   const seeded=candidates.filter(t=>opponentRanks.has(t));
-   if(!seeded.length)return null;
-   return seeded[Math.floor(Math.random()*seeded.length)];
- }
- if(stage==='playoff'){
-   const targets=r<=16?{9:[23,24],10:[23,24],11:[21,22],12:[21,22],13:[19,20],14:[19,20],15:[17,18],16:[17,18]}:{17:[15,16],18:[15,16],19:[13,14],20:[13,14],21:[11,12],22:[11,12],23:[9,10],24:[9,10]};
-   const seeded=(targets[r]||[]).map(k=>ranking[k-1]).filter(t=>candidates.includes(t));
-   if(!seeded.length)return null;
-   return seeded[Math.floor(Math.random()*seeded.length)];
- }
- // In the r16 only actual playoff winners may face direct qualifiers.
- // Later rounds use only winners of the immediately preceding round.
- return candidates[Math.floor(Math.random()*candidates.length)];
-};
-// Correct a not-yet-played invalid opponent on an existing career save;
-// never alter a recorded match, points table, achievements, or completed fixture.
-const baseEnsure=llV2EnsureEurope;
-llV2EnsureEurope=function(){
- const s=lexLeague.state,e=s?.europe;
- if(e&&TYPES.includes(e.type)&&e.phase!=='league'&&e.phase!=='winner'&&e.phase!=='eliminated'&&leagueDone(e.type)){
-   const qualified=intendedTeams(e.type,e.phase,llV11SyncEuropeKnockout(e.type));
-   if(qualified&&e.tie?.stage===e.phase&&e.tie.opponent&&!qualified.includes(e.tie.opponent)&&!playedUser(e.type,e.phase)){
-     e.usedOpponents=(e.usedOpponents||[]).filter(t=>t!==e.tie.opponent);
-     e.tie=null;e.pending=null;
-     if(s.pendingFixture?.competition===e.type&&s.pendingFixture?.league==='euro-knockout')s.pendingFixture=null;
-   }
- }
- return baseEnsure.apply(this,arguments);
-};
-})();
-
-</script>
-</body>
+<script src="cm-ui.js?v=20261030-standings-one-line"></script></body>
 </html>
