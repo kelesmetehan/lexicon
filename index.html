@@ -2699,7 +2699,7 @@ let wc = {
   stage: 'group', // group, ro32, ro16, qf, sf, final
   matchIndex: 0,
   opponent: null,
-  wordCount: 15,
+  wordCount: 10,
   inPenalties: false,
   basePlayerScore: 0,
   baseOppScore: 0,
@@ -2707,7 +2707,7 @@ let wc = {
   usedWords: []
 };
 
-const STAGE_WORDS = { 'group': 15, 'ro32': 15, 'ro16': 18, 'qf': 20, 'sf': 22, 'final': 25 };
+const STAGE_WORDS = { 'group': 10, 'ro32': 15, 'ro16': 18, 'qf': 20, 'sf': 22, 'final': 25 };
 
 const DICE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const DICE_STAGE_NAMES = {
@@ -2724,7 +2724,7 @@ let diceCup = {
   standings: {},
   schedule: [],
   opponent: null,
-  wordCount: 15,
+  wordCount: 10,
   preMatchCorrect: 0,
   preMatchTotal: 0,
   playerDice: [],
@@ -2797,7 +2797,7 @@ const UCL_TEAMS = [
 
 const UCL_DRAW_TEMPLATES = [[[["Bayern München","Villarreal"],["Barcelona","Marseille"],["Atlético Madrid","Copenhagen"],["Chelsea","Pafos"],["Qarabağ","Newcastle United"],["Atalanta","Paris Saint-Germain"],["Ajax","Olympiacos"],["Kairat Almaty","Bayer Leverkusen"],["Union Saint-Gilloise","Sporting CP"],["Tottenham Hotspur","PSV Eindhoven"],["Liverpool","Real Madrid"],["Athletic Club","Juventus"],["Eintracht Frankfurt","Bodø/Glimt"],["Galatasaray","Monaco"],["Borussia Dortmund","Benfica"],["Arsenal","Club Brugge"],["Slavia Praha","Napoli"],["Manchester City","Inter"]],[["Villarreal","Manchester City"],["Copenhagen","Qarabağ"],["Monaco","Ajax"],["Newcastle United","Union Saint-Gilloise"],["Paris Saint-Germain","Kairat Almaty"],["Club Brugge","Marseille"],["Benfica","Liverpool"],["Eintracht Frankfurt","Barcelona"],["Galatasaray","Atalanta"],["Athletic Club","Borussia Dortmund"],["Juventus","Tottenham Hotspur"],["Pafos","Arsenal"],["Bodø/Glimt","Slavia Praha"],["Napoli","Atlético Madrid"],["PSV Eindhoven","Bayer Leverkusen"],["Olympiacos","Inter"],["Real Madrid","Bayern München"],["Sporting CP","Chelsea"]],[["PSV Eindhoven","Barcelona"],["Liverpool","Eintracht Frankfurt"],["Bayer Leverkusen","Atlético Madrid"],["Copenhagen","Club Brugge"],["Marseille","Tottenham Hotspur"],["Real Madrid","Slavia Praha"],["Villarreal","Ajax"],["Benfica","Atalanta"],["Manchester City","Galatasaray"],["Monaco","Kairat Almaty"],["Sporting CP","Newcastle United"],["Athletic Club","Olympiacos"],["Bodø/Glimt","Paris Saint-Germain"],["Inter","Chelsea"],["Borussia Dortmund","Napoli"],["Arsenal","Union Saint-Gilloise"],["Juventus","Qarabağ"],["Pafos","Bayern München"]],[["Napoli","Ajax"],["Paris Saint-Germain","Borussia Dortmund"],["Olympiacos","Benfica"],["Manchester City","Club Brugge"],["Newcastle United","Villarreal"],["Atalanta","Kairat Almaty"],["Copenhagen","Marseille"],["Chelsea","Bodø/Glimt"],["Galatasaray","Real Madrid"],["Athletic Club","Pafos"],["Atlético Madrid","Juventus"],["Union Saint-Gilloise","Eintracht Frankfurt"],["Barcelona","Liverpool"],["PSV Eindhoven","Monaco"],["Arsenal","Bayern München"],["Slavia Praha","Qarabağ"],["Bayer Leverkusen","Sporting CP"],["Inter","Tottenham Hotspur"]],[["Benfica","Newcastle United"],["Bodø/Glimt","Kairat Almaty"],["Ajax","Union Saint-Gilloise"],["Atlético Madrid","Inter"],["Borussia Dortmund","Manchester City"],["Olympiacos","Marseille"],["Liverpool","Monaco"],["Bayern München","Paris Saint-Germain"],["Atalanta","Bayer Leverkusen"],["Real Madrid","Copenhagen"],["Club Brugge","Athletic Club"],["Juventus","Eintracht Frankfurt"],["Galatasaray","PSV Eindhoven"],["Qarabağ","Napoli"],["Slavia Praha","Arsenal"],["Pafos","Tottenham Hotspur"],["Chelsea","Barcelona"],["Sporting CP","Villarreal"]],[["Eintracht Frankfurt","Arsenal"],["Bodø/Glimt","Atalanta"],["Barcelona","Bayer Leverkusen"],["Bayern München","Newcastle United"],["Tottenham Hotspur","Club Brugge"],["Ajax","Real Madrid"],["Union Saint-Gilloise","Chelsea"],["Monaco","Atlético Madrid"],["Marseille","Athletic Club"],["Qarabağ","Paris Saint-Germain"],["Olympiacos","Pafos"],["Villarreal","Benfica"],["Copenhagen","Liverpool"],["Kairat Almaty","Inter"],["Juventus","Borussia Dortmund"],["PSV Eindhoven","Sporting CP"],["Napoli","Galatasaray"],["Slavia Praha","Manchester City"]],[["Club Brugge","Villarreal"],["Kairat Almaty","Copenhagen"],["Newcastle United","Barcelona"],["Real Madrid","Juventus"],["Marseille","Borussia Dortmund"],["Sporting CP","Bodø/Glimt"],["Paris Saint-Germain","PSV Eindhoven"],["Manchester City","Ajax"],["Union Saint-Gilloise","Athletic Club"],["Eintracht Frankfurt","Monaco"],["Atalanta","Slavia Praha"],["Napoli","Liverpool"],["Inter","Arsenal"],["Bayer Leverkusen","Chelsea"],["Tottenham Hotspur","Bayern München"],["Atlético Madrid","Olympiacos"],["Pafos","Galatasaray"],["Qarabağ","Benfica"]],[["Barcelona","Union Saint-Gilloise"],["Newcastle United","Bodø/Glimt"],["Inter","Athletic Club"],["Marseille","Eintracht Frankfurt"],["Arsenal","PSV Eindhoven"],["Tottenham Hotspur","Copenhagen"],["Bayern München","Olympiacos"],["Liverpool","Sporting CP"],["Ajax","Juventus"],["Kairat Almaty","Slavia Praha"],["Club Brugge","Real Madrid"],["Chelsea","Atalanta"],["Monaco","Manchester City"],["Bayer Leverkusen","Galatasaray"],["Borussia Dortmund","Qarabağ"],["Benfica","Napoli"],["Paris Saint-Germain","Atlético Madrid"],["Villarreal","Pafos"]]],[[["Arsenal","Eintracht Frankfurt"],["Paris Saint-Germain","Union Saint-Gilloise"],["Slavia Praha","Ajax"],["Juventus","Chelsea"],["Bayern München","Newcastle United"],["Atalanta","Club Brugge"],["Copenhagen","Liverpool"],["Kairat Almaty","Borussia Dortmund"],["Monaco","Napoli"],["Pafos","Bodø/Glimt"],["Benfica","Athletic Club"],["Bayer Leverkusen","Marseille"],["Real Madrid","Olympiacos"],["Galatasaray","Sporting CP"],["Atlético Madrid","Qarabağ"],["Inter","PSV Eindhoven"],["Villarreal","Tottenham Hotspur"],["Manchester City","Barcelona"]],[["Club Brugge","Benfica"],["Arsenal","Galatasaray"],["Atlético Madrid","Inter"],["Atalanta","Olympiacos"],["Athletic Club","Union Saint-Gilloise"],["Slavia Praha","Real Madrid"],["Ajax","Kairat Almaty"],["Bayer Leverkusen","Manchester City"],["Eintracht Frankfurt","Paris Saint-Germain"],["Borussia Dortmund","Liverpool"],["Qarabağ","Marseille"],["Tottenham Hotspur","Pafos"],["Barcelona","Sporting CP"],["Chelsea","Bodø/Glimt"],["Monaco","Villarreal"],["Juventus","PSV Eindhoven"],["Napoli","Bayern München"],["Copenhagen","Newcastle United"]],[["Real Madrid","Monaco"],["PSV Eindhoven","Liverpool"],["Galatasaray","Eintracht Frankfurt"],["Juventus","Copenhagen"],["Atlético Madrid","Atalanta"],["Villarreal","Bayer Leverkusen"],["Kairat Almaty","Slavia Praha"],["Sporting CP","Club Brugge"],["Borussia Dortmund","Athletic Club"],["Bodø/Glimt","Newcastle United"],["Marseille","Chelsea"],["Qarabağ","Paris Saint-Germain"],["Inter","Arsenal"],["Union Saint-Gilloise","Benfica"],["Olympiacos","Napoli"],["Tottenham Hotspur","Barcelona"],["Ajax","Manchester City"],["Pafos","Bayern München"]],[["Liverpool","Marseille"],["Olympiacos","Arsenal"],["Copenhagen","Club Brugge"],["Newcastle United","Bayer Leverkusen"],["Barcelona","Borussia Dortmund"],["Kairat Almaty","Atlético Madrid"],["Bodø/Glimt","Inter"],["Eintracht Frankfurt","Villarreal"],["Union Saint-Gilloise","Galatasaray"],["PSV Eindhoven","Slavia Praha"],["Paris Saint-Germain","Real Madrid"],["Napoli","Tottenham Hotspur"],["Chelsea","Bayern München"],["Ajax","Sporting CP"],["Qarabağ","Monaco"],["Benfica","Juventus"],["Pafos","Atalanta"],["Athletic Club","Manchester City"]],[["Paris Saint-Germain","Bayer Leverkusen"],["Real Madrid","Atalanta"],["Barcelona","Club Brugge"],["Sporting CP","Bodø/Glimt"],["Villarreal","Borussia Dortmund"],["Liverpool","Inter"],["Eintracht Frankfurt","Union Saint-Gilloise"],["Tottenham Hotspur","PSV Eindhoven"],["Manchester City","Napoli"],["Qarabağ","Juventus"],["Olympiacos","Monaco"],["Marseille","Galatasaray"],["Chelsea","Copenhagen"],["Kairat Almaty","Athletic Club"],["Newcastle United","Pafos"],["Benfica","Slavia Praha"],["Arsenal","Ajax"],["Bayern München","Atlético Madrid"]],[["Copenhagen","Tottenham Hotspur"],["Bayer Leverkusen","Atlético Madrid"],["Borussia Dortmund","Benfica"],["Liverpool","Qarabağ"],["Newcastle United","Ajax"],["PSV Eindhoven","Eintracht Frankfurt"],["Napoli","Athletic Club"],["Chelsea","Villarreal"],["Union Saint-Gilloise","Real Madrid"],["Manchester City","Galatasaray"],["Marseille","Olympiacos"],["Atalanta","Bayern München"],["Arsenal","Barcelona"],["Club Brugge","Bodø/Glimt"],["Sporting CP","Paris Saint-Germain"],["Slavia Praha","Juventus"],["Monaco","Inter"],["Pafos","Kairat Almaty"]],[["Slavia Praha","Union Saint-Gilloise"],["Sporting CP","Qarabağ"],["Marseille","Atlético Madrid"],["Olympiacos","Borussia Dortmund"],["Real Madrid","Manchester City"],["Eintracht Frankfurt","Napoli"],["Ajax","Atalanta"],["Tottenham Hotspur","Bayer Leverkusen"],["Bodø/Glimt","Benfica"],["Newcastle United","Barcelona"],["Bayern München","Paris Saint-Germain"],["Juventus","Arsenal"],["Athletic Club","PSV Eindhoven"],["Inter","Kairat Almaty"],["Galatasaray","Chelsea"],["Club Brugge","Liverpool"],["Monaco","Copenhagen"],["Villarreal","Pafos"]],[["Benfica","Real Madrid"],["Atalanta","Newcastle United"],["PSV Eindhoven","Copenhagen"],["Athletic Club","Arsenal"],["Bayer Leverkusen","Monaco"],["Barcelona","Pafos"],["Bayern München","Ajax"],["Manchester City","Eintracht Frankfurt"],["Club Brugge","Kairat Almaty"],["Atlético Madrid","Sporting CP"],["Galatasaray","Qarabağ"],["Liverpool","Juventus"],["Borussia Dortmund","Slavia Praha"],["Inter","Chelsea"],["Napoli","Villarreal"],["Paris Saint-Germain","Tottenham Hotspur"],["Union Saint-Gilloise","Olympiacos"],["Bodø/Glimt","Marseille"]]],[[["Real Madrid","Monaco"],["Juventus","Pafos"],["Sporting CP","Qarabağ"],["Kairat Almaty","Liverpool"],["Olympiacos","Napoli"],["Club Brugge","Bayern München"],["Marseille","Newcastle United"],["Arsenal","Paris Saint-Germain"],["Bayer Leverkusen","Villarreal"],["Galatasaray","Ajax"],["Athletic Club","Copenhagen"],["Benfica","Manchester City"],["Chelsea","Eintracht Frankfurt"],["Tottenham Hotspur","Barcelona"],["Bodø/Glimt","Borussia Dortmund"],["Inter","Union Saint-Gilloise"],["PSV Eindhoven","Atlético Madrid"],["Atalanta","Slavia Praha"]],[["Chelsea","Qarabağ"],["Atlético Madrid","Inter"],["Kairat Almaty","Club Brugge"],["Atalanta","Real Madrid"],["Tottenham Hotspur","Ajax"],["Slavia Praha","Bayer Leverkusen"],["Borussia Dortmund","Marseille"],["Newcastle United","Sporting CP"],["Olympiacos","Galatasaray"],["Athletic Club","Juventus"],["Benfica","Monaco"],["Pafos","Arsenal"],["Bayern München","PSV Eindhoven"],["Napoli","Paris Saint-Germain"],["Liverpool","Villarreal"],["Barcelona","Bodø/Glimt"],["Copenhagen","Eintracht Frankfurt"],["Union Saint-Gilloise","Manchester City"]],[["Union Saint-Gilloise","Slavia Praha"],["Pafos","Borussia Dortmund"],["Inter","Bayer Leverkusen"],["Eintracht Frankfurt","Napoli"],["Barcelona","Club Brugge"],["Tottenham Hotspur","Athletic Club"],["Marseille","Chelsea"],["Olympiacos","Manchester City"],["Monaco","Galatasaray"],["Sporting CP","Bayern München"],["Arsenal","Copenhagen"],["Atalanta","Qarabağ"],["Bodø/Glimt","Benfica"],["PSV Eindhoven","Real Madrid"],["Villarreal","Juventus"],["Atlético Madrid","Kairat Almaty"],["Paris Saint-Germain","Newcastle United"],["Ajax","Liverpool"]],[["Union Saint-Gilloise","Kairat Almaty"],["Club Brugge","Newcastle United"],["Atlético Madrid","Marseille"],["Qarabağ","Pafos"],["Barcelona","Liverpool"],["Copenhagen","Bayern München"],["Slavia Praha","Inter"],["Villarreal","Borussia Dortmund"],["Benfica","Ajax"],["Eintracht Frankfurt","Athletic Club"],["PSV Eindhoven","Olympiacos"],["Paris Saint-Germain","Sporting CP"],["Napoli","Monaco"],["Tottenham Hotspur","Atalanta"],["Galatasaray","Chelsea"],["Manchester City","Juventus"],["Real Madrid","Arsenal"],["Bayer Leverkusen","Bodø/Glimt"]],[["Borussia Dortmund","Copenhagen"],["Liverpool","Olympiacos"],["Eintracht Frankfurt","Benfica"],["Newcastle United","Bayer Leverkusen"],["Ajax","Sporting CP"],["Real Madrid","Slavia Praha"],["Marseille","Juventus"],["Chelsea","Paris Saint-Germain"],["Pafos","Bodø/Glimt"],["Villarreal","PSV Eindhoven"],["Napoli","Arsenal"],["Bayern München","Athletic Club"],["Monaco","Atalanta"],["Manchester City","Kairat Almaty"],["Club Brugge","Atlético Madrid"],["Qarabağ","Barcelona"],["Inter","Tottenham Hotspur"],["Galatasaray","Union Saint-Gilloise"]],[["Bodø/Glimt","Marseille"],["Arsenal","Eintracht Frankfurt"],["Olympiacos","Club Brugge"],["Villarreal","Union Saint-Gilloise"],["Manchester City","Ajax"],["Real Madrid","Bayern München"],["Benfica","Bayer Leverkusen"],["Atlético Madrid","Atalanta"],["Athletic Club","Paris Saint-Germain"],["Chelsea","Napoli"],["Borussia Dortmund","Inter"],["Barcelona","Galatasaray"],["Juventus","Liverpool"],["Monaco","Tottenham Hotspur"],["Sporting CP","PSV Eindhoven"],["Kairat Almaty","Qarabağ"],["Slavia Praha","Pafos"],["Copenhagen","Newcastle United"]],[["Atalanta","Arsenal"],["Bodø/Glimt","Union Saint-Gilloise"],["Ajax","Copenhagen"],["Inter","Real Madrid"],["Club Brugge","Tottenham Hotspur"],["Kairat Almaty","Olympiacos"],["Eintracht Frankfurt","Barcelona"],["Newcastle United","Monaco"],["Athletic Club","Marseille"],["Paris Saint-Germain","Manchester City"],["Liverpool","Pafos"],["Galatasaray","Villarreal"],["Bayer Leverkusen","Chelsea"],["Napoli","Slavia Praha"],["Bayern München","Benfica"],["Juventus","Sporting CP"],["Qarabağ","PSV Eindhoven"],["Borussia Dortmund","Atlético Madrid"]],[["Liverpool","Borussia Dortmund"],["Ajax","Eintracht Frankfurt"],["Arsenal","Olympiacos"],["Pafos","Athletic Club"],["Marseille","Tottenham Hotspur"],["Paris Saint-Germain","Atalanta"],["Juventus","Club Brugge"],["Newcastle United","Real Madrid"],["PSV Eindhoven","Kairat Almaty"],["Slavia Praha","Bodø/Glimt"],["Qarabağ","Atlético Madrid"],["Bayer Leverkusen","Galatasaray"],["Sporting CP","Villarreal"],["Bayern München","Chelsea"],["Copenhagen","Napoli"],["Monaco","Inter"],["Union Saint-Gilloise","Benfica"],["Manchester City","Barcelona"]]],[[["Inter","Qarabağ"],["Ajax","Slavia Praha"],["PSV Eindhoven","Copenhagen"],["Tottenham Hotspur","Borussia Dortmund"],["Napoli","Bayern München"],["Atlético Madrid","Atalanta"],["Newcastle United","Marseille"],["Eintracht Frankfurt","Athletic Club"],["Olympiacos","Paris Saint-Germain"],["Bodø/Glimt","Liverpool"],["Bayer Leverkusen","Juventus"],["Club Brugge","Monaco"],["Benfica","Chelsea"],["Villarreal","Galatasaray"],["Kairat Almaty","Sporting CP"],["Arsenal","Real Madrid"],["Pafos","Union Saint-Gilloise"],["Barcelona","Manchester City"]],[["Barcelona","Slavia Praha"],["Union Saint-Gilloise","PSV Eindhoven"],["Newcastle United","Borussia Dortmund"],["Copenhagen","Olympiacos"],["Bayer Leverkusen","Tottenham Hotspur"],["Qarabağ","Real Madrid"],["Villarreal","Marseille"],["Sporting CP","Eintracht Frankfurt"],["Kairat Almaty","Galatasaray"],["Chelsea","Paris Saint-Germain"],["Athletic Club","Atalanta"],["Arsenal","Pafos"],["Monaco","Juventus"],["Benfica","Napoli"],["Club Brugge","Bodø/Glimt"],["Ajax","Manchester City"],["Liverpool","Atlético Madrid"],["Inter","Bayern München"]],[["Union Saint-Gilloise","Barcelona"],["Borussia Dortmund","Copenhagen"],["Olympiacos","Benfica"],["PSV Eindhoven","Real Madrid"],["Napoli","Arsenal"],["Bayern München","Newcastle United"],["Paris Saint-Germain","Atalanta"],["Villarreal","Eintracht Frankfurt"],["Marseille","Juventus"],["Bayer Leverkusen","Qarabağ"],["Liverpool","Inter"],["Galatasaray","Ajax"],["Manchester City","Monaco"],["Slavia Praha","Club Brugge"],["Athletic Club","Bodø/Glimt"],["Pafos","Tottenham Hotspur"],["Atlético Madrid","Kairat Almaty"],["Sporting CP","Chelsea"]],[["Newcastle United","Club Brugge"],["Atlético Madrid","Borussia Dortmund"],["Marseille","Napoli"],["Qarabağ","Athletic Club"],["Bayern München","Sporting CP"],["Liverpool","PSV Eindhoven"],["Real Madrid","Pafos"],["Benfica","Bayer Leverkusen"],["Juventus","Olympiacos"],["Chelsea","Ajax"],["Galatasaray","Paris Saint-Germain"],["Atalanta","Barcelona"],["Arsenal","Slavia Praha"],["Copenhagen","Eintracht Frankfurt"],["Tottenham Hotspur","Kairat Almaty"],["Villarreal","Manchester City"],["Bodø/Glimt","Union Saint-Gilloise"],["Monaco","Inter"]],[["Manchester City","Club Brugge"],["Marseille","Barcelona"],["Kairat Almaty","Liverpool"],["Juventus","Union Saint-Gilloise"],["Sporting CP","Pafos"],["Athletic Club","Bayern München"],["Paris Saint-Germain","Borussia Dortmund"],["Ajax","Atalanta"],["Arsenal","Benfica"],["Monaco","Newcastle United"],["Galatasaray","Qarabağ"],["Copenhagen","Chelsea"],["Bodø/Glimt","Bayer Leverkusen"],["Napoli","Olympiacos"],["Tottenham Hotspur","Villarreal"],["Slavia Praha","Inter"],["PSV Eindhoven","Atlético Madrid"],["Real Madrid","Eintracht Frankfurt"]],[["Eintracht Frankfurt","Liverpool"],["Manchester City","Real Madrid"],["Union Saint-Gilloise","Villarreal"],["Atalanta","Copenhagen"],["Atlético Madrid","Sporting CP"],["Club Brugge","Inter"],["Kairat Almaty","Benfica"],["Olympiacos","Athletic Club"],["Borussia Dortmund","Arsenal"],["Bodø/Glimt","PSV Eindhoven"],["Galatasaray","Bayer Leverkusen"],["Paris Saint-Germain","Napoli"],["Bayern München","Chelsea"],["Newcastle United","Pafos"],["Ajax","Monaco"],["Barcelona","Juventus"],["Slavia Praha","Tottenham Hotspur"],["Marseille","Qarabağ"]],[["Benfica","Newcastle United"],["Eintracht Frankfurt","Ajax"],["Manchester City","Olympiacos"],["Borussia Dortmund","Marseille"],["Paris Saint-Germain","Kairat Almaty"],["Inter","Villarreal"],["Club Brugge","Arsenal"],["Atalanta","PSV Eindhoven"],["Qarabağ","Napoli"],["Tottenham Hotspur","Sporting CP"],["Athletic Club","Copenhagen"],["Monaco","Slavia Praha"],["Juventus","Bayern München"],["Pafos","Atlético Madrid"],["Chelsea","Bayer Leverkusen"],["Real Madrid","Bodø/Glimt"],["Liverpool","Union Saint-Gilloise"],["Barcelona","Galatasaray"]],[["Atalanta","Villarreal"],["Slavia Praha","Newcastle United"],["Bayer Leverkusen","Paris Saint-Germain"],["Napoli","Galatasaray"],["Eintracht Frankfurt","Club Brugge"],["Olympiacos","Ajax"],["Inter","Tottenham Hotspur"],["PSV Eindhoven","Marseille"],["Real Madrid","Liverpool"],["Union Saint-Gilloise","Kairat Almaty"],["Juventus","Atlético Madrid"],["Chelsea","Athletic Club"],["Qarabağ","Arsenal"],["Bayern München","Benfica"],["Sporting CP","Bodø/Glimt"],["Pafos","Manchester City"],["Copenhagen","Monaco"],["Borussia Dortmund","Barcelona"]]]];
 
-const UCL_STAGE_WORDS = { league:15, playoff:15, ro16:18, qf:20, sf:22, final:25 };
+const UCL_STAGE_WORDS = { league:10, playoff:15, ro16:18, qf:20, sf:22, final:25 };
 const UCL_STAGE_NAMES = {
   league:'Lig Aşaması', playoff:'Eleme Aşaması Play-off', ro16:'Son 16 Turu',
   qf:'Çeyrek Final', sf:'Yarı Final', final:'Şampiyonlar Ligi Finali', won:'Şampiyon'
@@ -2805,7 +2805,7 @@ const UCL_STAGE_NAMES = {
 
 let diceUcl = {
   active:false, playerTeam:null, stage:'league', leagueMatchIndex:0, standings:{}, schedule:[], leagueRounds:[],
-  opponent:null, home:true, wordCount:15, preMatchCorrect:0, preMatchTotal:0,
+  opponent:null, home:true, wordCount:10, preMatchCorrect:0, preMatchTotal:0,
   playerDice:[], opponentDice:[], playerScore:0, opponentScore:0,
   extraTimePlayer:0, extraTimeOpponent:0, rolled:false, rolling:false,
   rerollUsed:false, rerollFailed:false, rerollQueue:[], rerollIndex:0,
@@ -3808,15 +3808,15 @@ function llPickQuizWords(count=15){
     return [...fresh,...llShuffle(pool.filter(w=>!blocked.has(w.id)&&!freshIds.has(w.id))).slice(0,needed-fresh.length)];
   };
 
-  const pending=target===15?llPriorityIntroductionOrder(words.filter(llNeedsPriorityIntroduction)):[];
-  const introduced=target===15?words.filter(word=>!llNeedsPriorityIntroduction(word)):words;
-  // Yerleşik havuzda 15 soruluk ana sınavın kontrollü hedefi NET 5 yeni
-  // kelimedir: 10 normal döngü kelimesi + en son eklenen 5 ilk-tanıtım kelimesi.
+  const pending=(target===10||target===15)?llPriorityIntroductionOrder(words.filter(llNeedsPriorityIntroduction)):[];
+  const introduced=(target===10||target===15)?words.filter(word=>!llNeedsPriorityIntroduction(word)):words;
+  // Yerleşik havuzda ana sınavın kontrollü hedefi en fazla 5 yeni
+  // kelimedir: kalan normal döngü kelimeleri + en son eklenen 5 ilk-tanıtım kelimesi.
   // 5'ten az bekleyen yeni kelime varsa olmayan kelimeyi tekrar ederek doldurmayız;
   // mevcut bekleyenlerin tamamı kullanılır. Fresh kurulumda yeterli normal havuz
   // yoksa sınavı kilitlememek için eski genel seçim davranışı korunur.
-  const desiredIntroCount=target===15?Math.min(5,pending.length):0;
-  const canInjectIntroductions=target===15&&desiredIntroCount>0&&introduced.length>=target-desiredIntroCount;
+  const desiredIntroCount=(target===10||target===15)?Math.min(5,pending.length):0;
+  const canInjectIntroductions=(target===10||target===15)&&desiredIntroCount>0&&introduced.length>=target-desiredIntroCount;
   const priorities=canInjectIntroductions?pending.slice(0,desiredIntroCount):[];
   const priorityIds=new Set(priorities.map(word=>word.id));
   const selectable=priorities.length?[...introduced,...priorities]:words;
@@ -3824,9 +3824,9 @@ function llPickQuizWords(count=15){
   let closing=[];
   if(priorities.length){
     const normalClosing=choose(closingPool.filter(word=>!priorityIds.has(word.id)),target-priorities.length,new Set(),true);
-    // 5 yeni kelime mevcutsa 3., 6., 9., 12. ve 15. sorulara dağıt.
+    // 5 yeni kelime mevcutsa 2., 4., 6., 8. ve 10. sorulara dağıt.
     // Daha az bekleyen varsa sınav boyunca mümkün olduğunca aralıklı yerleştir.
-    const introSlots=priorities.length===5?[2,5,8,11,14]:priorities.length===4?[2,5,9,12]:priorities.length===3?[3,7,11]:priorities.length===2?[4,10]:[7];
+    const introSlots=priorities.length===5?[1,3,5,7,9]:priorities.length===4?[1,3,6,8]:priorities.length===3?[1,4,7]:priorities.length===2?[2,6]:[3];
     let normalIndex=0,introIndex=0;
     for(let position=0;position<target&&(normalIndex<normalClosing.length||introIndex<priorities.length);position++){
       if(introSlots.includes(position)&&introIndex<priorities.length)closing.push(priorities[introIndex++]);
@@ -3861,7 +3861,7 @@ function llStartMatchPreparation(){
   if(!fixture){alert('Sıradaki maç bulunamadı. Dashboarda dönüp fikstürün yeniden oluşturulmasını bekle.');return;}
   const queue=llPickQuizWords(15);
   if(queue.length<15){alert(`Maç için en az 15 kelime gerekiyor. Kullanılabilir kelime: ${queue.length}. Ana menüden “Hata Kaydını İndir” dosyasını gönder.`);return;}
-  lexLeague.quiz={queue,index:0,correct:0,revealed:false,committed:false,recoveredWords:0,recoveryBonus:0,skipped:false,wordTrackingVersion:2,dailyWordGoalMatchId:dailyWordMatchUniqueId('league'),fixture:{...fixture}};
+  lexLeague.quiz={queue,index:0,correct:0,revealed:false,committed:false,recoveredWords:0,recoveryBonus:0,skipped:false,wordTrackingVersion:2,dailyWordGoalAnswerCount:0,dailyWordGoalMatchId:dailyWordMatchUniqueId('league'),fixture:{...fixture}};
   llRenderLeagueQuiz();
 }
 function llQuizApPerWord(){
@@ -3874,7 +3874,7 @@ function llRenderLeagueQuiz(){
   if(nationalTheme&&typeof llSetEuropeMatchTheme==='function')llSetEuropeMatchTheme(nationalTheme);
   if(q.index>=q.queue.length){llFinishLeagueQuiz();return;}
   const ref=q.queue[q.index],word=loadUserWords().find(w=>w.id===ref.id);
-  if(!word){q.index++;llRenderLeagueQuiz();return;}
+  if(!word){q.dailyWordGoalMissingWords=(Number(q.dailyWordGoalMissingWords)||0)+1;q.index++;llRenderLeagueQuiz();return;}
   if(typeof llRecordQuizWordShown==='function')llRecordQuizWordShown(ref,word);
   const question=ref.askTrToEn?word.tr.split(',')[0].trim():word.en;
   const answer=ref.askTrToEn?word.en:word.tr;
@@ -3886,7 +3886,7 @@ function llRenderLeagueQuiz(){
   const exampleHtml=example?llExampleSentenceHtml(word,example,`league-${q.index}-${word.id}`):'';
   const questionHtml=ref.askTrToEn?llEscape(question):`<div class="pronounce-line"><span>${llEnglishWordHtml(word,question)}</span>${llPronounceButton(word.en)}</div>`;
   const answerHtml=ref.askTrToEn?`<div class="pronounce-line"><span>${llEnglishWordHtml(word,answer)}</span>${llPronounceButton(word.en)}</div>`:llEscape(answer);
-  // Normal 15 kelimelik sinavda ornek cumlede cevap gizlenmisse, cevap acilinca
+  // Normal kelime sinavinda ornek cumlede cevap gizlenmisse, cevap acilinca
   // kelimenin cumle icindeki tam Ingilizce kullanimini da goster.
   const answerExampleHtml=q.revealed?llFullExampleSentenceHtml(word):'';
   const pct=(q.index/q.queue.length)*100;
@@ -3917,6 +3917,12 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true}={}){
         llRecordNewWordCorrect(card,!!correct);
         if(correct)card.isActiveMistake=false;else{card.wrongCount=(Number(card.wrongCount)||0)+1;card.isActiveMistake=true;}
         llScheduleWordLearningAfterAnswer(card,!!correct,ref);
+        if(markUsed&&q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz){
+          card.normalMatchCount=(Number(card.normalMatchCount)||0)+1;
+          card.lastAnswerSource='normalMatch';card.lastAnswerAt=new Date().toISOString();
+          if(!card.statsTrackingStartedAt)card.statsTrackingStartedAt=card.lastAnswerAt;
+          if(!card.statsTrackingVersion)card.statsTrackingVersion=1;
+        }
       }catch(error){errors.push({stage:'sm2',message:String(error?.message||error)});}
       if(recovered){const bonus=typeof LL_RECOVERY_AP==='number'?LL_RECOVERY_AP:3;q.recoveredWords=(Number(q.recoveredWords)||0)+1;q.recoveryBonus=(Number(q.recoveryBonus)||0)+bonus;}
       try{saveWordsToStorage(words);}catch(error){errors.push({stage:'words-save',message:String(error?.message||error)});}
@@ -3947,6 +3953,7 @@ function llRateLeagueQuiz(correct){
   // kullanıcının "Bildim" düğmesini kilitleyip aynı soruda bırakmamalı.
   if(correct)q.correct=(Number(q.correct)||0)+1;
   q.index=answerIndex+1;q.revealed=false;
+  if(Number.isFinite(q.dailyWordGoalAnswerCount))q.dailyWordGoalAnswerCount++;
   // The last accepted answer counts immediately, before ANY result-screen redirect.
   countCompletedDailyLeagueWordMatch(q);
   llQuizDiagnostic('quiz_answer_clicked',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct});
@@ -5153,6 +5160,7 @@ function isFullLeagueVocabularyMatch(q) {
   if (!q || q.skipped || !Array.isArray(q.queue) || !q.queue.length || q.index < q.queue.length) return false;
   // Grammar tests and special scenario quizzes must not be mistaken for word matches.
   if (q.relativeClause || q.gerundInfinitive || q.tenseQuiz || q.inOnAtQuiz) return false;
+  if (Number(q.dailyWordGoalMissingWords)>0 || (Number.isFinite(q.dailyWordGoalAnswerCount)&&q.dailyWordGoalAnswerCount!==q.queue.length)) return false;
   if (q.kind && !['word','vocabulary','flashcard'].includes(q.kind)) return false;
   return q.queue.some(ref => ref && Object.prototype.hasOwnProperty.call(ref,'askTrToEn'));
 }
@@ -5301,7 +5309,7 @@ function resetDiceCupState() {
     standings: {},
     schedule: [],
     opponent: null,
-    wordCount: 15,
+    wordCount: 10,
     preMatchCorrect: 0,
     preMatchTotal: 0,
     playerDice: [],
@@ -5342,7 +5350,7 @@ function renderDiceCupTeamSelect() {
         Turnuva başladığında 48 Dünya Kupası takımından biri sana otomatik olarak atanır.
       </p>
       <div class="dice-rule-box">
-        Her maç önce Dünya Kupası modundaki kadar kelimeyle oynanır: grup maçları 15 kelime; sonraki turlar 15, 18, 20, 22 ve 25 kelime. Kelimeler tamamlanınca iki takımın üçer zarı atılır. Zarlarından birini seçip tek kullanımlık 5/5 sınavıyla yeniden atabilirsin.
+        Her maç önce Dünya Kupası modundaki kadar kelimeyle oynanır: grup maçları 10 kelime; sonraki turlar 15, 18, 20, 22 ve 25 kelime. Kelimeler tamamlanınca iki takımın üçer zarı atılır. Zarlarından birini seçip tek kullanımlık 5/5 sınavıyla yeniden atabilirsin.
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button class="btn btn-dice" style="max-width:340px" onclick="startDiceCupTournament()">Rastgele Takımla Kupayı Başlat 🎲</button>
@@ -5906,7 +5914,7 @@ function shuffleArray(items) {
 function resetDiceUclState() {
   diceUcl = {
     active:true, playerTeam:null, stage:'league', leagueMatchIndex:0, standings:{}, schedule:[], leagueRounds:[],
-    opponent:null, home:true, wordCount:15, preMatchCorrect:0, preMatchTotal:0,
+    opponent:null, home:true, wordCount:10, preMatchCorrect:0, preMatchTotal:0,
     playerDice:[], opponentDice:[], playerScore:0, opponentScore:0,
     extraTimePlayer:0, extraTimeOpponent:0, rolled:false, rolling:false,
     rerollUsed:false, rerollFailed:false, rerollQueue:[], rerollIndex:0,
@@ -5935,7 +5943,7 @@ function renderDiceUclLanding() {
         36 kulüpten biri rastgele atanır. Lig aşamasında her torbadan iki farklı rakiple, toplam sekiz maç oynarsın.
       </p>
       <div class="dice-rule-box">
-        Her lig maçı 15 kelimeyle başlar. Ardından üçer zar atılır ve istediğin tek zarı 5/5 kelime sınavıyla bir kez reroll edebilirsin. İlk 8 direkt Son 16'ya, 9–24 play-off'a yükselir; 25–36 elenir.
+        Her lig maçı 10 kelimeyle başlar. Ardından üçer zar atılır ve istediğin tek zarı 5/5 kelime sınavıyla bir kez reroll edebilirsin. İlk 8 direkt Son 16'ya, 9–24 play-off'a yükselir; 25–36 elenir.
       </div>
       <div class="ucl-pot-grid">${pots}</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -6008,7 +6016,7 @@ function getDiceUclStageText() {
 }
 
 function resetDiceUclMatchState() {
-  diceUcl.wordCount = UCL_STAGE_WORDS[diceUcl.stage] || 15;
+  diceUcl.wordCount = UCL_STAGE_WORDS[diceUcl.stage] || 10;
   diceUcl.preMatchCorrect = 0;
   diceUcl.preMatchTotal = 0;
   diceUcl.playerDice = [];
@@ -7050,7 +7058,7 @@ refreshDailyWordGoalFloating();
 // Refresh when a tab is revisited after the local calendar day changes.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
-<script src="league-v2.js?v=20261207-15word-fix-v1"></script>
+<script src="league-v2.js?v=20261207-controlled-repair-v1"></script>
 <script src="save-backup-hardening.js?v=20260723-1"></script>
 <script src="manager-market.js?v=20261023-resume-signed-selection"></script>
 <script src="europe-knockout-center.js?v=20260916-bracket-integrity-v2"></script>
@@ -7063,12 +7071,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="multi-league-engine.js?v=20260906-reserve-save-repair-v2"></script>
 <script src="team-star-rebalance.js?v=20260729-1"></script>
 <script src="country-browser.js?v=20260803-2"></script>
-<script src="diagnostics.js?v=20261207-15word-fix-v1"></script>
+<script src="diagnostics.js?v=20261207-controlled-repair-v1"></script>
 <script src="trophy-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
 <script src="competition-consistency.js?v=20260810-domestic-cup-country-source-1"></script>
 <script src="indexeddb-storage.js?v=20260811-season-bootstrap-v3"></script>
 <script src="die-upgrade-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
-<script src="club-facility-progression.js?v=20260814-manager-achievement-1"></script>
+<script src="club-facility-progression.js?v=20261207-controlled-repair-v1"></script>
 <script src="competition-badge-dice.js?v=20260810-club-owned-badge-1"></script>
 <script src="derby-achievements.js?v=20260831-reserve-promotion-v1"></script>
 <script src="achievement-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
@@ -7078,11 +7086,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="team-star-rise-report.js?v=20260806-1"></script>
 <script src="manager-job-market.js?v=20261023-persist-application-signing"></script>
 <script src="manager-profile-overview.js?v=20260804-2"></script>
-<script src="board-confidence-reputation.js?v=20261207-15word-fix-v1"></script>
+<script src="board-confidence-reputation.js?v=20261207-controlled-repair-v1"></script>
 <script src="manager-offer-fit.js?v=20260831-reserve-promotion-v1"></script>
 <script src="europe-calendar-guard.js?v=20260905-national-europe-protection-v2"></script>
-<script src="legend-call.js?v=20261207-15word-fix-v1"></script>
-<script src="welcome-to-hell.js?v=20261207-15word-fix-v1"></script>
+<script src="legend-call.js?v=20261207-controlled-repair-v1"></script>
+<script src="welcome-to-hell.js?v=20261207-controlled-repair-v1"></script>
 <script src="season-vocabulary-stats.js?v=20260812-1"></script>
 <script src="relative-clause-quiz.js?v=20260906-no-ghost-word-v1"></script>
 <script src="gerund-infinitive-quiz.js?v=20260906-learning-no-ghost-v1"></script>
@@ -7090,12 +7098,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="tense-quiz.js?v=20261021-1"></script>
 <script src="in-on-at-question-bank.js?v=20261023-1"></script>
 <script src="in-on-at-quiz.js?v=20261023-1"></script>
-<script src="national-tournaments.js?v=20261207-15word-fix-v1"></script>
+<script src="national-tournaments.js?v=20261207-controlled-repair-v1"></script>
 <script src="interactive-penalty-quiz.js?v=20261023-national-word-penalties-v1"></script>
 <script src="standings-movement.js?v=20260830-restore-position-arrows-1"></script>
 <script src="season-opening-supercups.js?v=20260830-opening-supercups-v1"></script>
 <script src="europe-draw-cinematic.js?v=20260906-mandatory-career-draw-v1"></script>
-<script src="national-draw-cinematic.js?v=20261207-15word-fix-v1"></script>
+<script src="national-draw-cinematic.js?v=20261207-controlled-repair-v1"></script>
 <script src="financial-crisis.js?v=20260921-all-slotted-cards-v5"></script>
 <script src="team-league-navigation.js?v=20260916-team-league-nav-v1"></script>
 <script src="cm-ui.js?v=20261030-standings-one-line"></script>

@@ -307,7 +307,7 @@ function pressState(state){
 function pressEligible(state,quiz){
   const info=criticalMatchInfo(fixtureNow(),state),answered=num(quiz?.totalAnswered,quiz?.index),board=ensureBoard(state),press=pressState(state);
   const enoughGap=num(board?.matchCount)-num(press.lastOfferMatch)>=PRESS_MIN_OFFICIAL_MATCH_GAP;
-  return !!(info.critical&&!quiz?.skipped&&answered>=quiz?.queue?.length&&quiz?.queue?.length>=15&&press.offers<PRESS_MAX_OFFERS_PER_SEASON&&enoughGap);
+  return !!(info.critical&&!quiz?.skipped&&answered>=10&&quiz?.queue?.length>=10&&press.offers<PRESS_MAX_OFFERS_PER_SEASON&&enoughGap);
 }
 function showPressOffer(normalPlusPos){
   const state=stateNow(),q=globalThis.lexLeague?.quiz,info=criticalMatchInfo(fixtureNow(),state);if(!state||!q||!info.critical){startMatchBase?.(normalPlusPos);return;}
