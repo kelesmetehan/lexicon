@@ -1440,3 +1440,86 @@ const llSaveSlotDashboardBase=llRenderDashboard;
 llRenderDashboard=function(){llSaveSlotDashboardBase();const actions=llArea()?.querySelector('.ll-topbar .ll-actions');if(actions&&!actions.querySelector('[data-save-manager]'))actions.insertAdjacentHTML('beforeend','<button class="ll-btn" data-save-manager onclick="renderLexiconLeagueLanding()">Kariyerler / Yedek</button>');};
 
 /* Initialization is performed by save-backup-hardening.js. */
+
+
+/* Acil kart sözleşmesi yenileme: sezon başına 3 kullanım,
+   sırasıyla +%50 / +%75 / +%100 LP. Normal transfer sistemi değişmez. */
+const LL_EMERGENCY_RENEWAL_MARKUPS=[1.50,1.75,2.00];
+function llEmergencyRenewalStatus(state=lexLeague.state){
+  const season=Number(state?.season)||1;
+  const data=state?.emergencyContractRenewals;
+  const valid=data&&Number(data.season)===season;
+  const used=valid?Math.min(3,Math.max(0,Math.floor(Number(data.used)||0))):0;
+  return {season,used,remaining:3-used,markup:LL_EMERGENCY_RENEWAL_MARKUPS[used]||null};
+}
+function llEmergencyRenewalAvailable(state=lexLeague.state){
+  if(!state||state.seasonEnded||state.careerEnded||llIsTransferWindow(state.week))return false;
+  if(typeof llV3NationalDutyActive==='function'&&llV3NationalDutyActive(state))return false;
+  return llEmergencyRenewalStatus(state).remaining>0;
+}
+function llEmergencyRenewalOptions(state=lexLeague.state){
+  if(!state)return [];
+  const team=llTeamState(state.playerTeam);if(!team)return [];
+  llEnsureTeamContracts(team);
+  const status=llEmergencyRenewalStatus(state);
+  return LL_POSITIONS.map(pos=>{
+    const id=team.cards?.[pos],card=id?llCard(id):null,contract=team.cardContracts?.[pos];
+    if(!card||!contract||contract.cardId!==id||contract.remaining>0)return null;
+    const rule=llCardContractRule(card);
+    return {pos,card,contract,rule,cost:Math.ceil(rule.renewLp*(status.markup||1))};
+  }).filter(Boolean);
+}
+function llShowEmergencyRenewal(){
+  const state=lexLeague.state,status=llEmergencyRenewalStatus(state);
+  if(!llEmergencyRenewalAvailable(state)){
+    alert(status.remaining<=0?'Bu sezonun 3 acil yenileme hakkını kullandın.':'Acil yenileme yalnızca normal transfer dönemi dışında kullanılabilir.');return;
+  }
+  const options=llEmergencyRenewalOptions(state),number=status.used+1;
+  llShowModal(`<div class="quiz-start-title" style="font-size:27px;margin-bottom:8px">🚑 Acil <em>Sözleşme Yenileme</em></div>
+    <div class="ll-sub" style="margin-bottom:12px">Sezon ${status.season} · ${number}. kullanım / 3 · Bu kullanımın ek bedeli <b>%${Math.round((status.markup-1)*100)}</b> · LP: <b>${Math.floor(state.lp)}</b></div>
+    <div class="ll-notice" style="margin-bottom:14px">Transfer dönemi dışında sadece <b>süresi tükenmiş mevcut kartını</b> yenileyebilirsin. Her işlem 1 hak tüketir; aynı kart sonraki bir bitişinde yeniden seçilebilir. Yeni kart satın alınmaz. Kullanılmayan haklar sonraki sezona taşınmaz.</div>
+    ${options.length?`<div class="ll-shop-grid">${options.map(({pos,card,rule,cost})=>`<div class="ll-card" style="border-color:rgba(234,179,8,.35)"><b>${LL_POSITION_ICONS[pos]} ${llEscape(pos)}</b><div class="ll-team-name" style="margin:8px 0">${llEscape(card.name)}</div><div class="ll-muted">${llEscape(llRarityLabel(card))} · 0/${rule.matches} maç</div><div class="ll-sub" style="margin:8px 0">Normal: ${rule.renewLp} LP · Acil: <b>${cost} LP</b><br>Yenilemeden sonra ${rule.matches} maç hakkı</div><button class="ll-btn gold" style="width:100%" ${Number(state.lp)>=cost?'':'disabled'} onclick="llConfirmEmergencyRenewal('${pos}')">${cost} LP ile bu kartı yenile</button></div>`).join('')}</div>`:'<div class="ll-notice">Şu anda süresi bitmiş bir kartın yok. Hakların korunuyor.</div>'}
+    <div class="ll-muted" style="margin-top:12px">Sıradaki ek bedeller: %50 → %75 → %100. Her kullanımda kartı yeniden seçebilirsin.</div>`);
+}
+function llConfirmEmergencyRenewal(pos){
+  const state=lexLeague.state;if(!llEmergencyRenewalAvailable(state)){alert('Acil yenileme şu anda kullanılamıyor.');return;}
+  if(!LL_POSITIONS.includes(pos))return;
+  const status=llEmergencyRenewalStatus(state),option=llEmergencyRenewalOptions(state).find(item=>item.pos===pos);
+  if(!option){alert('Bu kartın sözleşmesi bitmemiş veya mevcut değil.');return;}
+  if(Number(state.lp)<option.cost){alert(`Yetersiz LP. Gerekli: ${option.cost} LP`);return;}
+  if(!confirm(`${option.card.name} kartını ${option.cost} LP karşılığında ${option.rule.matches} maç için yenilemek istiyor musun?\n\nSezonun ${status.used+1}. acil yenileme hakkı kullanılacak (%${Math.round((status.markup-1)*100)} ek bedel).`))return;
+  // Onay sonrasında maliyeti ve koşulları yeniden doğrula.
+  if(!llEmergencyRenewalAvailable(state))return;
+  const current=llEmergencyRenewalOptions(state).find(item=>item.pos===pos&&item.card.id===option.card.id);
+  if(!current||Number(state.lp)<current.cost)return;
+  const team=llTeamState(state.playerTeam);
+  state.lp=Number(state.lp)-current.cost;
+  llResetCardContract(team,pos,current.card.id);
+  const record=state.emergencyContractRenewals;
+  const history=record&&Number(record.season)===status.season&&Array.isArray(record.history)?record.history:[];
+  history.push({season:status.season,week:Number(state.week),team:state.playerTeam,position:pos,cardId:current.card.id,costLp:current.cost,markup:status.markup,at:new Date().toISOString()});
+  state.emergencyContractRenewals={season:status.season,used:status.used+1,history};
+  llSave();llCloseModal();llRenderDashboard();
+  alert(`${current.card.name} yenilendi! ${current.rule.matches} maç hakkı tanımlandı. Bu sezon ${3-state.emergencyContractRenewals.used} acil yenileme hakkın kaldı.`);
+}
+function llEmergencyRenewalBanner(){
+  const state=lexLeague.state;
+  if(!llEmergencyRenewalAvailable(state))return '';
+  const options=llEmergencyRenewalOptions(state),status=llEmergencyRenewalStatus(state);
+  if(!options.length)return '';
+  return `<div class="ll-card" id="ll-emergency-renewal" style="margin:12px 0 16px;border-color:rgba(251,191,36,.6);background:linear-gradient(110deg,rgba(127,29,29,.19),rgba(245,158,11,.08))">
+    <div class="ll-card-title" style="margin-bottom:7px">🚑 Acil Sözleşme Yenileme · ${status.remaining}/3 hak kaldı</div>
+    <div class="ll-sub" style="margin-bottom:10px">${options.length} kartın kullanım süresi dolmuş. Transfer dönemi dışında birini seçerek <b>%${Math.round((status.markup-1)*100)} ek LP</b> ile yenileyebilirsin. Bu sezon toplam 3 kullanım hakkın var.</div>
+    <button class="ll-btn gold" onclick="llShowEmergencyRenewal()">Kart Seç ve Acil Yenile</button>
+  </div>`;
+}
+const llEmergencyRenderDashboardBase=llRenderDashboard;
+llRenderDashboard=function(){
+  llEmergencyRenderDashboardBase();
+  const banner=llEmergencyRenewalBanner(),panel=llArea()?.querySelector('.ll-shell > .ll-panel');
+  if(banner&&panel&&!panel.querySelector('#ll-emergency-renewal')){
+    const topbar=panel.querySelector('.ll-topbar');
+    if(topbar)topbar.insertAdjacentHTML('afterend',banner);
+    else panel.insertAdjacentHTML('afterbegin',banner);
+  }
+};
