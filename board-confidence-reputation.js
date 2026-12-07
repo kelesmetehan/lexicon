@@ -298,30 +298,71 @@ function showBoardMeeting(force=false){
 globalThis.llShowBoardMeeting=showBoardMeeting;
 globalThis.llCloseBoardMeeting=function(){document.getElementById('ll-board-meeting')?.remove();document.body.classList.remove('ll-cinematic-open');};
 
+// Press eligibility is deliberately separate from criticalMatchInfo: expanding
+// the vocabulary event must not change board confidence / reputation scoring.
+function expandedPressInfo(f,state){
+  if(!f||!state?.playerTeam||f.nationalTournament)return null;
+  const player=state.playerTeam;
+  if(f.home!==player&&f.away!==player)return null;
+  const comp=f.competition||'league';
+  if(['ucl','uel','uecl'].includes(comp)||(comp==='supercup'&&(f.superCupScope==='uefa'||f.league==='uefa-supercup'))){
+    const labels={ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi',supercup:'UEFA Süper Kupa'};
+    return {critical:true,expanded:true,label:`${labels[comp]}${f.roundLabel?' · '+f.roundLabel:''}`,code:'press-europe-all'};
+  }
+  if(comp!=='league')return null;
+  const rows=sortedRows(state,f.league||currentLeague(state));
+  const opponent=f.home===player?f.away:f.home;
+  const i=rows.findIndex(row=>row.team===player),j=rows.findIndex(row=>row.team===opponent);
+  if(i<0||j<0||i===j)return null;
+  const adjacent=Math.abs(i-j)===1;
+  const a=rows[i].Pts,b=rows[j].Pts;
+  const gap=a!=null&&b!=null&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))?Math.abs(Number(a)-Number(b)):Infinity;
+  if(!adjacent&&gap>3)return null;
+  const reason=adjacent?(j<i?'Bir üst sıradaki rakip':'Bir alt sıradaki rakip'):'Yakın puanlı rakip';
+  return {critical:true,expanded:true,label:`${reason}${Number.isFinite(gap)?' · '+gap+' puan fark':''}`,code:'press-league-nearby'};
+}
+function pressMatchInfo(f=fixtureNow(),state=stateNow()){
+  return expandedPressInfo(f,state)||criticalMatchInfo(f,state);
+}
 function pressState(state){
   const board=ensureBoard(state);if(!board)return {offers:0,lastOfferMatch:-PRESS_MIN_OFFICIAL_MATCH_GAP};
   if(!board.pressConference||typeof board.pressConference!=='object'||Array.isArray(board.pressConference))board.pressConference={offers:0,lastOfferMatch:-PRESS_MIN_OFFICIAL_MATCH_GAP};
   const press=board.pressConference;press.offers=Math.max(0,num(press.offers));press.lastOfferMatch=num(press.lastOfferMatch,-PRESS_MIN_OFFICIAL_MATCH_GAP);
+  // Existing offers retain their historical count. Newly expanded matches do
+  // not consume the old four-offer allowance for other critical matches.
+  if(press.legacyOffers==null)press.legacyOffers=press.offers;
+  if(press.lastLegacyOfferMatch==null)press.lastLegacyOfferMatch=press.lastOfferMatch;
+  press.legacyOffers=Math.max(0,num(press.legacyOffers));press.lastLegacyOfferMatch=num(press.lastLegacyOfferMatch,-PRESS_MIN_OFFICIAL_MATCH_GAP);
   return press;
 }
 function pressEligible(state,quiz){
-  const info=criticalMatchInfo(fixtureNow(),state),answered=num(quiz?.totalAnswered,quiz?.index),board=ensureBoard(state),press=pressState(state);
-  const enoughGap=num(board?.matchCount)-num(press.lastOfferMatch)>=PRESS_MIN_OFFICIAL_MATCH_GAP;
-  return !!(info.critical&&!quiz?.skipped&&answered>=10&&quiz?.queue?.length>=10&&press.offers<PRESS_MAX_OFFERS_PER_SEASON&&enoughGap);
+  if(!quiz)return false;
+  const info=pressMatchInfo(fixtureNow(),state),answered=num(quiz.totalAnswered,quiz.index),board=ensureBoard(state),press=pressState(state);
+  if(info.expanded){
+    // A grammar or skipped preparation still leads to an eligible match.
+    // Offer after preparation, not in the middle of an unfinished quiz.
+    return !!(quiz.committed||quiz.completed||quiz.skipped||(quiz.queue?.length>0&&answered>=quiz.queue.length));
+  }
+  const enoughGap=num(board?.matchCount)-num(press.lastLegacyOfferMatch)>=PRESS_MIN_OFFICIAL_MATCH_GAP;
+  return !!(info.critical&&!quiz.skipped&&answered>=10&&quiz.queue?.length>=10&&press.legacyOffers<PRESS_MAX_OFFERS_PER_SEASON&&enoughGap);
 }
 function showPressOffer(normalPlusPos){
-  const state=stateNow(),q=globalThis.lexLeague?.quiz,info=criticalMatchInfo(fixtureNow(),state);if(!state||!q||!info.critical){startMatchBase?.(normalPlusPos);return;}
+  const state=stateNow(),q=globalThis.lexLeague?.quiz,info=pressMatchInfo(fixtureNow(),state);if(!state||!q||!info.critical){startMatchBase?.(normalPlusPos);return;}
   const board=ensureBoard(state),press=pressState(state);
-  // Teklif kabul/ret fark etmeksizin sayılır: aynı beş ek kelime ekranı art arda gelmez.
-  press.offers++;press.lastOfferMatch=num(board?.matchCount);q.normalPlusPos=normalPlusPos||null;q.pressConferenceOffered=true;
+  // Offer once per preparation; old special-match exclusions must not suppress
+  // the newly requested league/Europe offers.
+  press.offers++;press.lastOfferMatch=num(board?.matchCount);
+  if(!info.expanded){press.legacyOffers++;press.lastLegacyOfferMatch=press.lastOfferMatch;}
+  q.normalPlusPos=normalPlusPos||null;q.pressConferenceOffered=true;q.pressConferenceResolved=false;q.__pressOfferShown=true;
+  globalThis.lexLeague.pressQuiz=null;
   if(typeof globalThis.llSave==='function')llSave();
-  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div class="ll-press-icon">🎙️</div><span class="ll-rarity">ÇOK ÖNEMLİ MAÇ</span><div class="quiz-start-title" style="margin-top:8px">Basın <em>Toplantısı</em></div><div class="ll-sub">${esc(info.label)}</div><div class="ll-press-offer"><b>Bu maç çok kritik.</b><span>Basın toplantısına katılırsan normal 15 kelimelik döngünün devamındaki 5 kelime sorulur.</span><ul><li>5/5 doğru: Seçtiğin mevkinin zar üst sınırı bu maç için +1.</li><li>4/5 veya altı: Bonus yok; kelimeler öğrenilmiş sayılır.</li><li>Boost maç sonunda tamamen silinir.</li></ul></div><div class="ll-actions" style="justify-content:center;margin-top:18px"><button class="ll-btn gold" onclick="llStartPressConferenceQuiz()">Katıl · 5 Ek Kelime</button><button class="ll-btn" onclick="llSkipPressConference()">Geç · Normal Maça Devam</button></div></div></div>`;
+  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div class="ll-press-icon">🎙️</div><span class="ll-rarity">ÇOK ÖNEMLİ MAÇ</span><div class="quiz-start-title" style="margin-top:8px">Basın <em>Toplantısı</em></div><div class="ll-sub">${esc(info.label)}</div><div class="ll-press-offer"><b>Bu maç çok kritik.</b><span>Basın toplantısına katılırsan normal kelime döngüsünden 5 ek kelime sorulur.</span><ul><li>5/5 doğru: Seçtiğin mevkinin zar üst sınırı bu maç için +1.</li><li>4/5 veya altı: Zar bonusu yok; cevaplar normal öğrenme geçmişine işlenir.</li><li>Boost maç sonunda tamamen silinir.</li></ul></div><div class="ll-actions" style="justify-content:center;margin-top:18px"><button class="ll-btn gold" onclick="llStartPressConferenceQuiz()">Katıl · 5 Ek Kelime</button><button class="ll-btn" onclick="llSkipPressConference()">Geç · Normal Maça Devam</button></div></div></div>`;
 }
 function startPressQuiz(){
-  const state=stateNow(),q=globalThis.lexLeague?.quiz;if(!state||!q)return;
+  const state=stateNow(),q=globalThis.lexLeague?.quiz;if(!state||!q||!q.__pressOfferShown||q.pressConferenceResolved||globalThis.lexLeague.pressQuiz)return;
   const queue=typeof globalThis.llPickQuizWords==='function'?llPickQuizWords(PRESS_WORD_COUNT):[];
-  if(queue.length<PRESS_WORD_COUNT){q.pressConferenceResolved=true;alert(`Basın toplantısı için 5 kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Maça normal bonuslarla devam edilecek.`);startMatchBase?.(q.normalPlusPos||null);return;}
-  globalThis.lexLeague.pressQuiz={queue,index:0,correct:0,revealed:false,recoveredWords:0,recoveryBonus:0,normalPlusPos:q.normalPlusPos||null,critical:criticalMatchInfo(fixtureNow(),state),completed:false};
+  if(queue.length<PRESS_WORD_COUNT){q.pressConferenceResolved=true;alert(`Basın toplantısı için 5 kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Maça normal bonuslarla devam edilecek.`);startActualMatch(q.normalPlusPos||null);return;}
+  globalThis.lexLeague.pressQuiz={queue,index:0,correct:0,revealed:false,recoveredWords:0,recoveryBonus:0,normalPlusPos:q.normalPlusPos||null,critical:pressMatchInfo(fixtureNow(),state),completed:false};
   renderPressQuiz();
 }
 function renderPressQuiz(){
@@ -361,14 +402,19 @@ function finishPressQuiz(){
   llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div class="ll-press-icon">${perfect?'⚡':'🎙️'}</div><span class="ll-rarity">BASIN TOPLANTISI SONUCU</span><div class="quiz-start-title" style="margin-top:8px">${pq.correct}/5 <em>Doğru</em></div><div class="ll-metrics" style="max-width:420px;margin:18px auto"><div class="ll-metric"><strong>+${ap}</strong><span>Ek AP</span></div><div class="ll-metric"><strong>${perfect?'+1':'0'}</strong><span>Zar Üst Sınırı</span></div></div>${perfect?`<div class="ll-press-success"><b>Kelime Boost kazanıldı.</b><span>Bir mevki seç. Örneğin normal aralık 2–5 ise bu maçta 2–6 olur. Etki yalnızca bu maçta ve seçilen mevkide geçerlidir.</span></div><div class="ll-card-title" style="margin-top:18px">Boost Uygulanacak Mevki</div><div class="ll-squad">${LL_POSITIONS.map(pos=>`<button class="ll-team-option" onclick="llChoosePressBoost('${esc(pos)}')"><div class="ll-team-name">${LL_POSITION_ICONS[pos]} ${esc(pos)}</div><div class="ll-range">${esc(pos)} zarının üst sınırı +1</div></button>`).join('')}</div>`:`<div class="ll-notice" style="text-align:left"><b>Boost kazanılmadı.</b> 5/5 gerektiği için zar aralığı değişmeyecek. Beş kelimenin tamamı normal öğrenme geçmişine işlendi.</div><button class="ll-btn primary" style="margin-top:18px" onclick="llContinueAfterPressConference()">Normal Maça Devam</button>`}</div></div>`;
 }
 function choosePressBoost(position){
-  const pq=globalThis.lexLeague?.pressQuiz;if(!pq||!LL_POSITIONS.includes(position))return;
+  const pq=globalThis.lexLeague?.pressQuiz;if(!pq||!pq.completed||pq.correct!==PRESS_WORD_COUNT||!LL_POSITIONS.includes(position))return;
   pq.boostPos=position;startActualMatch(pq.normalPlusPos||null,position);
 }
 function startActualMatch(normalPlusPos,pressBoostPos=null){
-  const q=globalThis.lexLeague?.quiz;if(q)q.pressConferenceResolved=true;
+  const q=globalThis.lexLeague?.quiz;if(!q?.__pressOfferShown||q.__pressMatchStarted||q.__pressStartingMatch)return;
+  q.pressConferenceResolved=true;q.__pressStartingMatch=true;
   const critical=criticalMatchInfo(fixtureNow(),stateNow());
-  startMatchBase?.(normalPlusPos||null);
-  if(globalThis.lexLeague?.match){
+  const previous=globalThis.lexLeague?.match;
+  // Re-enter the final public wrapper chain after resolving this offer. This
+  // preserves Efsaneni Çağır / Cehennemi Yaşat and other existing match rewards.
+  try{globalThis.llBeginMatch(normalPlusPos||null);}finally{q.__pressStartingMatch=false;}
+  if(globalThis.lexLeague?.match&&globalThis.lexLeague.match!==previous){
+    q.__pressMatchStarted=true;
     lexLeague.match.boardCriticalInfo=critical;
     lexLeague.match.pressBoostPos=pressBoostPos||null;
     lexLeague.match.pressConference=pressBoostPos?{perfect:true,position:pressBoostPos,correct:5,total:5}:{perfect:false,correct:num(lexLeague.pressQuiz?.correct),total:5};
@@ -378,9 +424,9 @@ function startActualMatch(normalPlusPos,pressBoostPos=null){
 globalThis.llStartPressConferenceQuiz=startPressQuiz;
 globalThis.llRevealPressQuiz=function(){const pq=globalThis.lexLeague?.pressQuiz;if(!pq)return;pq.revealed=true;renderPressQuiz();};
 globalThis.llRatePressQuiz=ratePressQuiz;
-globalThis.llSkipPressConference=function(){const q=globalThis.lexLeague?.quiz;if(q)q.pressConferenceResolved=true;startActualMatch(q?.normalPlusPos||null,null);};
+globalThis.llSkipPressConference=function(){const q=globalThis.lexLeague?.quiz;if(!q?.__pressOfferShown||q.pressConferenceResolved||globalThis.lexLeague?.pressQuiz)return;startActualMatch(q.normalPlusPos||null,null);};
 globalThis.llChoosePressBoost=choosePressBoost;
-globalThis.llContinueAfterPressConference=function(){const pq=globalThis.lexLeague?.pressQuiz;startActualMatch(pq?.normalPlusPos||globalThis.lexLeague?.quiz?.normalPlusPos||null,null);};
+globalThis.llContinueAfterPressConference=function(){const pq=globalThis.lexLeague?.pressQuiz;if(!pq?.completed||pq.correct===PRESS_WORD_COUNT)return;startActualMatch(pq.normalPlusPos||globalThis.lexLeague?.quiz?.normalPlusPos||null,null);};
 
 let startMatchBase=null;
 function installBeginMatch(){
@@ -388,7 +434,13 @@ function installBeginMatch(){
   startMatchBase=globalThis.llBeginMatch;
   const wrapped=function(plusPos){
     const state=stateNow(),q=globalThis.lexLeague?.quiz,fixture=fixtureNow(),critical=criticalMatchInfo(fixture,state);
-    if(state&&q&&!q.pressConferenceResolved&&!q.pressConferenceOffered&&pressEligible(state,q)){showPressOffer(plusPos);return;}
+    const expanded=!!expandedPressInfo(fixture,state);
+    // Legend Call marks the old press flags to suppress the legacy event.
+    // Expanded fixtures get their own offer marker so all requested matches
+    // qualify without changing Legend Call's source file or rewards.
+    const canOffer=q&&!q.__pressOfferShown&&(expanded||(!q.pressConferenceResolved&&!q.pressConferenceOffered));
+    if(state&&canOffer&&pressEligible(state,q)){showPressOffer(plusPos);return;}
+    if(q?.__pressOfferShown&&!q.__pressStartingMatch)return;
     const result=startMatchBase.apply(this,arguments);
     if(globalThis.lexLeague?.match)lexLeague.match.boardCriticalInfo=critical;
     return result;
