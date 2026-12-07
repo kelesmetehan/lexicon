@@ -296,7 +296,7 @@
   }
   function isDue(state, fixture) {
     ensure(state);
-    return !!(state && isOfficial(fixture) && (state.relativeClausePending || ((state.relativeClauseOfficialMatches + 1) % 5 === 0)));
+    return !!(state && isOfficial(fixture) && (state.relativeClausePending || ((state.relativeClauseOfficialMatches + 1) % 8 === 0)));
   }
   function setDashboardButton() {
     var state = stateNow();

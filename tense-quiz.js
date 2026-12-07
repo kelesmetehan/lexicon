@@ -1,8 +1,8 @@
-/* Tense Challenge: 8 cards every 7 official club matches, same AP/dice rules as Gerund. */
+/* Tense Challenge: 8 cards every 10 official club matches, same AP/dice rules as Gerund. */
 (function (global) {
   'use strict';
   var QUESTION_COUNT = 8;
-  var DUE_EVERY = 7;
+  var DUE_EVERY = 10;
   var OFFICIAL = { league: true, cup: true, playoff: true, ucl: true, uel: true, uecl: true };
   var BANK = Array.isArray(global.LL_TENSE_BANK) ? global.LL_TENSE_BANK : [];
   if (BANK.length !== 280) { throw new Error('Tense question bank requires exactly 280 validated questions.'); }
