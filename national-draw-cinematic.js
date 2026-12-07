@@ -258,7 +258,7 @@ function injectEntry(){
     const groupsTitle=[...root.querySelectorAll('.ll-card-title')].find(node=>String(node.textContent||'').trim()==='Gruplar');
     const groupsCard=groupsTitle?.closest('.ll-card');if(groupsCard)groupsCard.style.display='none';
     const nextCard=root.querySelector('.ll-national-next');if(nextCard)nextCard.style.display='none';
-    const matchButton=[...root.querySelectorAll('button')].find(btn=>String(btn.textContent||'').includes('10 Kelimelik Milli Maça Başla'));
+    const matchButton=[...root.querySelectorAll('button')].find(btn=>String(btn.textContent||'').includes('15 Kelimelik Milli Maça Başla'));
     if(matchButton){matchButton.textContent='🎱 Önce Kura Çekimini Tamamla';matchButton.onclick=()=>renderIntro(rec.type);}
   }
 }
