@@ -1184,7 +1184,6 @@
 #daily-word-goal-floating .dwg-number{color:var(--gold2);white-space:nowrap;font-size:12px}
 #daily-word-goal-floating .dwg-track{height:6px;margin-top:7px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}
 #daily-word-goal-floating .dwg-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#b58f32,#f4d57a);transition:width .24s ease}
-#daily-word-goal-floating .dwg-caption{font-size:10px;color:var(--text2);margin-top:5px}
 @media(max-width:600px){#daily-word-goal-floating{width:152px;right:8px;bottom:8px;padding:8px 10px}#daily-word-goal-floating .dwg-title{font-size:10px}#daily-word-goal-floating .dwg-number{font-size:11px}}
 
 /* Word relations: three independently labeled categories; hidden until answer reveal. */
@@ -5054,31 +5053,13 @@ function refreshDailyWordGoalFloating() {
   if (!el) return;
   const { completed } = getDailyWordMatchProgress();
   const percent = Math.round(completed / DAILY_WORD_MATCH_GOAL * 100);
-  el.innerHTML = `<div class="dwg-title"><span>⚽ Günlük Kelime</span><span class="dwg-number">${completed}/${DAILY_WORD_MATCH_GOAL}</span></div><div class="dwg-track"><div class="dwg-fill" style="width:${percent}%"></div></div><div class="dwg-caption">${completed >= DAILY_WORD_MATCH_GOAL ? '✓ Bugünkü hedef tamam!' : `${DAILY_WORD_MATCH_GOAL-completed} maç kaldı`}</div>`;
+  el.innerHTML = `<div class="dwg-title"><span>⚽ Günlük Kelime</span><span class="dwg-number">${completed}/${DAILY_WORD_MATCH_GOAL}</span></div><div class="dwg-track" role="progressbar" aria-label="Bugün tamamlanan kelime maçları" aria-valuemin="0" aria-valuemax="${DAILY_WORD_MATCH_GOAL}" aria-valuenow="${completed}"><div class="dwg-fill" style="width:${percent}%"></div></div>`;
 }
 
 function countCompletedDailyWordMatch() {
   if (!fcCountsForDailyGoal || fcQueue.length === 0 || fcIndex < fcQueue.length) return;
   fcCountsForDailyGoal = false;
   incrementDailyWordMatchProgress();
-}
-
-function dailyWordMatchWidgetHtml() {
-  const progress = getDailyWordMatchProgress();
-  const completed = progress.completed;
-  const percent = Math.round((completed / DAILY_WORD_MATCH_GOAL) * 100);
-  const remaining = Math.max(0, DAILY_WORD_MATCH_GOAL - completed);
-  return `
-    <div style="margin:16px auto 18px;max-width:420px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg, rgba(201,168,76,0.10), rgba(255,255,255,0.02));">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
-        <div style="font-size:13px;color:var(--text);font-weight:600;">📆 Günlük Kelime Maçı Hedefi</div>
-        <div style="font-size:12px;color:var(--gold2);font-weight:700;">${completed} / ${DAILY_WORD_MATCH_GOAL}</div>
-      </div>
-      <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
-        <div style="height:100%;width:${percent}%;background:linear-gradient(90deg, var(--gold), var(--gold2));border-radius:999px;transition:width .25s ease;"></div>
-      </div>
-      <div style="margin-top:7px;font-size:11px;color:var(--text2);text-align:right;">${remaining > 0 ? `${remaining} maç daha kaldı` : 'Bugünkü hedef tamamlandı 🎉'}</div>
-    </div>`;
 }
 
 function renderPreStart() {
@@ -5095,7 +5076,6 @@ function renderPreStart() {
     <div class="quiz-start-card">
       <div class="quiz-start-title">Teste <em>Hazır</em> mısın?</div>
       <div class="quiz-count-badge">${userWords.length} Özel Kelime Yüklü</div>
-      ${dailyWordMatchWidgetHtml()}
 
       <div class="quiz-settings">
         <div class="quiz-settings-title">KAÇ KART ÇALIŞMAK İSTERSİNİZ?</div>
@@ -6911,9 +6891,7 @@ function rateFlashcard(cardId, quality) {
 function showFlashcardSummary() {
   const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
   const area = document.getElementById('flashcard-area');
-  const dailyProgress = getDailyWordMatchProgress();
   fcCountsForDailyGoal = false;
-  const dailyCompleted = Math.max(0, Math.min(DAILY_WORD_MATCH_GOAL, Number(dailyProgress.completed) || 0));
 
   area.innerHTML = `
     <div class="quiz-start-card">
@@ -6931,15 +6909,6 @@ function showFlashcardSummary() {
         <div style="text-align:center">
           <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold)">${accuracy}%</div>
           <div style="color:var(--text3);font-size:12px">Başarı Oranı</div>
-        </div>
-      </div>
-      <div style="margin: 0 auto 18px; max-width: 360px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.03);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
-          <div style="font-size:12px;color:var(--text2);">Günlük kelime maçı hedefi</div>
-          <div style="font-size:12px;color:var(--gold2);font-weight:700;">${dailyCompleted} / ${DAILY_WORD_MATCH_GOAL}</div>
-        </div>
-        <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
-          <div style="height:100%;width:${(dailyCompleted / DAILY_WORD_MATCH_GOAL) * 100}%;background:linear-gradient(90deg, var(--gold), var(--gold2));"></div>
         </div>
       </div>
       <div style="display:flex;gap:10px;justify-content:center">
@@ -6966,7 +6935,7 @@ refreshDailyWordGoalFloating();
 // Refresh when a tab is revisited after the local calendar day changes.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
-<script src="league-v2.js?v=20260906-week-results-summary-v1"></script>
+<script src="league-v2.js?v=20261207-emergency-renewal-position-v2"></script>
 <script src="save-backup-hardening.js?v=20260723-1"></script>
 <script src="manager-market.js?v=20261023-resume-signed-selection"></script>
 <script src="europe-knockout-center.js?v=20260916-bracket-integrity-v2"></script>

@@ -1507,10 +1507,10 @@ function llEmergencyRenewalBanner(){
   if(!llEmergencyRenewalAvailable(state))return '';
   const options=llEmergencyRenewalOptions(state),status=llEmergencyRenewalStatus(state);
   if(!options.length)return '';
-  return `<div class="ll-card" id="ll-emergency-renewal" style="margin:12px 0 16px;border-color:rgba(251,191,36,.6);background:linear-gradient(110deg,rgba(127,29,29,.19),rgba(245,158,11,.08))">
-    <div class="ll-card-title" style="margin-bottom:7px">🚑 Acil Sözleşme Yenileme · ${status.remaining}/3 hak kaldı</div>
-    <div class="ll-sub" style="margin-bottom:10px">${options.length} kartın kullanım süresi dolmuş. Transfer dönemi dışında birini seçerek <b>%${Math.round((status.markup-1)*100)} ek LP</b> ile yenileyebilirsin. Bu sezon toplam 3 kullanım hakkın var.</div>
-    <button class="ll-btn gold" onclick="llShowEmergencyRenewal()">Kart Seç ve Acil Yenile</button>
+  return `<div class="ll-transfer-banner ll-emergency-banner" id="ll-emergency-renewal" role="region" aria-label="Acil sözleşme yenileme">
+    <div><strong>🚑 ACİL SÖZLEŞME YENİLEME · ${status.remaining}/3 hak</strong>
+      <span>${options.length} kartın sözleşmesi bitmiş · Bu yenilemede %${Math.round((status.markup-1)*100)} ek LP · Mevcut LP: ${Math.floor(Number(state.lp)||0)}</span></div>
+    <button class="ll-btn" onclick="llShowEmergencyRenewal()">Kart Seç ve Yenile</button>
   </div>`;
 }
 const llEmergencyRenderDashboardBase=llRenderDashboard;
@@ -1518,8 +1518,13 @@ llRenderDashboard=function(){
   llEmergencyRenderDashboardBase();
   const banner=llEmergencyRenewalBanner(),panel=llArea()?.querySelector('.ll-shell > .ll-panel');
   if(banner&&panel&&!panel.querySelector('#ll-emergency-renewal')){
-    const topbar=panel.querySelector('.ll-topbar');
-    if(topbar)topbar.insertAdjacentHTML('afterend',banner);
+    // Normal transfer duyurusuyla aynı noktada: üst bilgilerden sonra, maç/kadro ızgarasından önce.
+    const matchGrid=panel.querySelector('.ll-grid');
+    const transferBanner=panel.querySelector('.ll-transfer-banner');
+    const metrics=panel.querySelector('.ll-metrics');
+    if(transferBanner)transferBanner.insertAdjacentHTML('afterend',banner);
+    else if(matchGrid)matchGrid.insertAdjacentHTML('beforebegin',banner);
+    else if(metrics)metrics.insertAdjacentHTML('afterend',banner);
     else panel.insertAdjacentHTML('afterbegin',banner);
   }
 };
