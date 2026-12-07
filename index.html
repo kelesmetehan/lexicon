@@ -3819,6 +3819,11 @@ function llRateLeagueQuiz(correct){
   // kullanıcının "Bildim" düğmesini kilitleyip aynı soruda bırakmamalı.
   if(correct)q.correct=(Number(q.correct)||0)+1;
   q.index=answerIndex+1;q.revealed=false;
+  // Record a full word match at its final accepted answer, not in a result screen.
+  if (!q.skipped && !q.dailyWordGoalCounted && q.queue.length > 0 && q.index >= q.queue.length) {
+    q.dailyWordGoalCounted = true;
+    incrementDailyWordMatchProgress();
+  }
   llQuizDiagnostic('quiz_answer_clicked',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct});
   try{globalThis.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:q.fixture,quiz:q,answerIndex,eventType:'match'});}catch(error){llQuizDiagnostic('season_vocabulary_answer_error',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct,message:String(error?.message||error)});}
   try{llPersistQuizWordRating(ref,q,!!correct);}catch(error){llQuizDiagnostic('quiz_answer_unexpected_error',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct,message:String(error?.message||error)});}
@@ -3831,7 +3836,8 @@ function llFinishLeagueQuiz(){
   const q=lexLeague.quiz;if(!q||q.committed)return;q.committed=true;
   const baseAp=q.correct*5,recoveryAp=Number(q.recoveryBonus||0),ap=baseAp+recoveryAp;lexLeague.state.ap+=ap;
   const completed=!q.skipped&&q.index>=q.queue.length;
-  if (completed) incrementDailyWordMatchProgress();
+  // Fallback when a completed quiz is resumed from an earlier saved version.
+  if (completed && !q.dailyWordGoalCounted) { q.dailyWordGoalCounted = true; incrementDailyWordMatchProgress(); }
   let reward='none';if(completed&&q.correct===10){reward='perfect';lexLeague.state.lp+=10;}else if(completed&&q.correct===9)reward='reroll';
   q.baseApEarned=baseAp;q.recoveryApEarned=recoveryAp;q.apEarned=ap;q.reward=reward;llSave();llRenderQuizReward();
 }
@@ -6834,13 +6840,17 @@ function rateFlashcard(cardId, quality) {
   }
   
   fcIndex++;
+  if (fcCountsForDailyGoal && fcQueue.length > 0 && fcIndex >= fcQueue.length) {
+    fcCountsForDailyGoal = false;
+    incrementDailyWordMatchProgress();
+  }
   showNextFlashcard();
 }
 
 function showFlashcardSummary() {
   const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
   const area = document.getElementById('flashcard-area');
-  const dailyProgress = fcCountsForDailyGoal && fcIndex >= fcQueue.length ? incrementDailyWordMatchProgress() : getDailyWordMatchProgress();
+  const dailyProgress = getDailyWordMatchProgress();
   fcCountsForDailyGoal = false;
   const dailyCompleted = Math.max(0, Math.min(DAILY_WORD_MATCH_GOAL, Number(dailyProgress.completed) || 0));
 
