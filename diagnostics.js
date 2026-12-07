@@ -192,7 +192,7 @@ function llExposureDue(value,current){
   const numeric=Number(value);
   return !Number.isFinite(numeric)||numeric<=current;
 }
-function llPriorityReviewRefs(words,state,target){
+function llPriorityReviewRefs(words,state,target,limit=2){
   if(target!==10&&target!==15)return [];
   const current=Math.max(0,Number(state?.wordExposureSeq)||0),seen=new Set(),refs=[];
   const mistakes=(Array.isArray(words)?words:[]).filter(word=>word?.id&&word.isActiveMistake===true&&llExposureDue(word.mistakeNextExposure,current)).sort((a,b)=>(Number(a.mistakeNextExposure)||0)-(Number(b.mistakeNextExposure)||0)||(Number(b.wrongCount)||0)-(Number(a.wrongCount)||0));
@@ -203,17 +203,17 @@ function llPriorityReviewRefs(words,state,target){
     return introduced&&progress<5&&llExposureDue(word.learningNextExposure,current);
   }).sort((a,b)=>(Number(a.learningNextExposure)||0)-(Number(b.learningNextExposure)||0)||llWordLearningProgress(a)-llWordLearningProgress(b)||String(a.en||'').localeCompare(String(b.en||''),'en'));
   for(const word of mistakes){
-    if(refs.length>=2)break;if(seen.has(word.id))continue;seen.add(word.id);
+    if(refs.length>=limit)break;if(seen.has(word.id))continue;seen.add(word.id);
     refs.push({word,kind:'mistake',askTrToEn:typeof word.mistakeAskTrToEn==='boolean'?word.mistakeAskTrToEn:Math.random()>.5});
   }
   for(const word of learning){
-    if(refs.length>=2)break;if(seen.has(word.id))continue;seen.add(word.id);
+    if(refs.length>=limit)break;if(seen.has(word.id))continue;seen.add(word.id);
     refs.push({word,kind:'learning',askTrToEn:typeof word.learningNextAskTrToEn==='boolean'?word.learningNextAskTrToEn:Math.random()>.5});
   }
   return refs;
 }
-function llPrioritySlots(count,reserved){
-  const blocked=reserved instanceof Set?reserved:new Set(reserved||[]),preferred=[0,6,2,8,4,1,3,5,7,9],slots=[];
+function llPrioritySlots(count,reserved,target=10){
+  const blocked=reserved instanceof Set?reserved:new Set(reserved||[]),preferred=target===15?[0,6,2,8,4,10,12,14,11,13,1,3,5,7,9]:[0,6,2,8,4,1,3,5,7,9],slots=[];
   for(const position of preferred){if(slots.length>=count)break;if(!blocked.has(position))slots.push(position);}
   return slots;
 }
@@ -279,20 +279,22 @@ globalThis.llPickQuizWords=function(count=15){
   const pending=(target===10||target===15)?orderPending(words.filter(needsIntro)):[];
   const introduced=(target===10||target===15)?words.filter(word=>!needsIntro(word)):words;
   // Henüz planlı tekrar zamanı gelmemiş yeni/yanlış kelime normal döngüden erken
-  // çekilmez. Zamanı gelenler ise normal havuzda kalabilir ve ayrıca en fazla iki
-  // öğrenme önceliği slotundan yararlanır.
+  // çekilmez. Zamanı gelenler ise normal havuzda kalabilir ve ayrıca ayrılan
+  // öğrenme önceliği slotundan yararlanır (15 soruda 7–10, 10 soruda 2).
   const normalPool=(target===10||target===15)?introduced.filter(word=>{
     if(word.isActiveMistake===true&&!llExposureDue(word.mistakeNextExposure,current))return false;
     const progress=llWordLearningProgress(word);
     if(progress<5&&Number.isFinite(Number(word.learningNextExposure))&&!llExposureDue(word.learningNextExposure,current))return false;
     return true;
   }):words;
-  const desiredIntroCount=(target===10||target===15)?Math.min(5,pending.length):0;
+  const desiredIntroCount=(target===10||target===15)?Math.min(target===15?3:5,pending.length):0;
   const canInjectIntroductions=(target===10||target===15)&&desiredIntroCount>0&&normalPool.length>=target-desiredIntroCount;
   const priorities=canInjectIntroductions?pending.slice(0,desiredIntroCount):[];
   const introSlots=priorities.length===5?[1,3,5,7,9]:priorities.length===4?[1,3,6,8]:priorities.length===3?[1,4,7]:priorities.length===2?[2,6]:priorities.length===1?[3]:[];
-  const reviewRefs=llPriorityReviewRefs(words,state,target).filter(item=>!priorities.some(word=>word.id===item.word.id));
-  const reviewSlots=llPrioritySlots(reviewRefs.length,new Set(introSlots));
+  // 15-question matches: reserve 5 normal slots; transfer unused introduction slots to due reviews.
+  const reviewLimit=target===15?10-priorities.length:2;
+  const reviewRefs=llPriorityReviewRefs(words,state,target,reviewLimit).filter(item=>!priorities.some(word=>word.id===item.word.id));
+  const reviewSlots=llPrioritySlots(reviewRefs.length,new Set(introSlots),target);
   const built=llBuildStrictQuizQueue({normalPool,priorities,reviewRefs,target,usedIds:state.usedWords,recentIds:recent,introSlots,reviewSlots,currentExposureSeq:current});
   const queue=built.queue;
   if(built.blocked)llDiagnosticEvent('QUIZ_STRICT_LOOP_BLOCKED',{requested:target,selected:queue.length,...built.blocked},{level:'WARN'});
