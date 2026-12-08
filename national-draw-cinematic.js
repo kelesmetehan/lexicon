@@ -61,7 +61,7 @@ function drawState(rec){
   if(played&&!d.completed){d.completed=true;d.migratedFromPlayedTournament=true;d.completedAt=d.completedAt||new Date().toISOString();save();}
   return d;
 }
-function drawRequired(rec){const d=drawState(rec);return !!(['accepted','active'].includes(rec?.status)&&rec?.edition?.stage==='group'&&!rec?.edition?.completed&&!d?.completed);}
+function drawRequired(rec){if(rec?.edition?.qualifiedPool)return false;const d=drawState(rec);return !!(['accepted','active'].includes(rec?.status)&&rec?.edition?.stage==='group'&&!rec?.edition?.completed&&!d?.completed);}
 
 function wcPots(){
   const groups=groupsFor('wc'),pots={1:[],2:[],3:[],4:[]};
@@ -268,7 +268,7 @@ function maybeAutoPrompt(){
 function afterNationalRender(){injectEntry();maybeAutoPrompt();}
 
 /* Public actions */
-global.llNationalDrawOpen=function(type){type=TYPES.includes(type)?type:(activeRecord()?.type||'wc');const rec=activeRecord(type);if(!rec?.edition){if(typeof global.alert==='function')global.alert('Aktif milli turnuva bulunamadı.');return;}renderIntro(type);};
+global.llNationalDrawOpen=function(type){type=TYPES.includes(type)?type:(activeRecord()?.type||'wc');const rec=activeRecord(type);if(rec?.edition?.qualifiedPool){global.llRenderNationalTournaments(type);return;}if(!rec?.edition){if(typeof global.alert==='function')global.alert('Aktif milli turnuva bulunamadı.');return;}renderIntro(type);};
 global.llNationalDrawQuizStart=function(type){const rec=activeRecord(type);if(!rec)return;const words=selectWords(QUIZ_SIZE);if(!words.length){const d=drawState(rec);d.quizDone=true;d.quizCorrect=0;d.quizTotal=0;save();global.llNationalDrawEnter(type);return;}global.llNationalDrawQuiz={type,queue:words.map((word,index)=>({word,revealed:false,askTrToEn:index%2===0})),index:0,correct:0};renderQuiz();};
 global.llNationalDrawQuizReveal=function(){const q=global.llNationalDrawQuiz;if(!q)return;q.queue[q.index].revealed=true;renderQuiz();};
 global.llNationalDrawQuizAnswer=function(correct){const q=global.llNationalDrawQuiz;if(!q)return;const item=q.queue[q.index];persistWord(item.word,!!correct);if(correct)q.correct++;q.index++;if(q.index>=q.queue.length)renderQuizDone();else renderQuiz();};

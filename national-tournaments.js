@@ -57,6 +57,10 @@ const OBJECTIVE_SPECS={
 };
 const NATIONAL_LOGO_BASE='https://sachawd.github.io/wc26-assets/national-team-logos/';
 const NATIONAL_LOGO_FILES={
+  'Greece':'Greece-national-team.png',
+  'Republic of Ireland':'Ireland-national-team.png',
+  'Iceland':'iceland-national-team.png',
+  'Wales':'wales-national-team.png',
   'Albania':'Albania-national-team.png',
   'Algeria':'algeria-national-team.png',
   'Argentina':'argentina-national-team.png',
@@ -160,9 +164,10 @@ function generateTournamentGroups(type,year){
   return groups;
 }
 function ensureEditionGroups(type,edition){
-  if(!edition)return null;const expected=poolFor(type).slice().sort(),letters=nationalGroupLetters(type);
+  if(!edition)return null;const expected=(edition.qualifiedPool||poolFor(type)).slice().sort(),letters=nationalGroupLetters(type);
   const valid=edition.groups&&letters.every(g=>Array.isArray(edition.groups[g])&&edition.groups[g].length===4)&&Object.values(edition.groups||{}).flat().slice().sort().join('|')===expected.join('|');
   if(valid)return edition.groups;
+  if(edition.qualifiedPool)throw new Error('Elemeden gelen final grupları bozuk; sabit havuzla değiştirilmeyecek.');
   const derived={};let canDerive=!!edition.tables;for(const g of letters){const teams=Object.keys(edition.tables?.[g]||{});if(teams.length!==4){canDerive=false;break;}derived[g]=teams;}
   if(canDerive&&Object.values(derived).flat().slice().sort().join('|')===expected.join('|'))edition.groups=derived;else edition.groups=generateTournamentGroups(type,edition.year);
   return edition.groups;
@@ -173,7 +178,7 @@ function flagFor(team){return TEAM_REGISTRY[team]?.flag||'🌐';}
 function nationalLogoSrc(team){
   if(NATIONAL_LOGO_OVERRIDES[team])return NATIONAL_LOGO_OVERRIDES[team];
   const file=NATIONAL_LOGO_FILES[team];
-  return file?NATIONAL_LOGO_BASE+encodeURIComponent(file).replace(/%2F/g,'/'):'';
+  return file?NATIONAL_LOGO_BASE+encodeURIComponent(file).replace(/%2F/g,'/'):(global.LLNationalCampaignLogoCodes?.[team]?'https://flagcdn.com/w80/'+global.LLNationalCampaignLogoCodes[team]+'.png':'');
 }
 function nationalShort(team){return String(team||'NT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).map(part=>part[0]||'').join('').slice(0,3).toUpperCase()||'NT';}
 function badgeFor(team,variant='table'){
@@ -417,9 +422,10 @@ function penalty(state,home,away){
   const hs=starsFor(home),as=starsFor(away),winner=Math.random()<(hs/(hs+as))?home:away;return {home:winner===home?5:4,away:winner===away?5:4,winner};
 }
 function simulateKnockoutFixture(state,f){const s=simScore(state,f.home,f.away);f.homeGoals=s.homeGoals;f.awayGoals=s.awayGoals;if(s.homeGoals===s.awayGoals){const p=penalty(state,f.home,f.away);f.penalties={home:p.home,away:p.away};f.winner=p.winner;}else f.winner=s.homeGoals>s.awayGoals?f.home:f.away;updateNationalForm(state,f.home,f.away,f.homeGoals,f.awayGoals);f.played=true;return f;}
-function createEdition(type,year,managedTeam=null){
-  const groups=generateTournamentGroups(type,year);
+function createEdition(type,year,managedTeam=null,groupsOverride=null){
+  const groups=groupsOverride?deep(groupsOverride):generateTournamentGroups(type,year);
   const edition={version:VERSION,type,year,managedTeam,groups,tournamentGroupDrawVersion:1,stage:'group',groupRound:0,tables:createTables(type,groups),groupMatches:{},bracket:{},champion:null,runnerUp:null,thirdPlace:null,completed:false,reachedStage:'group',pendingFixtureId:null,matchLog:[],rankMovement:{}};
+  if(groupsOverride)edition.qualifiedPool=Object.values(groups).flat();
   Object.entries(groups).forEach(([g,teams])=>{edition.groupMatches[g]=groupSchedule(teams).flatMap((round,roundIndex)=>round.map((m,matchIndex)=>({...m,id:`${g}${roundIndex*2+matchIndex+1}`,group:g,stage:'group',roundIndex,played:false,homeGoals:null,awayGoals:null})));});return edition;
 }
 function editionGroupForTeam(type,team,edition=null){for(const [g,teams] of Object.entries(groupsFor(type,edition)))if(teams.includes(team))return g;return null;}
@@ -478,8 +484,8 @@ function offerTargetStars(state){
   return clamp(Math.round((clubStars*2+repStars+vocabStars+careerStars)/5),1,6);
 }
 function stableHash(text){if(typeof global.llManagerHash==='function')return global.llManagerHash(text);let h=2166136261;for(const ch of String(text)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-function buildOffers(state,rec){
-  const target=offerTargetStars(state),seed=`national|${rec.type}|${rec.year}|${state.playerTeam}|${target}`,pool=poolFor(rec.type).map(team=>({team,stars:starsFor(team)})),chosen=[],used=new Set();
+function buildOffers(state,rec,poolOverride=null){
+  const target=offerTargetStars(state),seed=`national|${rec.type}|${rec.year}|${state.playerTeam}|${target}`,pool=(poolOverride||poolFor(rec.type)).map(team=>({team,stars:starsFor(team)})),chosen=[],used=new Set();
   const byStars=level=>pool.filter(item=>item.stars===level&&!used.has(item.team)).sort((a,b)=>stableHash(`${seed}|${level}|${a.team}`)-stableHash(`${seed}|${level}|${b.team}`)||a.team.localeCompare(b.team,'tr'));
   const addLevel=level=>{const item=byStars(clamp(level,1,6))[0];if(!item)return false;used.add(item.team);chosen.push({team:item.team,stars:item.stars,flag:flagFor(item.team),objective:objectiveFor(item.team,rec.type),type:rec.type,year:rec.year});return true;};
   /* Beş teklif tek yıldız bandına yığılmaz. TD seviyesinin altında en az iki farklı güç
@@ -799,12 +805,12 @@ function commitNationalMatch(){
   updateNationalForm(state,target.home,target.away,homeGoals,awayGoals);
   const userWon=stage==='group'?pg>og:winner===rec.selectedTeam,decisionWin=stage==='group'?null:userWon,lpAward=nationalResultLp(pg,og,decisionWin);state.lp=num(state.lp)+lpAward;
   state.nationalTournaments.matchHistory=Array.isArray(state.nationalTournaments.matchHistory)?state.nationalTournaments.matchHistory:[];state.nationalTournaments.matchHistory.push({season:state.season,year:rec.year,type:rec.type,team:rec.selectedTeam,home:target.home,away:target.away,homeGoals,awayGoals,penalties:pen,stage,userMatch:true,lpAwarded:lpAward});
-  manualGrammarCounterAdvance(state);state.pendingFixture=null;
+  if(!rec.edition?.qualifiedPool)manualGrammarCounterAdvance(state);state.pendingFixture=null;
   if(stage==='group'){rec.edition.groupRound++;if(rec.edition.groupRound>=3)completeManagedGroup(state,rec);else prepareNextManagedGroupMatch(state,rec);}else advanceAfterKnockoutRound(state,rec,stage);
   save();renderNationalMatchResult(rec,target,userWon,pen);if(typeof global.llScheduleTrophyAnimation==='function')global.llScheduleTrophyAnimation(90);return true;
 }
 
-function simulateRejected(state,rec){ensureAllNationalTeams(state,rec);rec.edition=createEdition(rec.type,rec.year,null);simulateEditionToEnd(state,rec.edition);rec.status='completed';rec.completed=true;rec.completedAt=new Date().toISOString();rec.noticeSeen=false;archiveEdition(state,rec);save();}
+function simulateRejected(state,rec){ensureAllNationalTeams(state,rec);rec.edition=rec.edition?.qualifiedPool?rec.edition:createEdition(rec.type,rec.year,null);simulateEditionToEnd(state,rec.edition);rec.status='completed';rec.completed=true;rec.completedAt=new Date().toISOString();rec.noticeSeen=false;archiveEdition(state,rec);save();}
 function currentOfferRecord(state,create=false){return ensureRecord(state,create);}
 function nationalSnapshotCardHtml(pos,id){
   const card=id&&typeof global.llCard==='function'?global.llCard(id):null;
@@ -850,7 +856,7 @@ function renderOffers(rec){
   global.llArea().innerHTML=`<div class="ll-shell" data-ll-national-theme="${rec.type}"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Milli Takım <em>Teklifleri</em></div><div class="ll-muted">${esc(typeLabel(rec.type))} ${rec.year} · Kariyer seviyene göre farklı güç bantlarından 5 teklif</div></div></div><div class="ll-notice"><b>Görev turnuva için geçerlidir.</b> Kabul etsen de kulüp sezonun normal şekilde devam eder. Milli görev, tüm kulüp organizasyonları bittikten sonra başlar. Takımı seçtiğin anda turnuva kura ekranı açılır.</div><div class="ll-national-offer-grid">${cards}</div><button class="ll-btn primary" style="width:100%;margin-top:14px" onclick="llRenderNationalApplications()">🌍 Diğer Milli Takımlara Başvur</button><button class="ll-btn danger" style="width:100%;margin-top:9px" onclick="llRejectNationalOffers()">5 Teklifin Tamamını Reddet</button></div></div>`;
 }
 function renderWinnerNotice(rec){const ed=rec.edition;if(typeof global.llSetWide==='function')global.llSetWide(true);applyNationalTheme(rec.type);global.llArea().innerHTML=`<div class="ll-shell" data-ll-national-theme="${rec.type}"><div class="ll-panel" style="text-align:center"><div style="font-size:60px">🏆</div><div class="quiz-start-title">${esc(typeLabel(rec.type))} ${rec.year}</div><div class="ll-notice" style="margin-top:14px"><b>Şampiyon: ${badgeFor(ed.champion,'table')} ${esc(ed.champion||'—')} ${ed.champion?nationalStarsHtml(ed.champion,'ll-national-inline-stars'):''}</b><br>Milli takım tekliflerini reddettiğin için turnuva yapay zekâ tarafından simüle edildi.</div><button class="ll-btn primary" style="margin-top:16px" onclick="llNationalContinueSeasonEnd()">Sezon Sonuna Devam Et</button></div></div>`;}
-function renderManagedCompletionNotice(rec){const ed=rec.edition;if(typeof global.llSetWide==='function')global.llSetWide(true);applyNationalTheme(rec.type);const won=ed?.champion===rec.selectedTeam,objective=stageObjectiveMet(rec);global.llArea().innerHTML=`<div class="ll-shell" data-ll-national-theme="${rec.type}"><div class="ll-panel" style="text-align:center"><div style="font-size:60px">${won?'🏆':'🌍'}</div><div class="quiz-start-title">${esc(typeLabel(rec.type))} ${rec.year} <em>Tamamlandı</em></div><div class="ll-metrics" style="max-width:760px;margin:18px auto"><div class="ll-metric"><strong>${badgeFor(rec.selectedTeam,'table')} ${esc(rec.selectedTeam)} ${nationalStarsHtml(rec.selectedTeam,'ll-national-metric-stars')}</strong><span>Milli Takım</span></div><div class="ll-metric"><strong>${esc(STAGE_LABELS[ed?.reachedStage]||ed?.reachedStage||'—')}</strong><span>Ulaşılan Aşama</span></div><div class="ll-metric"><strong>${objective?'✓ Başarılı':'✗ Ulaşılamadı'}</strong><span>Hedef: ${esc(rec.objective||'—')}</span></div><div class="ll-metric"><strong>${badgeFor(ed?.champion,'table')} ${esc(ed?.champion||'—')} ${ed?.champion?nationalStarsHtml(ed.champion,'ll-national-metric-stars'):''}</strong><span>Şampiyon</span></div></div><div class="ll-notice"><b>Milli takım sözleşmen sona erdi.</b><br>Şimdi mevcut kulüp kariyerinin normal sezon sonu ve teklif akışına dönülecek.</div>${nationalReplayButton(stateNow(),rec)}<button class="ll-btn primary" style="margin-top:16px" onclick="llNationalContinueSeasonEnd()">Sezon Sonuna Geç</button></div></div>`;}
+function renderManagedCompletionNotice(rec){const ed=rec.edition;if(typeof global.llSetWide==='function')global.llSetWide(true);applyNationalTheme(rec.type);const won=ed?.champion===rec.selectedTeam,objective=stageObjectiveMet(rec);global.llArea().innerHTML=`<div class="ll-shell" data-ll-national-theme="${rec.type}"><div class="ll-panel" style="text-align:center"><div style="font-size:60px">${won?'🏆':'🌍'}</div><div class="quiz-start-title">${esc(typeLabel(rec.type))} ${rec.year} <em>Tamamlandı</em></div><div class="ll-metrics" style="max-width:760px;margin:18px auto"><div class="ll-metric"><strong>${badgeFor(rec.selectedTeam,'table')} ${esc(rec.selectedTeam)} ${nationalStarsHtml(rec.selectedTeam,'ll-national-metric-stars')}</strong><span>Milli Takım</span></div><div class="ll-metric"><strong>${esc(STAGE_LABELS[ed?.reachedStage]||ed?.reachedStage||'—')}</strong><span>Ulaşılan Aşama</span></div><div class="ll-metric"><strong>${objective?'✓ Başarılı':'✗ Ulaşılamadı'}</strong><span>Hedef: ${esc(rec.objective||'—')}</span></div><div class="ll-metric"><strong>${badgeFor(ed?.champion,'table')} ${esc(ed?.champion||'—')} ${ed?.champion?nationalStarsHtml(ed.champion,'ll-national-metric-stars'):''}</strong><span>Şampiyon</span></div></div><div class="ll-notice"><b>${rec.edition?.qualifiedPool?'Federasyon değerlendirmesi sırada.':'Milli takım sözleşmen sona erdi.'}</b><br>Şimdi mevcut kulüp kariyerinin normal sezon sonu ve teklif akışına dönülecek.</div>${nationalReplayButton(stateNow(),rec)}<button class="ll-btn primary" style="margin-top:16px" onclick="llNationalContinueSeasonEnd()">Sezon Sonuna Geç</button></div></div>`;}
 function renderNationalMatchResult(rec,target,userWon,pen){const state=stateNow(),ed=rec.edition;if(typeof global.llSetWide==='function')global.llSetWide(true);applyNationalTheme(rec.type);const ptxt=pen?` · Penaltılar ${pen.home}-${pen.away}`:'';const completed=rec.completed;global.llArea().innerHTML=`<div class="ll-shell" data-ll-national-theme="${rec.type}"><div class="ll-panel" style="text-align:center"><div class="quiz-start-title">${userWon?'Maç Tamamlandı':'Maç Sonucu'}</div><div class="ll-next-match" style="margin:16px auto;max-width:760px"><div class="ll-club"><div>${badgeFor(target.home,'match')}</div><b>${esc(target.home)}</b><div class="ll-stars">${starsFor(target.home)}★</div></div><div class="ll-vs">${target.homeGoals} - ${target.awayGoals}${esc(ptxt)}</div><div class="ll-club"><div>${badgeFor(target.away,'match')}</div><b>${esc(target.away)}</b><div class="ll-stars">${starsFor(target.away)}★</div></div></div>${completed?`<div class="ll-notice"><b>${esc(typeLabel(rec.type))} tamamlandı.</b><br>Şampiyon: ${badgeFor(ed.champion,'table')} ${esc(ed.champion||'—')}</div>${nationalReplayButton(state,rec)}<button class="ll-btn primary" onclick="llNationalContinueSeasonEnd()">Sezon Sonuna Geç</button>`:`<button class="ll-btn primary" onclick="llRenderNationalTournaments('${rec.type}')">Turnuvaya Dön</button>`}</div></div>`;}
 function tableHtml(rec,g){const ed=rec.edition,rows=ed?rankGroup(rec.type,ed.tables[g],ed.groupMatches[g]):(groupsFor(rec.type,ed)[g]||[]).map((team,i)=>blankRow(team,i)),qualCount=2;return `<div class="ll-card"><div class="ll-card-title">Grup ${g}</div><div class="ll-table-wrap"><table class="ll-table ll-national-table"><thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.team===rec.selectedTeam?'player ':''}${groupZoneClass(rec.type,i)}"><td>${i+1}</td><td><span class="ll-standing-team">${badgeFor(r.team,'table')}<span class="ll-standing-team-name" title="${esc(r.team)}">${esc(r.team)}</span>${rankArrowHtml(ed,g,r.team)}<span class="ll-standing-stars">${starsFor(r.team)}★</span></span></td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF}</td><td>${r.GA}</td><td>${r.GD}</td><td><b>${r.Pts}</b></td></tr>`).join('')}</tbody></table></div></div>`;}
 function scoreText(f){if(!f?.played)return 'VS';return `${num(f.homeGoals)}-${num(f.awayGoals)}${f.penalties?` (P ${num(f.penalties.home)}-${num(f.penalties.away)})`:''}`;}
@@ -953,6 +959,6 @@ registerAchievements();injectStyles();try{ensureRoot(stateNow());injectDashboard
 global.llNationalTournamentTestApi={
  version:VERSION,eligibleFinalForReplay,replayLastNationalFinal,nationalReplayButton,teamRegistry:TEAM_REGISTRY,wcGroups:WC_GROUPS,euroGroups:EURO_GROUPS,euroThirdMap:EURO_THIRD_MAP,wcThirdMapCount:WC_THIRD_MAP.length-1,
  tournamentTypeForEndYear,seasonTournament,endYearForState,nextYear,createEdition,generateTournamentGroups,ensureEditionGroups,rankGroup,bestThirds,buildInitialKnockout,buildNextRound,buildOffers,offerTargetStars,nationalApplicationProfile,evaluateNationalApplication,objectiveSpecFor,nationalAiCardsFor,nationalCardCount,ensureAllNationalTeams,remainingLeagueWeeks,shouldTriggerOffer,simulateEditionToEnd,objectiveFor,stageObjectiveMet,nationalLogoSrc,groupRankMap,reconstructedGroupMovement,rankArrowHtml,groupRoundIndex,simulateManagedGroupRoundPeers,rebuildGroupTables,repairManagedGroupProgress,
- wcOptionForExcluded:key=>WC_EXCLUDED_OPTION[key]||null,activeCardsSnapshot,ensureTeamState,unfinishedNationalRecord,activeNationalRecord,nationalRecordForType,postContinueNationalRoute,findNationalFixtureForMatch,repairNationalFixtureIdCollisionCorruption,initializeManagedEdition,commitNationalMatch,completeManagedGroup,advanceAfterKnockoutRound,repairManagedKnockoutPending,queueNationalOutcomeCinematic,ensureRoot,ensureRecord,generateOffers,finishEdition
+ wcOptionForExcluded:key=>WC_EXCLUDED_OPTION[key]||null,activeCardsSnapshot,ensureTeamState,unfinishedNationalRecord,activeNationalRecord,nationalRecordForType,postContinueNationalRoute,findNationalFixtureForMatch,repairNationalFixtureIdCollisionCorruption,initializeManagedEdition,commitNationalMatch,completeManagedGroup,advanceAfterKnockoutRound,repairManagedKnockoutPending,queueNationalOutcomeCinematic,ensureRoot,ensureRecord,generateOffers,finishEdition,ensureTeamState,activeCardsSnapshot,ensureAllNationalTeams,simScore,penalty,badgeFor,starsFor,flagFor,nationalResultLp,updateNationalForm,simulateRejected,renderTournamentTab,renderManagedCompletionNotice,activeClubScheduleLength,stageOrder:STAGE_ORDER,renderWinnerNotice
 };
 })(globalThis);
