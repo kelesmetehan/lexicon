@@ -1,6 +1,6 @@
 /* Lexicon League save/backup hardening. Loaded after league-v2.js. */
 if(typeof globalThis.llOpenModal!=='function'&&typeof llShowModal==='function')globalThis.llOpenModal=llShowModal;
-const LL_BACKUP_MAX_FILE_BYTES=12*1024*1024;
+const LL_BACKUP_MAX_FILE_BYTES=64*1024*1024;
 const LL_BACKUP_MAX_TREE_DEPTH=48;
 const LL_BACKUP_MAX_ARRAY_ITEMS=100000;
 let llBackupOperationBusy=false;
@@ -28,7 +28,12 @@ function llValidateImportedCareer(state){
   const countries=Object.keys(leagueTree).filter(country=>llIsPlainObject(leagueTree[country])&&Array.isArray(leagueTree[country].tier1)&&Array.isArray(leagueTree[country].tier2));if(!countries.length)throw new Error('Ülke bazlı lig listeleri geçerli değil.');
   const seen=new Set();
   countries.forEach(country=>['tier1','tier2'].forEach(tier=>{const names=leagueTree[country][tier];if(names.length<1||names.length>100)throw new Error(country+' '+tier+' ligindeki takım sayısı geçerli değil.');names.forEach(name=>{llBackupText(name,'Lig takım adı',120);if(seen.has(name))throw new Error('“'+name+'” birden fazla ligde bulunuyor.');seen.add(name);if(!llIsPlainObject(state.teams[name]))throw new Error('“'+name+'” takım verilerinde bulunmuyor.');});}));
-  if(!seen.has(playerTeam))throw new Error('Oyuncunun takımı hiçbir ligde bulunmuyor.');if(!llIsPlainObject(state.standings))throw new Error('Puan tabloları geçerli değil.');
+  if(!seen.has(playerTeam)){
+    // Existing national final engine temporarily uses the selected country as playerTeam.
+    // Accept only a genuine active final record with a valid domestic club to restore.
+    const active=Object.values(state.nationalTournaments?.seasons||{}).filter(rec=>rec?.status==='active'&&rec.completed!==true&&Number(rec.season)===Number(state.season)&&rec.selectedTeam===playerTeam&&['euro','wc'].includes(rec.type)&&rec.edition?.managedTeam===playerTeam&&rec.clubTeam===rec.edition.clubTeam&&seen.has(rec.clubTeam));
+    if(!state.seasonEnded||active.length!==1)throw new Error('Oyuncunun takımı hiçbir ligde bulunmuyor ve geçerli bir millî final kaydı yok.');
+  }if(!llIsPlainObject(state.standings))throw new Error('Puan tabloları geçerli değil.');
   countries.forEach(country=>['tier1','tier2'].forEach(tier=>{const table=legacyLeagues?state.standings[tier==='tier1'?'super':'first']:state.standings?.[country]?.[tier];if(!llIsPlainObject(table))throw new Error(country+' '+tier+' puan tablosu geçerli değil.');leagueTree[country][tier].forEach(name=>{const row=table[name];if(!llIsPlainObject(row)||row.team!==name)throw new Error('“'+name+'” puan tablosu kaydı eksik veya tutarsız.');['P','W','D','L','GF','GA','Pts'].forEach(field=>{const number=Number(row[field]);if(!Number.isFinite(number)||number<0||number>1000000)throw new Error('“'+name+'” '+field+' değeri geçerli değil.');});const gd=Number(row.GD);if(!Number.isFinite(gd)||Math.abs(gd)>1000000)throw new Error('“'+name+'” averaj değeri geçerli değil.');});}));  if(state.results!=null&&!Array.isArray(state.results))throw new Error('Maç sonuçları liste biçiminde değil.');if(state.seasonHistory!=null&&!Array.isArray(state.seasonHistory))throw new Error('Sezon arşivi liste biçiminde değil.');if(state.trophies!=null&&!Array.isArray(state.trophies))throw new Error('Kupa arşivi liste biçiminde değil.');return true;
 }
 function llValidateImportedVocabulary(words,meta){
@@ -94,7 +99,7 @@ llValidateBackup=function(payload){
 };
 function llReadBackupFile(file){if(file&&typeof file.text==='function')return file.text();return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('Dosya okunamadı.'));reader.readAsText(file,'utf-8');});}
 llHandleBackupFile=async function(input){
-  const file=input?.files?.[0];if(!file)return;input.value='';if(llBackupOperationBusy||llSaveSlotPendingImport){alert('Başka bir yedek seçimi devam ediyor. Önce açık aktarım penceresini kapat veya tamamla.');return;}if(Number(file.size)>LL_BACKUP_MAX_FILE_BYTES){alert('Yedek dosyası 12 MB sınırını aşıyor.');return;}
+  const file=input?.files?.[0];if(!file)return;input.value='';if(llBackupOperationBusy||llSaveSlotPendingImport){alert('Başka bir yedek seçimi devam ediyor. Önce açık aktarım penceresini kapat veya tamamla.');return;}if(Number(file.size)>LL_BACKUP_MAX_FILE_BYTES){alert('Yedek dosyası 64 MB sınırını aşıyor.');return;}
   llBackupOperationBusy=true;try{const text=await llReadBackupFile(file);if(!text.trim())throw new Error('Dosya boş.');const validated=llValidateBackup(JSON.parse(text));if(validated.type==='career'){llSaveSlotPendingImport=validated.record;const store=llEnsureSaveSlots(),choices=[1,2,3].map(slot=>{const label=store.slots[String(slot)]?llEscape(store.slots[String(slot)].state.playerTeam):'Boş';return '<button class="ll-team-option" onclick="llApplyCareerImport('+slot+')"><b>'+slot+'. Yuva</b><div class="ll-range">'+label+'</div></button>';}).join('');llShowModal('<div class="ll-card-title">Kariyeri Hangi Yuvaya Aktaralım?</div><div class="ll-sub" style="margin-bottom:12px"><b>'+llEscape(validated.record.state.playerTeam)+'</b> · Sezon '+(Number(validated.record.state.season)||1)+'. Dolu bir yuva seçilirse yalnızca o kariyerin üzerine yazılır; kelime ilerlemesi değişmez.</div><div class="ll-save-grid">'+choices+'</div>');return;}llApplyFullBackup(validated);}catch(error){console.error(error);llSetBackupStatus('Yedek içe aktarılamadı. Mevcut kayıtlar değiştirilmedi.','error');alert('Yedek içe aktarılamadı: '+(error.message||'Geçersiz dosya'));}finally{llBackupOperationBusy=false;}
 };
 llApplyCareerImport=function(slot){
