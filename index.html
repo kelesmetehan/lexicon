@@ -1235,9 +1235,9 @@
 <div id="daily-word-goal-floating" aria-live="polite" aria-label="Günlük tamamlanan kelime maçı hedefi"></div>
 
 <!-- Yerel arma eşlemesi, ilk ekran çizilmeden önce hazır olmalı. -->
-<script src="team-logo-manifest.js?v=20260814-logo-integrity-4"></script>
-<script src="team-logo-domestic-complete.js?v=20260814-logo-integrity-4"></script>
-<script src="team-logo-europe-official.js?v=20260814-logo-integrity-4"></script>
+<script src="team-logo-manifest.js?v=08b3f54367d33988"></script>
+<script src="team-logo-domestic-complete.js?v=bfe7c679ae0b2fe2"></script>
+<script src="team-logo-europe-official.js?v=db20dfdc294f3a82"></script>
 <script>
 const DB_KEY = 'lexicon_words';
 const META_KEY = 'lexicon_meta';
@@ -3860,8 +3860,8 @@ function llPickQuizWords(count=15){
   }
   return queue;
 }
-function llMarkQuizWordUsed(ref){
-  const q=lexLeague.quiz;if(!q||q.wordTrackingVersion!==2||!ref)return;
+function llMarkQuizWordUsed(ref,quizContext=null){
+  const q=quizContext||lexLeague.quiz;if(!q||q.wordTrackingVersion!==2||!ref)return;
   // İlk tanıtım ve planlı öğrenme/hata tekrarları ana 533 kelimelik döngüyü tüketmez.
   if(!ref.introPriority&&!ref.learningPriority&&!ref.mistakePriority){
     const used=new Set(ref.cycleStart?[]:(lexLeague.state.usedWords||[]));used.add(ref.id);lexLeague.state.usedWords=[...used];
@@ -3918,7 +3918,7 @@ function llSkipLeagueQuiz(){
 function llQuizDiagnostic(type,details={}){
   try{if(typeof llDiagnosticEvent==='function')llDiagnosticEvent(type,details);}catch{}
 }
-function llPersistQuizWordRating(ref,q,correct,{markUsed=true}={}){
+function llPersistQuizWordRating(ref,q,correct,{markUsed=true,source='normalMatch'}={}){
   const errors=[];let card=null,recovered=false;
   try{
     const words=loadUserWords();
@@ -3931,9 +3931,10 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true}={}){
         llRecordNewWordCorrect(card,!!correct);
         if(correct)card.isActiveMistake=false;else{card.wrongCount=(Number(card.wrongCount)||0)+1;card.isActiveMistake=true;}
         llScheduleWordLearningAfterAnswer(card,!!correct,ref);
-        if(markUsed&&q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz){
-          card.normalMatchCount=(Number(card.normalMatchCount)||0)+1;
-          card.lastAnswerSource='normalMatch';card.lastAnswerAt=new Date().toISOString();
+        if(markUsed&&(source==='pressConference'||q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)){
+          const counter=source==='pressConference'?'pressConferenceCount':'normalMatchCount';
+          card[counter]=(Number(card[counter])||0)+1;
+          card.lastAnswerSource=source;card.lastAnswerAt=new Date().toISOString();
           if(!card.statsTrackingStartedAt)card.statsTrackingStartedAt=card.lastAnswerAt;
           if(!card.statsTrackingVersion)card.statsTrackingVersion=1;
         }
@@ -3947,7 +3948,7 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true}={}){
       }catch(error){errors.push({stage:'meta-save',message:String(error?.message||error)});}
     }
   }catch(error){errors.push({stage:'word-load',message:String(error?.message||error)});}
-  if(markUsed){try{llMarkQuizWordUsed(ref);}catch(error){errors.push({stage:'word-cycle',message:String(error?.message||error)});}}
+  if(markUsed){try{llMarkQuizWordUsed(ref,q);}catch(error){errors.push({stage:'word-cycle',message:String(error?.message||error)});}}
   if(errors.length)llQuizDiagnostic('quiz_answer_nonfatal_error',{question:Number(q?.index)+1,wordId:ref?.id||null,correct:!!correct,errors});
   return {card,recovered,errors};
 }
@@ -7073,58 +7074,58 @@ refreshDailyWordGoalFloating();
 // Refresh when a tab is revisited after the local calendar day changes.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
-<script src="league-v2.js?v=20261207-controlled-repair-v1"></script>
-<script src="save-backup-hardening.js?v=20261208-national-backup-v2"></script>
-<script src="manager-market.js?v=20261023-resume-signed-selection"></script>
-<script src="europe-knockout-center.js?v=20260916-bracket-integrity-v2"></script>
-<script src="europe-knockout-tiebreak.js?v=20260723-1"></script>
-<script src="europe-team-pools.js?v=20260809-local-europe-logos-2"></script>
-<script src="european-leagues-pools.js?v=20260831-reserve-promotion-v1"></script>
-<script src="last-champions.js?v=20260723-2"></script>
-<script src="penalty-shootout-animation.js?v=20260907-supercup-penalty-minimal-v1"></script>
-<script src="ai-opponent-strategy.js?v=20260807-reroll-chain-1"></script>
-<script src="multi-league-engine.js?v=20260906-reserve-save-repair-v2"></script>
-<script src="team-star-rebalance.js?v=20260729-1"></script>
-<script src="country-browser.js?v=20260803-2"></script>
-<script src="diagnostics.js?v=20261207-controlled-repair-v1"></script>
-<script src="trophy-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
-<script src="competition-consistency.js?v=20260810-domestic-cup-country-source-1"></script>
-<script src="indexeddb-storage.js?v=20260811-season-bootstrap-v3"></script>
-<script src="die-upgrade-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
-<script src="club-facility-progression.js?v=20261207-controlled-repair-v1"></script>
-<script src="competition-badge-dice.js?v=20260810-club-owned-badge-1"></script>
-<script src="derby-achievements.js?v=20260831-reserve-promotion-v1"></script>
-<script src="achievement-cinematic.js?v=20260916-financial-crisis-lock-v1"></script>
-<script src="competition-achievements.js?v=20260810-competition-titles-1"></script>
-<script src="super-cup.js?v=20260830-opening-reward-v1"></script>
-<script src="team-star-decline.js?v=20260804-2"></script>
-<script src="team-star-rise-report.js?v=20260806-1"></script>
-<script src="manager-job-market.js?v=20261023-persist-application-signing"></script>
-<script src="manager-profile-overview.js?v=20260804-2"></script>
-<script src="board-confidence-reputation.js?v=20261207-controlled-repair-v1"></script>
-<script src="manager-offer-fit.js?v=20260831-reserve-promotion-v1"></script>
-<script src="europe-calendar-guard.js?v=20260905-national-europe-protection-v2"></script>
-<script src="legend-call.js?v=20261207-controlled-repair-v1"></script>
-<script src="welcome-to-hell.js?v=20261207-controlled-repair-v1"></script>
-<script src="season-vocabulary-stats.js?v=20260812-1"></script>
-<script src="relative-clause-quiz.js?v=20260906-no-ghost-word-v1"></script>
-<script src="gerund-infinitive-quiz.js?v=20260906-learning-no-ghost-v1"></script>
-<script src="tense-question-bank.js?v=20261021-1"></script>
-<script src="tense-quiz.js?v=20261021-1"></script>
-<script src="in-on-at-question-bank.js?v=20261023-1"></script>
-<script src="in-on-at-quiz.js?v=20261023-1"></script>
-<script src="national-data.js?v=20261208-nations-v1"></script>
-<script src="national-engine.js?v=20261208-nations-v1"></script>
-<script src="national-tournaments.js?v=20261208-nations-v2-crest"></script>
-<script src="interactive-penalty-quiz.js?v=20261023-national-word-penalties-v1"></script>
-<script src="standings-movement.js?v=20260830-restore-position-arrows-1"></script>
-<script src="season-opening-supercups.js?v=20260830-opening-supercups-v1"></script>
-<script src="europe-draw-cinematic.js?v=20260906-mandatory-career-draw-v1"></script>
-<script src="national-draw-cinematic.js?v=20261208-nations-v1"></script>
-<script src="financial-crisis.js?v=20260921-all-slotted-cards-v5"></script>
-<script src="team-league-navigation.js?v=20260916-team-league-nav-v1"></script>
-<script src="cm-ui.js?v=20261030-standings-one-line"></script>
-<script src="national-career-integration.js?v=20261208-nations-v1"></script>
+<script src="league-v2.js?v=be9e328d6f1630a0"></script>
+<script src="save-backup-hardening.js?v=6b9d313ddccdd4ad"></script>
+<script src="manager-market.js?v=1b024fe16204fcd0"></script>
+<script src="europe-knockout-center.js?v=10834cb659fc56fa"></script>
+<script src="europe-knockout-tiebreak.js?v=4e9b6bc4e528dbdf"></script>
+<script src="europe-team-pools.js?v=f2d83c7468505d65"></script>
+<script src="european-leagues-pools.js?v=ec3896477c5f5edd"></script>
+<script src="last-champions.js?v=17b9c14b33cd95c8"></script>
+<script src="penalty-shootout-animation.js?v=46b687212c6ec609"></script>
+<script src="ai-opponent-strategy.js?v=cbbf1c53468f2130"></script>
+<script src="multi-league-engine.js?v=bbdc732463467fa2"></script>
+<script src="team-star-rebalance.js?v=60229cbc7e46545e"></script>
+<script src="country-browser.js?v=048b82af42305013"></script>
+<script src="diagnostics.js?v=8c24a09c1127a00a"></script>
+<script src="trophy-cinematic.js?v=da1e0100fda4cae4"></script>
+<script src="competition-consistency.js?v=424879313b315108"></script>
+<script src="indexeddb-storage.js?v=e50d7aa9a041f7c4"></script>
+<script src="die-upgrade-cinematic.js?v=55991ca55e52e609"></script>
+<script src="club-facility-progression.js?v=066a5bf0449b1159"></script>
+<script src="competition-badge-dice.js?v=fa8c112dea8a0dad"></script>
+<script src="derby-achievements.js?v=424b16dbf5520594"></script>
+<script src="achievement-cinematic.js?v=396af2e6e5713930"></script>
+<script src="competition-achievements.js?v=4f8ad554ee820007"></script>
+<script src="super-cup.js?v=932f91177f0278e3"></script>
+<script src="team-star-decline.js?v=1d408b4dccc2f970"></script>
+<script src="team-star-rise-report.js?v=e2dd85af7c8f564b"></script>
+<script src="manager-job-market.js?v=20a94f6979b27045"></script>
+<script src="manager-profile-overview.js?v=fe32628ff275f30c"></script>
+<script src="board-confidence-reputation.js?v=5bdd7492bff4520e"></script>
+<script src="manager-offer-fit.js?v=3ff12442924b90d2"></script>
+<script src="europe-calendar-guard.js?v=ca8ff25488da2f5a"></script>
+<script src="legend-call.js?v=a55c048426e024fd"></script>
+<script src="welcome-to-hell.js?v=af7f88d6ee2aa975"></script>
+<script src="season-vocabulary-stats.js?v=fe1fe1a2ba8d492c"></script>
+<script src="relative-clause-quiz.js?v=d2a6e1ce36908a4c"></script>
+<script src="gerund-infinitive-quiz.js?v=7f8aec2d68bfff27"></script>
+<script src="tense-question-bank.js?v=3c6e8c111f2933bd"></script>
+<script src="tense-quiz.js?v=f589ecfbed2612f4"></script>
+<script src="in-on-at-question-bank.js?v=768994b6f81992f2"></script>
+<script src="in-on-at-quiz.js?v=be0ec36131069b6d"></script>
+<script src="national-data.js?v=cd843e1fb075a8c3"></script>
+<script src="national-engine.js?v=c8ef17c1100dc800"></script>
+<script src="national-tournaments.js?v=f9ec0401d7ee1b86"></script>
+<script src="interactive-penalty-quiz.js?v=f327ae304e79cddb"></script>
+<script src="standings-movement.js?v=d4850031937bcb77"></script>
+<script src="season-opening-supercups.js?v=96d010e5c5569077"></script>
+<script src="europe-draw-cinematic.js?v=7c12bcc734bba01a"></script>
+<script src="national-draw-cinematic.js?v=8086b16d38e8cfe9"></script>
+<script src="financial-crisis.js?v=1ea243003b7cc8b3"></script>
+<script src="team-league-navigation.js?v=70f26862655af534"></script>
+<script src="cm-ui.js?v=719e61b3a0d44d1a"></script>
+<script src="national-career-integration.js?v=475c40cb9b2b5fab"></script>
 <script>
 // Install LAST: league-v2, national-tournaments, club-facility-progression and
 // other modules override the original completion functions. Only the index.html

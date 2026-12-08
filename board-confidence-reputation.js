@@ -322,8 +322,16 @@ function expandedPressInfo(f,state){
   return {critical:true,expanded:true,label:`${reason}${Number.isFinite(gap)?' · '+gap+' puan fark':''}`,code:'press-league-nearby'};
 }
 function pressMatchInfo(f=fixtureNow(),state=stateNow()){
-  return expandedPressInfo(f,state)||criticalMatchInfo(f,state);
+  const none={critical:false,label:'',code:''};
+  if(!f||!state?.playerTeam||f.nationalTournament||f.competition==='national'||(f.home!==state.playerTeam&&f.away!==state.playerTeam))return none;
+  const expanded=expandedPressInfo(f,state);
+  if(expanded)return expanded;
+  // League and European eligibility REPLACES the old critical-match rule.
+  // Only domestic cup/playoff events retain the historical eligibility.
+  const comp=f.competition||'league';
+  return ['cup','playoff'].includes(comp)?criticalMatchInfo(f,state):none;
 }
+globalThis.llPressMatchInfo=pressMatchInfo;
 function pressState(state){
   const board=ensureBoard(state);if(!board)return {offers:0,lastOfferMatch:-PRESS_MIN_OFFICIAL_MATCH_GAP};
   if(!board.pressConference||typeof board.pressConference!=='object'||Array.isArray(board.pressConference))board.pressConference={offers:0,lastOfferMatch:-PRESS_MIN_OFFICIAL_MATCH_GAP};
@@ -362,7 +370,7 @@ function startPressQuiz(){
   const state=stateNow(),q=globalThis.lexLeague?.quiz;if(!state||!q||!q.__pressOfferShown||q.pressConferenceResolved||globalThis.lexLeague.pressQuiz)return;
   const queue=typeof globalThis.llPickQuizWords==='function'?llPickQuizWords(PRESS_WORD_COUNT):[];
   if(queue.length<PRESS_WORD_COUNT){q.pressConferenceResolved=true;alert(`Basın toplantısı için 5 kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Maça normal bonuslarla devam edilecek.`);startActualMatch(q.normalPlusPos||null);return;}
-  globalThis.lexLeague.pressQuiz={queue,index:0,correct:0,revealed:false,recoveredWords:0,recoveryBonus:0,normalPlusPos:q.normalPlusPos||null,critical:pressMatchInfo(fixtureNow(),state),completed:false};
+  globalThis.lexLeague.pressQuiz={queue,index:0,correct:0,revealed:false,wordTrackingVersion:2,recoveredWords:0,recoveryBonus:0,normalPlusPos:q.normalPlusPos||null,critical:pressMatchInfo(fixtureNow(),state),completed:false};
   renderPressQuiz();
 }
 function renderPressQuiz(){
@@ -370,7 +378,7 @@ function renderPressQuiz(){
   if(pq.index>=pq.queue.length){finishPressQuiz();return;}
   const ref=pq.queue[pq.index],words=typeof globalThis.loadUserWords==='function'?loadUserWords():[],word=words.find(item=>item.id===ref.id);
   if(!word){pq.index++;renderPressQuiz();return;}
-  if(typeof globalThis.llRecordQuizWordShown==='function')llRecordQuizWordShown(ref,word);
+  if(typeof globalThis.llRecordQuizWordShown==='function')llRecordQuizWordShown(ref,word,pq,'pressConference');
   const question=ref.askTrToEn?String(word.tr||'').split(',')[0].trim():word.en,answer=ref.askTrToEn?word.en:word.tr;
   let example='';if(word.example)example=ref.askTrToEn&&typeof globalThis.llMaskAnswerInExample==='function'?llMaskAnswerInExample(word.example,word.en):word.example;
   const exampleHtml=example&&typeof globalThis.llExampleSentenceHtml==='function'?llExampleSentenceHtml(word,example,`press-${pq.index}-${word.id}`):'';
@@ -385,9 +393,10 @@ function ratePressQuiz(correct){
   const pq=globalThis.lexLeague?.pressQuiz;if(!pq||!pq.revealed||pq.answerBusy)return;
   const answerIndex=num(pq.index),ref=pq.queue?.[answerIndex];if(!ref)return;
   pq.answerBusy=true;if(correct)pq.correct=num(pq.correct)+1;pq.index=answerIndex+1;pq.revealed=false;
+  try{globalThis.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:fixtureNow(),quiz:pq,answerIndex,eventType:'pressConference'});}catch(error){try{globalThis.llQuizDiagnostic?.('press_season_vocabulary_error',{question:answerIndex+1,message:String(error?.message||error)});}catch{}}
   try{
-    if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,pq,!!correct,{markUsed:true});
-    else if(typeof globalThis.llMarkQuizWordUsed==='function')llMarkQuizWordUsed(ref);
+    if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,pq,!!correct,{markUsed:true,source:'pressConference'});
+    else if(typeof globalThis.llMarkQuizWordUsed==='function')llMarkQuizWordUsed(ref,pq);
   }catch(error){try{globalThis.llQuizDiagnostic?.('press_quiz_answer_error',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct,message:String(error?.message||error)});}catch{}}
   try{if(typeof globalThis.llSave==='function')llSave();}catch(error){try{globalThis.llQuizDiagnostic?.('press_quiz_save_error',{question:answerIndex+1,message:String(error?.message||error)});}catch{}}
   pq.answerBusy=false;renderPressQuiz();

@@ -13,6 +13,11 @@
     legend: { label: 'Efsaneni \u00c7a\u011f\u0131r', order: 7 },
     hell: { label: 'Cehennemi Ya\u015fat', order: 8 },
     talent: { label: 'Yetenek Av\u0131', order: 9 },
+    national: { label: 'Millî takım maçları', order: 10 },
+    pressConference: { label: 'Basın Toplantısı', order: 11 },
+    financialCrisis: { label: 'Finansal kriz', order: 12 },
+    penaltyShootout: { label: 'Penaltı sınavı', order: 13 },
+    diceLockRisk: { label: 'Zar kilidi etkinliği', order: 14 },
     other: { label: 'Di\u011fer resmi ma\u00e7', order: 99 }
   };
 
@@ -49,6 +54,10 @@
     if (eventType === 'legend') return 'legend';
     if (eventType === 'hell') return 'hell';
     if (eventType === 'talent') return 'talent';
+    if (eventType === 'pressConference') return 'pressConference';
+    if (eventType === 'financial-crisis') return 'financialCrisis';
+    if (eventType === 'penalty-shootout') return 'penaltyShootout';
+    if (eventType === 'dice-lock-risk') return 'diceLockRisk';
     const competition = String(fixture && fixture.competition || 'league').toLowerCase();
     if (competition === 'league') return 'league';
     if (competition === 'cup' || competition === 'domesticcup' || competition === 'domestic_cup') return 'domesticCup';
@@ -56,6 +65,7 @@
     if (competition === 'ucl') return 'ucl';
     if (competition === 'uel') return 'uel';
     if (competition === 'uecl') return 'uecl';
+    if (competition === 'national' || fixture?.nationalTournament) return 'national';
     return 'other';
   }
   function ensure(state) {
@@ -98,6 +108,8 @@
     if (!stats) return false;
     const key = sourceKey(options.fixture || quiz.fixture, options.eventType);
     const source = stats.sources[key] || (stats.sources[key] = blankSource());
+    // Late answers (for example national finals) must refresh an already archived season.
+    if (stats.archivedSeason === stats.season) stats.archivedSeason = null;
     stats.total += 1;
     source.total += 1;
     if (options.correct) {

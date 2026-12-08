@@ -302,8 +302,8 @@ globalThis.llPickQuizWords=function(count=15){
   llDiagnosticEvent('QUIZ_QUEUE_CREATED',{requested:count,selected:queue.length,totalWords:words.length,normalPool:normalPool.length,usedInCycle:usedNormalIds.size,recentCooldown:recent.length,cycleCrossed:queue.some(ref=>ref.cycleStart),introPriorityIds:priorities.map(word=>word.id),introPriorityCount:priorities.length,reviewPriorityIds:reviewRefs.map(item=>item.word.id),reviewPriorityKinds:reviewRefs.map(item=>item.kind),pendingFirstExposure:pending.length,strictLoop:true,ids:queue.map(ref=>ref.id)});
   return queue;
 };
-globalThis.llRecordQuizWordShown=function(ref,word){
-  const league=llDiagnosticLeagueContext(),state=league?.state,q=league?.quiz;if(!state||!q||!ref)return;
+globalThis.llRecordQuizWordShown=function(ref,word,quizContext=null,source='normalMatch'){
+  const league=llDiagnosticLeagueContext(),state=league?.state,q=quizContext||league?.quiz;if(!state||!q||!ref)return;
   if(!Array.isArray(q.shownWordRefs))q.shownWordRefs=[];const shownKey=`${Number(q.index)||0}:${ref.id}`;
   if(q.shownWordRefs.includes(shownKey))return;q.shownWordRefs.push(shownKey);
   if(!Number.isFinite(Number(state.wordExposureSeq)))state.wordExposureSeq=0;state.wordExposureSeq=Math.max(0,Number(state.wordExposureSeq)||0)+1;ref.shownExposureSeq=state.wordExposureSeq;
@@ -313,14 +313,15 @@ globalThis.llRecordQuizWordShown=function(ref,word){
   if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
   state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-LL_RECENT_QUIZ_WORD_LIMIT);
   // Existing normal-match statistics, counted once per actual display.
-  if(q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
+  if((source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
     try{
       const words=loadUserWords(),card=words.find(item=>item.id===ref.id);
       if(card){
-        card.normalMatchExposureCount=(Number(card.normalMatchExposureCount)||0)+1;
+        const counter=source==='pressConference'?'pressConferenceExposureCount':'normalMatchExposureCount';
+        card[counter]=(Number(card[counter])||0)+1;
         card.totalExposureCount=(Number(card.totalExposureCount)||0)+1;
-        card.lastExposureSource='normalMatch';card.lastExposureAt=new Date().toISOString();
-        card.lastExposureEventKey=`${q.dailyWordGoalMatchId||'league-'+state.season+'-'+state.week}:${Number(q.index)||0}:${ref.id}`;
+        card.lastExposureSource=source;card.lastExposureAt=new Date().toISOString();
+        card.lastExposureEventKey=`${source}:${q.dailyWordGoalMatchId||'league-'+state.season+'-'+state.week}:${Number(q.index)||0}:${ref.id}`;
         if(!card.statsTrackingStartedAt)card.statsTrackingStartedAt=card.lastExposureAt;
         if(!card.statsTrackingVersion)card.statsTrackingVersion=1;
         saveWordsToStorage(words);
