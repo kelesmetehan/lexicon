@@ -1,0 +1,14 @@
+/* Match vocabulary background only. Reuse the existing CM stadium layer and layout. */
+body.cm-game[data-ll-match-pitch="ucl"]{--cm-photo:url("assets/match-pitch-themes/ucl.webp")}
+body.cm-game[data-ll-match-pitch="uel"]{--cm-photo:url("assets/match-pitch-themes/uel.webp")}
+body.cm-game[data-ll-match-pitch="uecl"]{--cm-photo:url("assets/match-pitch-themes/uecl.webp")}
+body.cm-game[data-ll-match-pitch="euro"]{--cm-photo:url("assets/match-pitch-themes/euro.webp")}
+body.cm-game[data-ll-match-pitch="wc"]{--cm-photo:url("assets/match-pitch-themes/wc.webp")}
+body.cm-game[data-ll-match-pitch="unl"]{--cm-photo:url("assets/match-pitch-themes/unl.webp")}
+body.cm-game[data-ll-match-pitch]::after{
+  background-image:linear-gradient(#11170f55,#0d160d33),var(--cm-photo)!important;
+  background-size:cover!important;
+  background-position:center bottom!important;
+  background-repeat:no-repeat!important;
+}
+/* No geometry, typography, button or panel overrides. */
