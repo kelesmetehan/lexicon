@@ -1,33 +1,13 @@
-/* National quiz only: one proportion-preserving photograph behind the existing CM panels. */
-.ll-shell[data-ll-national-quiz-photo="euro"]{--ll-nq-photo:url("assets/national-quiz-photos/euro-italy-2006.webp");}
-.ll-shell[data-ll-national-quiz-photo="wc"]{--ll-nq-photo:url("assets/national-quiz-photos/wc.webp");}
-.ll-shell[data-ll-national-quiz-photo="unl"]{--ll-nq-photo:url("assets/national-quiz-photos/unl.webp");}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]{
- position:relative;isolation:isolate;overflow:hidden;
- background:#141c24!important;--ll-nq-top:98px;
-}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]::before{
- content:"";position:absolute;inset:var(--ll-nq-top) 0 auto;height:min(calc(100% - var(--ll-nq-top)),calc(100vh - var(--ll-nq-top)));height:min(calc(100% - var(--ll-nq-top)),calc(100dvh - var(--ll-nq-top)));z-index:-1;pointer-events:none;
- background-image:linear-gradient(180deg,rgba(15,23,30,.35),rgba(15,23,30,.57)),var(--ll-nq-photo);
- background-size:100% 100%,contain;background-position:center,center;background-repeat:no-repeat;
- filter:blur(2px) saturate(.75);
-}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]>.ll-panel{
- background:rgba(17,25,34,.25)!important;backdrop-filter:none!important;
-}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question{
- position:relative;isolation:isolate;overflow:hidden;
- background:rgba(14,24,34,.43)!important;
- border-color:#82919d88;
- min-height:clamp(350px,58vh,850px);
-}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-topbar{
- background:linear-gradient(105deg,#21364de8,#344c68df)!important;
-}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question-word{
- text-shadow:0 2px 5px #000,0 0 16px #000;
-}
-@media(max-width:850px){
- body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question{min-height:310px;}
- body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]::before{--ll-nq-top:140px;background-position:center,center top;}
-}
+/* Only tournament overview/fixtures/groups. Match, quiz and club pages are untouched. */
+.ll-shell[data-ll-national-home-photo="euro"]{--ll-home-photo:url("assets/national-quiz-photos/euro-italy-2006.webp");--ll-home-position:center 12%}
+.ll-shell[data-ll-national-home-photo="wc"]{--ll-home-photo:url("assets/national-quiz-photos/wc.webp");--ll-home-position:center 10%}
+.ll-shell[data-ll-national-home-photo="unl"]{--ll-home-photo:url("assets/national-quiz-photos/unl.webp");--ll-home-position:center 35%}
+body.cm-game .ll-shell[data-ll-national-home-photo]:not(.ll-quiz-card){position:relative;isolation:isolate;background:#151e26!important;min-height:100vh;min-height:100dvh;}
+body.cm-game .ll-shell[data-ll-national-home-photo]:not(.ll-quiz-card)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(13,20,27,.48),rgba(13,20,27,.65)),var(--ll-home-photo);background-size:cover,cover;background-position:center,var(--ll-home-position);background-repeat:no-repeat;filter:blur(2px) saturate(.68);}
+body.cm-game .ll-shell[data-ll-national-home-photo]>.ll-panel{background:rgba(17,25,33,.12)!important;backdrop-filter:none!important;}
+body.cm-game .ll-shell[data-ll-national-home-photo] :is(.ll-card,.ll-metric,.ll-next-match,.ll-slot,.ll-notice,.ll-bracket-match,.ll-bracket-scroll,.ll-table-wrap){background:rgba(16,24,33,.48)!important;border-color:#82919d80;backdrop-filter:none!important;}
+body.cm-game .ll-shell[data-ll-national-home-photo] .ll-card .ll-slot{background:rgba(16,24,33,.25)!important;}
+body.cm-game .ll-shell[data-ll-national-home-photo] .ll-topbar{background:linear-gradient(105deg,#21364ded,#344c68e8)!important;}
+body.cm-game .ll-shell[data-ll-national-home-photo] .ll-table td{background-color:transparent;}
+body.cm-game .ll-shell[data-ll-national-home-photo] :is(.ll-card-title,.ll-title,.ll-metric strong,.ll-table td,.ll-club b){text-shadow:0 1px 3px #111820;}
+@media(max-width:850px){.ll-shell[data-ll-national-home-photo="euro"]{--ll-home-position:30% center}.ll-shell[data-ll-national-home-photo="wc"]{--ll-home-position:23% center}.ll-shell[data-ll-national-home-photo="unl"]{--ll-home-position:50% center}}
