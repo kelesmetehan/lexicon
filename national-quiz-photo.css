@@ -1,21 +1,33 @@
-/* National vocabulary-card photo layer. No gameplay or layout changes. */
-.ll-shell[data-ll-national-quiz-photo="euro"]{--ll-nq-photo:url("assets/national-quiz-photos/euro-italy-2006.webp");--ll-nq-position:20% 0%;}
-.ll-shell[data-ll-national-quiz-photo="wc"]{--ll-nq-photo:url("assets/national-quiz-photos/wc.webp");--ll-nq-position:24% 20%;}
-.ll-shell[data-ll-national-quiz-photo="unl"]{--ll-nq-photo:url("assets/national-quiz-photos/unl.webp");--ll-nq-position:50% 28%;}
-body.cm-game .ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question,
-.ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question{
+/* National quiz only: one proportion-preserving photograph behind the existing CM panels. */
+.ll-shell[data-ll-national-quiz-photo="euro"]{--ll-nq-photo:url("assets/national-quiz-photos/euro-italy-2006.webp");}
+.ll-shell[data-ll-national-quiz-photo="wc"]{--ll-nq-photo:url("assets/national-quiz-photos/wc.webp");}
+.ll-shell[data-ll-national-quiz-photo="unl"]{--ll-nq-photo:url("assets/national-quiz-photos/unl.webp");}
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]{
  position:relative;isolation:isolate;overflow:hidden;
- background:#17222e!important;
+ background:#141c24!important;--ll-nq-top:98px;
 }
-.ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question::before{
- content:"";position:absolute;inset:-4px;z-index:-1;pointer-events:none;
- background-image:linear-gradient(180deg,rgba(11,19,28,.56),rgba(11,19,28,.70)),var(--ll-nq-photo);
- background-size:cover;background-position:var(--ll-nq-position,center);background-repeat:no-repeat;
- filter:blur(2px) saturate(.73);
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]::before{
+ content:"";position:absolute;inset:var(--ll-nq-top) 0 auto;height:min(calc(100% - var(--ll-nq-top)),calc(100vh - var(--ll-nq-top)));height:min(calc(100% - var(--ll-nq-top)),calc(100dvh - var(--ll-nq-top)));z-index:-1;pointer-events:none;
+ background-image:linear-gradient(180deg,rgba(15,23,30,.35),rgba(15,23,30,.57)),var(--ll-nq-photo);
+ background-size:100% 100%,contain;background-position:center,center;background-repeat:no-repeat;
+ filter:blur(2px) saturate(.75);
 }
-/* Mobile: preserve the existing responsive sizing and touch targets. */
-@media(max-width:600px){
- .ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question::before{
-  background-image:linear-gradient(180deg,rgba(11,19,28,.60),rgba(11,19,28,.73)),var(--ll-nq-photo);
- }
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]>.ll-panel{
+ background:rgba(17,25,34,.25)!important;backdrop-filter:none!important;
+}
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:rgba(14,24,34,.43)!important;
+ border-color:#82919d88;
+ min-height:clamp(350px,58vh,850px);
+}
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-topbar{
+ background:linear-gradient(105deg,#21364de8,#344c68df)!important;
+}
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question-word{
+ text-shadow:0 2px 5px #000,0 0 16px #000;
+}
+@media(max-width:850px){
+ body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo] .ll-question{min-height:310px;}
+ body.cm-game .ll-shell.ll-quiz-card[data-ll-national-theme][data-ll-national-quiz-photo]::before{--ll-nq-top:140px;background-position:center,center top;}
 }
