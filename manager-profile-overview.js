@@ -53,6 +53,79 @@ function trophyMeta(item){
   return `S${item?.season||'—'} · ${item?.team||'—'}`;
 }
 
+
+/* Read-only career detail; only final, verified club outcomes are persisted at capture. */
+const EURO_NAMES={ucl:'Şampiyonlar Ligi',uel:'Avrupa Ligi',uecl:'Konferans Ligi'};
+const ROUND_NAMES={league:'Lig aşaması',group:'Grup aşaması',playoff:'Play-off',r32:'Son 32',r16:'Son 16',qf:'Çeyrek final',sf:'Yarı final',third:'Üçüncülük maçı',final:'Final',champion:'Şampiyon'};
+function europeanCupCode(name){const n=text(name).toLocaleLowerCase('tr-TR');if(/süper|super/.test(n))return null;if(/şampiyonlar ligi|champions league/.test(n))return 'ucl';if(/konferans ligi|conference league/.test(n))return 'uecl';if(/avrupa ligi|europa league/.test(n))return 'uel';return null;}
+function europeanResult(state,record){
+  const team=record.team,season=num(record.season);
+  const cups=unique([...stringList(record.trophies),...arr(state.trophies).filter(x=>num(x.season)===season&&(!x.team||x.team===team)).map(x=>x.name)].map(europeanCupCode).filter(Boolean));
+  const saved=record.europeResult;
+  if(saved&&['winner','eliminated','none'].includes(saved.outcome))return saved;
+  const currentClub=state.playerTeam===team||(num(state.managerMarket?.season)===season&&state.managerMarket?.fromTeam===team)||collection(state.nationalTournaments?.seasons).some(x=>x.clubTeam===team&&num(x.season)===season&&!x.completed);
+  if(season===num(state.season)&&currentClub){
+    const e=state.europe;
+    if(e&&EURO_NAMES[e.type]){
+      const tie=e.tie||{},stage=tie.stage||(e.phase==='eliminated'?(/Lig aşaması|Lig aşamasını/i.test(text(e.status))?'league':null):e.phase),score=Number.isFinite(tie.playerGoals)&&Number.isFinite(tie.opponentGoals)?`${tie.playerGoals}-${tie.opponentGoals}`:'';
+      if(e.phase==='winner'&&e.winner===team)return {type:e.type,outcome:'winner',stage:'final',opponent:tie.opponent||null,score};
+      if(e.phase==='eliminated')return {type:e.type,outcome:'eliminated',stage,opponent:tie.opponent||null,score,rank:stage==='league'?e.leagueRank:null,detail:text(e.status)};
+      if(cups.length===0)return {type:e.type,outcome:'ongoing',stage:e.phase};
+    }else if(!e&&state.seasonEnded&&cups.length===0)return {outcome:'none'};
+  }
+  if(cups.length)return {type:cups[0],types:cups,outcome:'winner'};
+  const games=arr(state.results).filter(x=>num(x.season)===season&&x.userMatch&&EURO_NAMES[x.competition]&&!x.voidedByEuropeFormatRepair&&x.league!=='euro-format-void'&&(x.home===team||x.away===team));
+  const last=games.at(-1);
+  if(last)return {type:last.competition,outcome:'unknown',stage:last.euroStage||(last.league==='euro-table'?'league':null)};
+  return {outcome:'unknown'};
+}
+function europeResultText(result){
+  const name=EURO_NAMES[result?.type]||'Avrupa',stage=ROUND_NAMES[result?.stage]||'Tur bilgisi yok';
+  if(result?.outcome==='winner')return (result.types||[result.type]).map(t=>`${EURO_NAMES[t]||'Avrupa'}: Şampiyon 🏆`).join(' · ');
+  if(result?.outcome==='eliminated')return `${name}: ${result.stage==='final'?'Finalist (finalde elendi)':stage+' – Elendi'}${result.opponent?' · '+result.opponent:''}${result.score?' ('+result.score+')':''}${result.rank?' · '+result.rank+'. sıra':''}${result.detail&&/penalt/i.test(result.detail)?' · '+result.detail.split(' · ').filter(x=>/penalt/i.test(x)).join(' · '):''}`;
+  if(result?.outcome==='none')return 'Avrupa kupasına katılmadı';
+  if(result?.outcome==='ongoing')return `${name}: ${stage} – Devam ediyor`;
+  return result?.type?`${name}: ${result.stage?stage+' (son kayıtlı tur) · ':''}Sonuç arşivde yok`:'Avrupa sonucu arşivde yok';
+}
+function nationalOutcomeRows(state){
+  const root=obj(state.nationalTournaments),campaign=obj(state.nationalCampaigns),rows=new Map(), key=(type,year,team)=>`${type}|${year}|${team}`;
+  const add=x=>{if(!x?.managedTeam||!x.year||!['euro','wc'].includes(x.type))return;const k=key(x.type,x.year,x.managedTeam);rows.set(k,{...rows.get(k),...x});};
+  [...arr(root.history),...arr(root.career)].forEach(add);
+  collection(root.seasons).forEach(rec=>{if(rec?.completed&&rec.selectedTeam&&rec.edition)add({year:rec.year,type:rec.type,managedTeam:rec.selectedTeam,objective:rec.objective,reachedStage:rec.edition.reachedStage,champion:rec.edition.champion,runnerUp:rec.edition.runnerUp,thirdPlace:rec.edition.thirdPlace});});
+  const tr=globalThis.llNationalCampaignTestApi?.tr||{},en=globalThis.llNationalCampaignTestApi?.en||{};
+  const name=t=>en[t]||t;
+  for(const c of collection(campaign.editions)){
+    if(!c?.managedTeam||!c.complete||!c.edition)continue;
+    const ed=c.edition,t=tr[c.managedTeam]||c.managedTeam,k=key(c.type,c.year,c.managedTeam),prior=rows.get(k)||{},row={...prior,year:c.year,type:c.type,managedTeam:c.managedTeam,jobStatus:c.review?.status||null};
+    if(c.type==='unl'){
+      const r=arr(ed.unlRanking).find(x=>x.team===t),dest=Object.keys(obj(ed.nextPots)).find(l=>collection(ed.nextPots[l]).flat().includes(t));
+      const plays=arr(ed.playoffs).filter(f=>f.score&&(f.home===t||f.away===t));
+      const final=plays.find(f=>f.stage==='unlFinal'),third=plays.find(f=>f.stage==='unlThird'),qf=plays.filter(f=>f.stage==='qf');
+      const won=f=>f&&(f.score[0]===f.score[1]?f.winner===t:(f.home===t?f.score[0]>f.score[1]:f.score[1]>f.score[0]));
+      row.result=ed.champion===t?'Şampiyon 🏆':final?'Finalist (finalde elendi)':third?(won(third)?'Üçüncü (yarı finalde elendi)':'Dördüncü (yarı finalde elendi)'):qf.length?'Çeyrek finalde elendi':r?'Grup aşaması':'Sonuç arşivde yok';
+      row.extra=r?`${r.league} Ligi · ${r.group||''} · ${r.position}. sıra${dest?' → '+dest+' Ligi'+(dest<r.league?' (yükseldi)':dest>r.league?' (düştü)':' (ligde kaldı)'):''}`:'';
+      row.champion=name(ed.champion);
+    }else if(ed.phase==='qualified'&&!arr(ed.qualified).includes(t)){
+      const played=arr(ed.playoffs).filter(f=>f.score&&(f.home===t||f.away===t));const last=played.at(-1);
+      row.result=last?`Eleme play-off ${last.stage==='final'?'finalinde':'yarı finalinde'} elendi`:'Grup elemelerinde elendi';
+      if(last)row.extra=`${name(last.home===t?last.away:last.home)} · ${last.home===t?last.score.join('-'):[...last.score].reverse().join('-')}`;
+    }else if(!prior.reachedStage&&!prior.champion){row.result='Final turnuvası sonucu arşivde yok';}
+    rows.set(k,row);
+  }
+  // Career-only records are used when an older backup lacks the full edition.
+  for(const c of arr(campaign.career)){
+    if(!c?.team||!c.year)continue;const k=key(c.type,c.year,c.team),r=rows.get(k);
+    if(r){r.jobStatus=r.jobStatus||c.status;continue;}
+    const champion=name(c.champion);rows.set(k,{year:c.year,type:c.type,managedTeam:c.team,champion,jobStatus:c.status,result:champion&&champion===c.team?'Şampiyon 🏆':text(c.detail,'Sonuç arşivde yok')});
+  }
+  return [...rows.values()].map(r=>{
+    if(!r.result){r.result=r.champion===r.managedTeam?'Şampiyon 🏆':r.runnerUp===r.managedTeam?'Finalist (finalde elendi)':r.thirdPlace===r.managedTeam?'Üçüncü (yarı finalde elendi)':r.reachedStage==='final'?'Finalist (finalde elendi)':r.reachedStage==='third'?'Üçüncülük maçı':ROUND_NAMES[r.reachedStage]?ROUND_NAMES[r.reachedStage]+' – Elendi':'Sonuç arşivde yok';}
+    if(!r.extra){const stage=r.champion===r.managedTeam||r.runnerUp===r.managedTeam?'final':r.reachedStage==='third'?'sf':r.reachedStage==='champion'?'final':r.reachedStage;const last=arr(root.matchHistory).filter(m=>m.type===r.type&&num(m.year)===num(r.year)&&m.team===r.managedTeam&&m.stage===stage&&!m.campaignFixtureId&&(m.home===r.managedTeam||m.away===r.managedTeam)).at(-1);if(last&&stage!=='group')r.extra=`${last.home===r.managedTeam?last.away:last.home} · ${last.home===r.managedTeam?last.homeGoals:last.awayGoals}-${last.home===r.managedTeam?last.awayGoals:last.homeGoals}${last.penalties?' (penaltılar)':''}`;}
+    return r;
+  }).sort((a,b)=>b.year-a.year);
+}
+function nationalCareerHtml(state){const rows=nationalOutcomeRows(state);if(!rows.length)return '';return `<div class="ll-card" data-national-career style="margin-top:14px"><div class="ll-card-title">🌍 Millî Takım Kariyeri</div><div class="ll-table-wrap"><table class="ll-table"><thead><tr><th>Yıl</th><th>Turnuva</th><th>Takım</th><th>Hedef</th><th>Sonuç / Elenme</th><th>Rakip / Detay</th><th>TD durumu</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${num(r.year)}</td><td>${esc(({wc:'Dünya Kupası',euro:'EURO',unl:'Uluslar Ligi'})[r.type]||r.type)}</td><td>${teamLogo(r.managedTeam,'table')} ${esc(r.managedTeam)}</td><td>${esc(r.objective||'—')}</td><td><b>${esc(r.result)}</b></td><td>${esc(r.extra||'—')}</td><td>${esc(({retained:'Devam etti',resigned:'İstifa',dismissed:'Görevden alındı'})[r.jobStatus]||'—')}</td></tr>`).join('')}</tbody></table></div></div>`;}
+
 function normalizeCareerRecord(record,state){
   if(!record||typeof record!=='object'||Array.isArray(record))return null;
   const season=num(record.season);if(!season)return null;
@@ -195,6 +268,9 @@ function captureSeason(state,summary){
   const career=ensureCareer(state),season=num(summary.season),team=summary.playerTeam||state.managerMarket?.fromTeam||state.playerTeam;
   const record=seasonRecord(state,summary,team,'live');
   const index=career.seasons.findIndex(item=>num(item.season)===season);
+  const previous=index>=0?career.seasons[index]:null;
+  const outcome=europeanResult(state,{...record,europeResult:previous?.team===team?previous.europeResult:null});
+  if(['winner','eliminated','none'].includes(outcome.outcome))record.europeResult=outcome;
   if(index>=0)career.seasons[index]=record;else career.seasons.push(record);
   career.seasons.sort((a,b)=>num(a.season)-num(b.season));
   career.lastCapturedSeason=season;
@@ -251,9 +327,9 @@ function overviewHtml(state,aggregate){
   const recent=[...aggregate.seasons].sort((a,b)=>b.season-a.season).slice(0,4);
   const clubs=Object.values(aggregate.clubs).sort((a,b)=>b.seasons.length-a.seasons.length||b.trophies.length-a.trophies.length).slice(0,4);
   const unlocked=Object.entries(obj(state.achievements?.unlocked)).sort((a,b)=>num(b[1]?.season)-num(a[1]?.season)).slice(0,6);
-  return `<div class="ll-profile-overview-grid"><div class="ll-card"><div class="ll-card-title">Son Sezonlar</div><div class="ll-profile-season-cards">${recent.length?recent.map(record=>`<div class="ll-profile-mini-season"><b>S${record.season} · ${esc(record.team)}</b><span>${esc(record.leagueLabel)} · ${record.position||'—'}/${record.teamCount||'—'}</span><span>${record.W}G ${record.D}B ${record.L}M · %${record.winRate}</span><small>${esc(resultBadges(record))}</small></div>`).join(''):'<div class="ll-muted">Henüz tamamlanmış sezon yok.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderManagerProfile('seasons')">Tüm Sezonları Aç</button></div><div class="ll-card"><div class="ll-card-title">Kulüp Kariyeri</div><div class="ll-profile-club-list">${clubs.map(club=>`<div class="ll-profile-club-row"><span>${teamLogo(club.team,'table')}</span><div><b>${esc(club.team)}</b><small>${club.seasons.length} sezon · ${club.trophies.length} kupa · ${club.W} galibiyet</small></div></div>`).join('')||'<div class="ll-muted">Kulüp geçmişi oluşmadı.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderManagerProfile('clubs')">Kulüp Detayları</button></div></div><div class="ll-card" style="margin-top:14px"><div class="ll-card-title">Son Açılan Başarımlar</div><div class="ll-profile-achievements">${unlocked.length?unlocked.map(([id,data])=>{const item=arr(globalThis.LL_ACHIEVEMENTS).find(a=>a&&a.id===id);return `<div><span>🏅</span><b>${esc(item?.name||id)}</b><small>S${num(data?.season)} · ${esc(data?.team||'Kariyer')}</small></div>`;}).join(''):'<div class="ll-muted">Henüz açılan başarım yok.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderAchievements()">Tüm Başarımlar</button></div>`;
+  return `<div class="ll-profile-overview-grid"><div class="ll-card"><div class="ll-card-title">Son Sezonlar</div><div class="ll-profile-season-cards">${recent.length?recent.map(record=>`<div class="ll-profile-mini-season"><b>S${record.season} · ${esc(record.team)}</b><span>${esc(record.leagueLabel)} · ${record.position||'—'}/${record.teamCount||'—'}</span><span>${record.W}G ${record.D}B ${record.L}M · %${record.winRate}</span><small>${esc(resultBadges({...record,europeTrophy:false,europeQualification:null}).replace("Özel başarı yok","—"))}</small><small>${esc(europeResultText(europeanResult(state,record)))}</small><small>Sonraki sezon Avrupa hakkı: ${esc(record.europeQualification||'—')}</small></div>`).join(''):'<div class="ll-muted">Henüz tamamlanmış sezon yok.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderManagerProfile('seasons')">Tüm Sezonları Aç</button></div><div class="ll-card"><div class="ll-card-title">Kulüp Kariyeri</div><div class="ll-profile-club-list">${clubs.map(club=>`<div class="ll-profile-club-row"><span>${teamLogo(club.team,'table')}</span><div><b>${esc(club.team)}</b><small>${club.seasons.length} sezon · ${club.trophies.length} kupa · ${club.W} galibiyet</small></div></div>`).join('')||'<div class="ll-muted">Kulüp geçmişi oluşmadı.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderManagerProfile('clubs')">Kulüp Detayları</button></div></div><div class="ll-card" style="margin-top:14px"><div class="ll-card-title">Son Açılan Başarımlar</div><div class="ll-profile-achievements">${unlocked.length?unlocked.map(([id,data])=>{const item=arr(globalThis.LL_ACHIEVEMENTS).find(a=>a&&a.id===id);return `<div><span>🏅</span><b>${esc(item?.name||id)}</b><small>S${num(data?.season)} · ${esc(data?.team||'Kariyer')}</small></div>`;}).join(''):'<div class="ll-muted">Henüz açılan başarım yok.</div>'}</div><button type="button" class="ll-btn" style="margin-top:12px" onclick="llRenderAchievements()">Tüm Başarımlar</button></div>`;
 }
-function seasonsHtml(aggregate){return `<div class="ll-card"><div class="ll-card-title">Sezon Sezon Kariyer Özeti</div><div class="ll-table-wrap"><table class="ll-table ll-profile-table"><thead><tr><th>Sezon</th><th>Kulüp</th><th>Lig</th><th>Sıra</th><th>O</th><th>G-B-M</th><th>Puan</th><th>Galibiyet</th><th>Hedef</th><th>Sezon Özeti</th></tr></thead><tbody>${[...aggregate.seasons].sort((a,b)=>b.season-a.season).map(record=>`<tr><td><b>S${record.season}</b></td><td><span class="ll-standing-team">${teamLogo(record.team,'table')}<span>${esc(record.team)}</span></span></td><td>${countryMeta(record.country).flag} ${esc(record.leagueLabel)}</td><td>${record.position||'—'}/${record.teamCount||'—'}</td><td>${record.P}</td><td>${record.W}-${record.D}-${record.L}</td><td>${record.Pts}</td><td>%${record.winRate}</td><td>${esc(goalText(record))}</td><td>${esc(resultBadges(record))}</td></tr>`).join('')||'<tr><td colspan="10">Henüz tamamlanmış sezon yok.</td></tr>'}</tbody></table></div></div>`;}
+function seasonsHtml(state,aggregate){return `<div class="ll-card"><div class="ll-card-title">Sezon Sezon Kariyer Özeti</div><div class="ll-table-wrap"><table class="ll-table ll-profile-table"><thead><tr><th>Sezon</th><th>Kulüp</th><th>Lig</th><th>Sıra</th><th>O</th><th>G-B-M</th><th>Puan</th><th>Galibiyet</th><th>Hedef</th><th>Sezon Özeti / Avrupa</th></tr></thead><tbody>${[...aggregate.seasons].sort((a,b)=>b.season-a.season).map(record=>`<tr><td><b>S${record.season}</b></td><td><span class="ll-standing-team">${teamLogo(record.team,'table')}<span>${esc(record.team)}</span></span></td><td>${countryMeta(record.country).flag} ${esc(record.leagueLabel)}</td><td>${record.position||'—'}/${record.teamCount||'—'}</td><td>${record.P}</td><td>${record.W}-${record.D}-${record.L}</td><td>${record.Pts}</td><td>%${record.winRate}</td><td>${esc(goalText(record))}</td><td style="white-space:normal"><div>${esc(resultBadges({...record,europeTrophy:false,europeQualification:null}).replace('Özel başarı yok','—'))}</div><div>${esc(europeResultText(europeanResult(state,record)))}</div><div class="ll-sub">Sonraki sezon Avrupa hakkı: ${esc(record.europeQualification||'—')}</div></td></tr>`).join('')||'<tr><td colspan="10">Henüz tamamlanmış sezon yok.</td></tr>'}</tbody></table></div></div>`;}
 function clubsHtml(aggregate){return `<div class="ll-profile-club-grid">${Object.values(aggregate.clubs).sort((a,b)=>b.seasons.length-a.seasons.length||b.trophies.length-a.trophies.length).map(club=>{const rate=club.P?Math.round(club.W/club.P*1000)/10:0;return `<div class="ll-card ll-profile-club-card"><div class="ll-profile-club-head"><div>${teamLogo(club.team,'match')}</div><div><div class="ll-team-name">${esc(club.team)}</div><div class="ll-sub">${countryMeta(club.country).flag} ${esc(countryMeta(club.country).country)} · S${Math.min(...club.seasons)}–S${Math.max(...club.seasons)}</div></div></div><div class="ll-metrics ll-profile-club-metrics"><div class="ll-metric"><strong>${club.seasons.length}</strong><span>Sezon</span></div><div class="ll-metric"><strong>${club.W}</strong><span>Galibiyet</span></div><div class="ll-metric"><strong>%${rate}</strong><span>Oran</span></div><div class="ll-metric"><strong>${club.trophies.length}</strong><span>Kupa</span></div></div><div class="ll-sub">${club.promotions?`⬆ ${club.promotions} terfi · `:''}${club.topLeagueTitles?`👑 ${club.topLeagueTitles} üst lig şampiyonluğu · `:''}${club.europeTitles?`🌍 ${club.europeTitles} Avrupa kupası · `:''}${club.relegations?`⬇ ${club.relegations} küme düşme`:''}</div></div>`;}).join('')||'<div class="ll-notice">Henüz kulüp kariyeri kaydı yok.</div>'}</div>`;}
 function trophiesHtml(state,aggregate){
   const trophies=managerTrophies(state,aggregate);
@@ -273,9 +349,9 @@ globalThis.llRenderManagerProfile=function(tab='overview'){
     const allCareerTrophies=managerTrophies(state,aggregate);
     const unlockedCount=Object.keys(obj(state.achievements?.unlocked)).length,totalAchievements=arr(globalThis.LL_ACHIEVEMENTS).length;
     const safeTab=['overview','seasons','clubs','trophies'].includes(tab)?tab:'overview';
-    const content=safeTab==='seasons'?seasonsHtml(aggregate):safeTab==='clubs'?clubsHtml(aggregate):safeTab==='trophies'?trophiesHtml(state,aggregate):overviewHtml(state,aggregate);
+    const content=safeTab==='seasons'?seasonsHtml(state,aggregate):safeTab==='clubs'?clubsHtml(aggregate):safeTab==='trophies'?trophiesHtml(state,aggregate):overviewHtml(state,aggregate);
     globalThis.llSetWide?.(true);
-    area.innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Hoca <em>Profili</em></div><div class="ll-muted">Kulüp ve milli takım kariyeri, sezon karneleri ve kupa vitrini</div></div><button type="button" class="ll-btn" onclick="${backAction(state)}">← Geri</button></div><div class="ll-profile-hero"><div class="ll-profile-avatar">🧥</div><div class="ll-profile-identity"><span class="ll-rarity">${esc(status)}</span><h2>Teknik Direktör Profili</h2><div class="ll-profile-current">${teamLogo(currentTeam,'table')}<b>${esc(currentTeam)}</b><span>${countryMeta(state.playerCountry||teamCountry(currentTeam,state)).flag} ${esc(countryMeta(state.playerCountry||teamCountry(currentTeam,state)).country)}</span></div></div><div class="ll-profile-reputation"><strong>${reputation}</strong><span>İtibar / 100</span><div><i style="width:${reputation}%"></i></div></div></div>${trophyShowcaseHtml(state,aggregate)}<div class="ll-metrics ll-profile-main-metrics"><div class="ll-metric"><strong>${aggregate.seasons.length}</strong><span>Tamamlanan Sezon</span></div><div class="ll-metric"><strong>${Object.keys(aggregate.clubs).length}</strong><span>Çalışılan Kulüp</span></div><div class="ll-metric"><strong>${allCareerTrophies.length}</strong><span>Kupa ve Şampiyonluk</span></div><div class="ll-metric"><strong>${aggregate.total.W}</strong><span>Lig Galibiyeti</span></div><div class="ll-metric"><strong>%${winRate}</strong><span>Lig Galibiyet Oranı</span></div><div class="ll-metric"><strong>${unlockedCount}/${totalAchievements}</strong><span>Başarım</span></div></div>${nav(safeTab)}${content}</div></div>`;
+    area.innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Hoca <em>Profili</em></div><div class="ll-muted">Kulüp ve milli takım kariyeri, sezon karneleri ve kupa vitrini</div></div><button type="button" class="ll-btn" onclick="${backAction(state)}">← Geri</button></div><div class="ll-profile-hero"><div class="ll-profile-avatar">🧥</div><div class="ll-profile-identity"><span class="ll-rarity">${esc(status)}</span><h2>Teknik Direktör Profili</h2><div class="ll-profile-current">${teamLogo(currentTeam,'table')}<b>${esc(currentTeam)}</b><span>${countryMeta(state.playerCountry||teamCountry(currentTeam,state)).flag} ${esc(countryMeta(state.playerCountry||teamCountry(currentTeam,state)).country)}</span></div></div><div class="ll-profile-reputation"><strong>${reputation}</strong><span>İtibar / 100</span><div><i style="width:${reputation}%"></i></div></div></div>${trophyShowcaseHtml(state,aggregate)}<div class="ll-metrics ll-profile-main-metrics"><div class="ll-metric"><strong>${aggregate.seasons.length}</strong><span>Tamamlanan Sezon</span></div><div class="ll-metric"><strong>${Object.keys(aggregate.clubs).length}</strong><span>Çalışılan Kulüp</span></div><div class="ll-metric"><strong>${allCareerTrophies.length}</strong><span>Kupa ve Şampiyonluk</span></div><div class="ll-metric"><strong>${aggregate.total.W}</strong><span>Lig Galibiyeti</span></div><div class="ll-metric"><strong>%${winRate}</strong><span>Lig Galibiyet Oranı</span></div><div class="ll-metric"><strong>${unlockedCount}/${totalAchievements}</strong><span>Başarım</span></div></div>${nav(safeTab)}${content}${nationalCareerHtml(state)}</div></div>`;
     return true;
   }catch(error){
     console.error('[Hoca Profili] Açılış hatası:',error);
@@ -298,6 +374,11 @@ function wrapRender(name){const base=globalThis[name];if(typeof base!=='function
 
 function install(){
   injectStyles();registerAchievements();
+  const baseNext=globalThis.llStartNextSeason;
+  if(typeof baseNext==='function'&&!baseNext.__managerEuropeArchive){
+    const next=function(){const state=globalThis.lexLeague?.state;if(state?.seasonEnded){const record=arr(state.managerCareerOverview?.seasons).find(x=>num(x.season)===num(state.season));if(record){const outcome=europeanResult(state,record);if(['winner','eliminated','none'].includes(outcome.outcome))record.europeResult=outcome;}}return baseNext.apply(this,arguments);};
+    next.__managerEuropeArchive=true;globalThis.llStartNextSeason=next;
+  }
   ['llRenderDashboard','llRenderSeasonEnd','llRenderManagerMarket','llRenderVacantManagerJobs','llRenderAchievements','llRenderSeasonArchive'].forEach(wrapRender);
   const state=globalThis.lexLeague?.state;if(state){try{const newUnlocks=evaluateHistoricalCustom(state);if(newUnlocks.length&&typeof globalThis.llSave==='function')llSave();}catch(error){console.error('[Hoca Profili] Eski kayıt başlangıç onarımı hatası:',error);}injectProfileButton();}
 }
