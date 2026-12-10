@@ -1,0 +1,21 @@
+/* National vocabulary-card photo layer. No gameplay or layout changes. */
+.ll-shell[data-ll-national-quiz-photo="euro"]{--ll-nq-photo:url("assets/national-quiz-photos/euro-italy-2006.webp");--ll-nq-position:20% 0%;}
+.ll-shell[data-ll-national-quiz-photo="wc"]{--ll-nq-photo:url("assets/national-quiz-photos/wc.webp");--ll-nq-position:24% 20%;}
+.ll-shell[data-ll-national-quiz-photo="unl"]{--ll-nq-photo:url("assets/national-quiz-photos/unl.webp");--ll-nq-position:50% 28%;}
+body.cm-game .ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question,
+.ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:#17222e!important;
+}
+.ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question::before{
+ content:"";position:absolute;inset:-4px;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(180deg,rgba(11,19,28,.56),rgba(11,19,28,.70)),var(--ll-nq-photo);
+ background-size:cover;background-position:var(--ll-nq-position,center);background-repeat:no-repeat;
+ filter:blur(2px) saturate(.73);
+}
+/* Mobile: preserve the existing responsive sizing and touch targets. */
+@media(max-width:600px){
+ .ll-shell.ll-quiz-card[data-ll-national-quiz-photo] .ll-question::before{
+  background-image:linear-gradient(180deg,rgba(11,19,28,.60),rgba(11,19,28,.73)),var(--ll-nq-photo);
+ }
+}

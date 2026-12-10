@@ -1221,7 +1221,7 @@
 @media(max-width:600px){.lex-word-relations{max-width:100%;font-size:11px}.lex-word-relations summary{font-size:11px}.lex-word-relations-count{float:none;margin-left:8px}.lex-word-relations-peer{padding:7px 8px}.lex-word-relations-peers{font-size:13px}}
 
 </style>
-<link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=fde50ff6748ce45a"></head>
+<link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=fde50ff6748ce45a"><link rel="stylesheet" href="national-quiz-photo.css?v=b16d00d84d89704a"></head>
 <body>
 
 <div class="container">
@@ -3885,6 +3885,10 @@ function llRenderLeagueQuiz(){
   const q=lexLeague.quiz;if(!q)return;
   if(globalThis.llSuppressNormalQuizRender===true&&!q.relativeClause&&!q.gerundInfinitive)return;
   const nationalTheme=q.fixture?.nationalTournament&&['wc','euro'].includes(q.fixture?.nationalType)?q.fixture.nationalType:null;
+  // Display-only: the legacy nationalType maps Nations League to EURO for the existing match engine.
+  // Resolve the actual persisted campaign type without changing the fixture, save or scoring rules.
+  const photoCampaign=q.fixture?.nationalCampaignFixtureId?lexLeague.state?.nationalCampaigns?.editions?.[q.fixture.nationalCampaignYear]:null;
+  const nationalQuizPhoto=nationalTheme?(photoCampaign?.type==='unl'?'unl':nationalTheme):null;
   if(nationalTheme&&typeof llSetEuropeMatchTheme==='function')llSetEuropeMatchTheme(nationalTheme);
   if(q.index>=q.queue.length){llFinishLeagueQuiz();return;}
   const ref=q.queue[q.index],word=loadUserWords().find(w=>w.id===ref.id);
@@ -3904,7 +3908,7 @@ function llRenderLeagueQuiz(){
   // kelimenin cumle icindeki tam Ingilizce kullanimini da goster.
   const answerExampleHtml=q.revealed?llFullExampleSentenceHtml(word):'';
   const pct=(q.index/q.queue.length)*100;
-  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"${nationalTheme?` data-ll-national-theme="${llEscape(nationalTheme)}"`:''}><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Maç Öncesi <em>Sınav</em></div><div class="ll-muted">${q.index+1}/${q.queue.length} · Her doğru ${llQuizApPerWord()} AP · Önceki hatayı düzeltme +3 AP</div></div><div class="ll-stars">Doğru: ${q.correct}${q.recoveredWords?` · Geri kazanım: ${q.recoveredWords}`:''}</div></div><div class="ll-progress"><div style="width:${pct}%"></div></div>
+  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"${nationalTheme?` data-ll-national-theme="${llEscape(nationalTheme)}"`:''}${nationalQuizPhoto?` data-ll-national-quiz-photo="${llEscape(nationalQuizPhoto)}"`:''}><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Maç Öncesi <em>Sınav</em></div><div class="ll-muted">${q.index+1}/${q.queue.length} · Her doğru ${llQuizApPerWord()} AP · Önceki hatayı düzeltme +3 AP</div></div><div class="ll-stars">Doğru: ${q.correct}${q.recoveredWords?` · Geri kazanım: ${q.recoveredWords}`:''}</div></div><div class="ll-progress"><div style="width:${pct}%"></div></div>
   <div class="ll-question" onclick="llRevealQuiz()"><div><div class="ll-position">${ref.askTrToEn?'TÜRKÇE → İNGİLİZCE':'İNGİLİZCE → TÜRKÇE'}</div><div class="ll-question-word">${questionHtml}</div>${exampleHtml}${q.revealed?`<div class="ll-answer">${answerHtml}${answerExampleHtml}</div>`:`<div class="ll-muted" style="margin-top:25px">Cevabı açmak için karta tıkla</div>`}</div></div>
   <div class="ll-quiz-actions" style="${q.revealed?'':'opacity:.35;pointer-events:none'}"><button type="button" class="ll-btn danger" data-quiz-answer="unknown" onclick="llRateLeagueQuiz(false)">✗ Bilmiyorum</button><button type="button" class="ll-btn primary" data-quiz-answer="known" onclick="llRateLeagueQuiz(true)">✓ Bildim</button></div><button class="ll-btn" style="width:100%;margin-top:10px" onclick="llSkipLeagueQuiz()">Geç · ${q.index} cevap üzerinden puanı al ve maça devam et</button></div></div>`;
   markNewWordFrame(word,llArea().querySelector('.ll-question'));
