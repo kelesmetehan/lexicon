@@ -345,6 +345,7 @@ function pressState(state){
 }
 function pressEligible(state,quiz){
   if(!quiz)return false;
+  if(typeof globalThis.llPickPressConferenceWords!=='function'||llPickPressConferenceWords({preview:true}).length<PRESS_WORD_COUNT)return false;
   const info=pressMatchInfo(fixtureNow(),state),answered=num(quiz.totalAnswered,quiz.index),board=ensureBoard(state),press=pressState(state);
   if(info.expanded){
     // A grammar or skipped preparation still leads to an eligible match.
@@ -364,12 +365,12 @@ function showPressOffer(normalPlusPos){
   q.normalPlusPos=normalPlusPos||null;q.pressConferenceOffered=true;q.pressConferenceResolved=false;q.__pressOfferShown=true;
   globalThis.lexLeague.pressQuiz=null;
   if(typeof globalThis.llSave==='function')llSave();
-  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div class="ll-press-icon">🎙️</div><span class="ll-rarity">ÇOK ÖNEMLİ MAÇ</span><div class="quiz-start-title" style="margin-top:8px">Basın <em>Toplantısı</em></div><div class="ll-sub">${esc(info.label)}</div><div class="ll-press-offer"><b>Bu maç çok kritik.</b><span>Basın toplantısına katılırsan normal kelime döngüsünden 5 ek kelime sorulur.</span><ul><li>5/5 doğru: Seçtiğin mevkinin zar üst sınırı bu maç için +1.</li><li>4/5 veya altı: Zar bonusu yok; cevaplar normal öğrenme geçmişine işlenir.</li><li>Boost maç sonunda tamamen silinir.</li></ul></div><div class="ll-actions" style="justify-content:center;margin-top:18px"><button class="ll-btn gold" onclick="llStartPressConferenceQuiz()">Katıl · 5 Ek Kelime</button><button class="ll-btn" onclick="llSkipPressConference()">Geç · Normal Maça Devam</button></div></div></div>`;
+  llArea().innerHTML=`<div class="ll-shell ll-quiz-card"><div class="ll-panel" style="text-align:center"><div class="ll-press-icon">🎙️</div><span class="ll-rarity">ÇOK ÖNEMLİ MAÇ</span><div class="quiz-start-title" style="margin-top:8px">Basın <em>Toplantısı</em></div><div class="ll-sub">${esc(info.label)}</div><div class="ll-press-offer"><b>Bu maç çok kritik.</b><span>Basın toplantısına katılırsan tekrar zamanı gelmiş 5 ek kelime sorulur.</span><ul><li>5/5 doğru: Seçtiğin mevkinin zar üst sınırı bu maç için +1.</li><li>4/5 veya altı: Zar bonusu yok; cevaplar normal öğrenme geçmişine işlenir.</li><li>Boost maç sonunda tamamen silinir.</li></ul></div><div class="ll-actions" style="justify-content:center;margin-top:18px"><button class="ll-btn gold" onclick="llStartPressConferenceQuiz()">Katıl · 5 Ek Kelime</button><button class="ll-btn" onclick="llSkipPressConference()">Geç · Normal Maça Devam</button></div></div></div>`;
 }
 function startPressQuiz(){
   const state=stateNow(),q=globalThis.lexLeague?.quiz;if(!state||!q||!q.__pressOfferShown||q.pressConferenceResolved||globalThis.lexLeague.pressQuiz)return;
-  const queue=typeof globalThis.llPickQuizWords==='function'?llPickQuizWords(PRESS_WORD_COUNT):[];
-  if(queue.length<PRESS_WORD_COUNT){q.pressConferenceResolved=true;alert(`Basın toplantısı için 5 kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Maça normal bonuslarla devam edilecek.`);startActualMatch(q.normalPlusPos||null);return;}
+  const queue=typeof globalThis.llPickPressConferenceWords==='function'?llPickPressConferenceWords():[];
+  if(queue.length<PRESS_WORD_COUNT){q.pressConferenceResolved=true;alert(`Basın toplantısı için tekrar zamanı gelmiş 5 kelime gerekiyor. Mevcut: ${queue.length}. Maça normal bonuslarla devam edilecek.`);startActualMatch(q.normalPlusPos||null);return;}
   globalThis.lexLeague.pressQuiz={queue,index:0,correct:0,revealed:false,wordTrackingVersion:2,recoveredWords:0,recoveryBonus:0,normalPlusPos:q.normalPlusPos||null,critical:pressMatchInfo(fixtureNow(),state),completed:false};
   renderPressQuiz();
 }
