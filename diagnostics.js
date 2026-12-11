@@ -213,7 +213,7 @@ function llPriorityReviewRefs(words,state,target,limit=2){
   return refs;
 }
 // Balanced due queues: the two pools cannot starve each other when both have candidates.
-function llBalancedDueRefs(words,state,limit,excluded=[],preview=false){
+function llBalancedDueRefs(words,state,limit,excluded=[],preview=false,wrongQuotaOverride=null,allowWrongOverflow=true){
   const current=Math.max(0,Number(state?.wordExposureSeq)||0),blocked=new Set(excluded),seen=new Set();
   const eligible=words.filter(w=>w?.id&&!blocked.has(w.id));
   const dueValue=(w,k)=>Number.isFinite(Number(w[k]))?Number(w[k]):0;
@@ -222,16 +222,16 @@ function llBalancedDueRefs(words,state,limit,excluded=[],preview=false){
   const learning=eligible.filter(w=>w.isActiveMistake!==true&&(!!w.firstExposureAt||(Number(w.reviewCount)||0)>0)&&llWordLearningProgress(w)<5&&llExposureDue(w.learningNextExposure,current)).sort(compare('learningNextExposure'));
   const refs=[];
   const take=(pool,kind,n)=>{let count=0;while(pool.length&&count<n&&refs.length<limit){const word=pool.shift();if(seen.has(word.id))continue;seen.add(word.id);const direction=kind==='mistake'?word.mistakeAskTrToEn:word.learningNextAskTrToEn;refs.push({word,kind,askTrToEn:typeof direction==='boolean'?direction:preview?false:Math.random()>.5});count++;}};
-  const wrongQuota=Math.floor(limit/2);take(wrong,'mistake',wrongQuota);take(learning,'learning',limit-wrongQuota);
+  const wrongQuota=wrongQuotaOverride===null?Math.floor(limit/2):Math.min(limit,Math.max(0,wrongQuotaOverride));take(wrong,'mistake',wrongQuota);take(learning,'learning',limit-wrongQuota);
   // Spare slots can flow to the other due pool, never to future-due words.
-  take(learning,'learning',limit-refs.length);take(wrong,'mistake',limit-refs.length);
+  take(learning,'learning',limit-refs.length);if(allowWrongOverflow)take(wrong,'mistake',limit-refs.length);
   // Interleave by due sequence across the selected pools for display order.
   return refs.sort((a,b)=>dueValue(a.word,a.kind==='mistake'?'mistakeNextExposure':'learningNextExposure')-dueValue(b.word,b.kind==='mistake'?'mistakeNextExposure':'learningNextExposure'));
 }
 globalThis.llPickPressConferenceWords=function({preview=false}={}){
   const words=typeof loadUserWords==='function'?loadUserWords():[],state=llDiagnosticLeagueContext()?.state;if(!state)return [];
   // These are additional scheduled reviews, not normal-cycle draws. No cycle reset.
-  return llBalancedDueRefs(words,state,5,[],preview).map(item=>({id:item.word.id,askTrToEn:!!item.askTrToEn,cycleStart:false,introPriority:false,learningPriority:item.kind==='learning',mistakePriority:item.kind==='mistake'}));
+  return llBalancedDueRefs(words,state,5,[],preview,0,false).map(item=>({id:item.word.id,askTrToEn:!!item.askTrToEn,cycleStart:false,introPriority:false,learningPriority:item.kind==='learning',mistakePriority:item.kind==='mistake'}));
 };
 function llPrioritySlots(count,reserved,target=10){
   const blocked=reserved instanceof Set?reserved:new Set(reserved||[]),preferred=target===15?[0,6,2,8,4,10,12,14,11,13,1,3,5,7,9]:[0,6,2,8,4,1,3,5,7,9],slots=[];
@@ -313,11 +313,13 @@ globalThis.llPickQuizWords=function(count=15){
   const canInjectIntroductions=(target===10||target===15)&&desiredIntroCount>0&&normalPool.length>=target-desiredIntroCount;
   const priorities=canInjectIntroductions?pending.slice(0,desiredIntroCount):[];
   const introSlots=priorities.length===5?[1,3,5,7,9]:priorities.length===4?[1,3,6,8]:priorities.length===3?[1,4,7]:priorities.length===2?[2,6]:priorities.length===1?[3]:[];
-  // 15-question matches: reserve 5 normal slots; transfer unused introduction slots to due reviews.
-  const reviewLimit=target===15?10-priorities.length:2;
-  const reviewRefs=(target===15?llBalancedDueRefs(words,state,reviewLimit,priorities.map(word=>word.id)):llPriorityReviewRefs(words,state,target,reviewLimit)).filter(item=>!priorities.some(word=>word.id===item.word.id));
+  // With introductions: 3 new + 1 active mistake + 7 other due + 4 normal.
+  // With no introductions: preserve the existing 5+5+5 allocation.
+  const withNew=target===15&&priorities.length>0;
+  const reviewLimit=target===15?(withNew?11:10)-priorities.length:2;
+  const reviewRefs=(target===15?llBalancedDueRefs(words,state,reviewLimit,priorities.map(word=>word.id),false,withNew?1:null,!withNew):llPriorityReviewRefs(words,state,target,reviewLimit)).filter(item=>!priorities.some(word=>word.id===item.word.id));
   const reviewSlots=llPrioritySlots(reviewRefs.length,new Set(introSlots),target);
-  const built=llBuildStrictQuizQueue({normalPool,priorities,reviewRefs,target,usedIds:state.usedWords,recentIds:recent,introSlots,reviewSlots,currentExposureSeq:current,normalMistakeCap:target===15?1:Infinity});
+  const built=llBuildStrictQuizQueue({normalPool,priorities,reviewRefs,target,usedIds:state.usedWords,recentIds:recent,introSlots,reviewSlots,currentExposureSeq:current,normalMistakeCap:target===15?(withNew?Math.max(0,1-reviewRefs.filter(item=>item.kind==='mistake').length):1):Infinity});
   const queue=built.queue;
   if(built.blocked)llDiagnosticEvent('QUIZ_STRICT_LOOP_BLOCKED',{requested:target,selected:queue.length,...built.blocked},{level:'WARN'});
   const usedNormalIds=new Set(state.usedWords.filter(id=>normalPool.some(word=>word.id===id)));
