@@ -185,9 +185,8 @@
   }
 
   function recordWordShown(ref,state,quiz){
-    if(!ref||!state||!quiz)return;if(!Array.isArray(quiz.shownWordRefs))quiz.shownWordRefs=[];
-    const key=`${num(quiz.index)}:${ref.id}`;if(quiz.shownWordRefs.includes(key))return;quiz.shownWordRefs.push(key);
-    if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-30);
+    if(!ref||!state||!quiz)return;
+    if(typeof globalThis.llRecordQuizWordShown==='function')globalThis.llRecordQuizWordShown(ref,null,quiz,'financial-crisis');
   }
   function markWordUsed(ref,state){if(!ref||!state)return;const used=new Set(ref.cycleStart?[]:(state.usedWords||[]));used.add(ref.id);state.usedWords=[...used];}
   function renderQuiz(event){
@@ -210,7 +209,7 @@
   function startQuiz(){
     const state=stateNow(),event=latestUnfinishedEvent(state);if(!state||!event||event.status!=='pending')return;
     if(!event.quiz){
-      const queue=typeof globalThis.llPickQuizWords==='function'?llPickQuizWords(QUIZ_SIZE):[];
+      const queue=typeof globalThis.llPickSpecialQuizWords==='function'?llPickSpecialQuizWords(QUIZ_SIZE):[];
       if(!Array.isArray(queue)||queue.length<QUIZ_SIZE){alert(`Mali Kriz sınavı için ${QUIZ_SIZE} kullanılabilir kelime gerekiyor. Mevcut: ${queue?.length||0}. Kartın henüz etkilenmedi.`);return;}
       event.quiz={queue,index:0,correct:0,revealed:false,completed:false,shownWordRefs:[],answerBusy:false};
     }
@@ -220,7 +219,7 @@
     const state=stateNow(),event=latestUnfinishedEvent(state),quiz=event?.quiz;if(!state||!event||event.status!=='quiz'||!quiz||!quiz.revealed||quiz.answerBusy)return;
     const index=num(quiz.index),ref=quiz.queue?.[index];if(!ref)return;quiz.answerBusy=true;if(correct)quiz.correct++;quiz.index=index+1;quiz.revealed=false;
     try{globalThis.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:null,quiz,answerIndex:index,eventType:'financial-crisis'});}catch{}
-    try{if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,quiz,!!correct,{markUsed:false});}catch{}
+    try{if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,quiz,!!correct,{markUsed:false,source:'financial-crisis'});}catch{}
     try{markWordUsed(ref,state);}catch{}
     quiz.answerBusy=false;save();if(quiz.index>=QUIZ_SIZE)finishQuiz(event);else renderQuiz(event);
   }

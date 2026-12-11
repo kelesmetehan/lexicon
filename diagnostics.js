@@ -326,6 +326,20 @@ globalThis.llPickQuizWords=function(count=15){
   llDiagnosticEvent('QUIZ_QUEUE_CREATED',{requested:count,selected:queue.length,totalWords:words.length,normalPool:normalPool.length,usedInCycle:usedNormalIds.size,recentCooldown:recent.length,cycleCrossed:queue.some(ref=>ref.cycleStart),introPriorityIds:priorities.map(word=>word.id),introPriorityCount:priorities.length,reviewPriorityIds:reviewRefs.map(item=>item.word.id),reviewPriorityKinds:reviewRefs.map(item=>item.kind),pendingFirstExposure:pending.length,strictLoop:true,ids:queue.map(ref=>ref.id)});
   return queue;
 };
+// Special-event draws use the existing normal-cycle builder, with due-time and
+// recent-word protection. No special quota changes; optional excluded IDs are
+// used by penalty refills to prevent a duplicate within the shootout.
+globalThis.llPickSpecialQuizWords=function(count,excludedIds=[]){
+  const words=typeof loadUserWords==='function'?loadUserWords():[],state=llDiagnosticLeagueContext()?.state;
+  if(!state||!words.length)return [];
+  const current=Math.max(0,Number(state.wordExposureSeq)||0),excluded=new Set(excludedIds||[]);
+  const normalPool=words.filter(word=>word?.id&&!excluded.has(word.id)&&
+    !(word.isActiveMistake===true&&!llExposureDue(word.mistakeNextExposure,current))&&
+    !(llWordLearningProgress(word)<5&&!llExposureDue(word.learningNextExposure,current)));
+  const target=Math.min(Math.max(0,Number(count)||0),words.length);
+  const built=llBuildStrictQuizQueue({normalPool,priorities:[],reviewRefs:[],target,usedIds:state.usedWords,recentIds:state.recentQuizWords,introSlots:[],reviewSlots:[],currentExposureSeq:current});
+  return built.queue;
+};
 globalThis.llRecordQuizWordShown=function(ref,word,quizContext=null,source='normalMatch'){
   const league=llDiagnosticLeagueContext(),state=league?.state,q=quizContext||league?.quiz;if(!state||!q||!ref)return;
   if(!Array.isArray(q.shownWordRefs))q.shownWordRefs=[];const shownKey=`${Number(q.index)||0}:${ref.id}`;
@@ -337,11 +351,12 @@ globalThis.llRecordQuizWordShown=function(ref,word,quizContext=null,source='norm
   if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
   state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-LL_RECENT_QUIZ_WORD_LIMIT);
   // Existing normal-match statistics, counted once per actual display.
-  if((source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
+  const specialSource=['penalty-shootout','financial-crisis','legend','hell'].includes(source);
+  if((specialSource||source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
     try{
       const words=loadUserWords(),card=words.find(item=>item.id===ref.id);
       if(card){
-        const counter=source==='pressConference'?'pressConferenceExposureCount':'normalMatchExposureCount';
+        const counter=specialSource?'specialQuizExposureCount':source==='pressConference'?'pressConferenceExposureCount':'normalMatchExposureCount';
         card[counter]=(Number(card[counter])||0)+1;
         card.totalExposureCount=(Number(card.totalExposureCount)||0)+1;
         card.lastExposureSource=source;card.lastExposureAt=new Date().toISOString();

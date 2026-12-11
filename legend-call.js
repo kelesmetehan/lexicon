@@ -151,14 +151,9 @@ function decorateDashboard(){
 }
 function markSpecialWordUsed(ref,state){if(!ref||!state)return;const used=new Set(ref.cycleStart?[]:(state.usedWords||[]));used.add(ref.id);state.usedWords=[...used];}
 function recordSpecialWordShown(ref,state,quiz){
-  if(!ref||!state||!quiz)return;
-  if(!Array.isArray(quiz.shownWordRefs))quiz.shownWordRefs=[];
-  const shownKey=`${Number(quiz.index)||0}:${ref.id}`;
-  if(quiz.shownWordRefs.includes(shownKey))return;
-  quiz.shownWordRefs.push(shownKey);
-  if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
-  state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-30);
-}
+    if(!ref||!state||!quiz)return;
+    if(typeof globalThis.llRecordQuizWordShown==='function')globalThis.llRecordQuizWordShown(ref,null,quiz,'legend');
+  }
 function quizWordHtml(event){
   const q=event.quiz;if(!q||q.index>=q.queue.length){finishSpecialQuiz(event);return;}
   const ref=q.queue[q.index],words=typeof globalThis.loadUserWords==='function'?loadUserWords():[],word=words.find(w=>w.id===ref.id);if(!word){q.index++;save();renderSpecialQuiz(event);return;}
@@ -174,7 +169,7 @@ function save(){if(typeof globalThis.llSave==='function')llSave();}
 function startSpecialQuiz(event){
   if(!event)return;
   if(event.quiz?.queue?.length===WORD_COUNT){event.status='accepted';save();renderSpecialQuiz(event);return;}
-  const queue=typeof globalThis.llPickQuizWords==='function'?llPickQuizWords(WORD_COUNT):[];
+  const queue=typeof globalThis.llPickSpecialQuizWords==='function'?llPickSpecialQuizWords(WORD_COUNT):[];
   if(queue.length<WORD_COUNT){alert(`Efsaneni Çağır için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Fırsat tüketilmedi.`);event.status='offered';return;}
   event.status='accepted';event.acceptedAt=new Date().toISOString();event.quiz={queue,index:0,correct:0,revealed:false,recoveredWords:0,recoveryBonus:0,completed:false,shown:0};save();renderSpecialQuiz(event);
 }
@@ -185,7 +180,7 @@ function rateSpecial(correct){
   q.answerBusy=true;if(correct)q.correct=num(q.correct)+1;q.index=answerIndex+1;q.shown=num(q.shown)+1;q.revealed=false;
   try{globalThis.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:fixtureNow(),quiz:q,answerIndex,eventType:'legend'});}catch(error){try{globalThis.llQuizDiagnostic?.('legend_season_vocabulary_error',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct,message:String(error?.message||error)});}catch{}}
   try{
-    if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,q,!!correct,{markUsed:false});
+    if(typeof globalThis.llPersistQuizWordRating==='function')llPersistQuizWordRating(ref,q,!!correct,{markUsed:false,source:'legend'});
   }catch(error){try{globalThis.llQuizDiagnostic?.('legend_quiz_answer_error',{question:answerIndex+1,wordId:ref.id||null,correct:!!correct,message:String(error?.message||error)});}catch{}}
   try{markSpecialWordUsed(ref,state);}catch(error){try{globalThis.llQuizDiagnostic?.('legend_quiz_cycle_error',{question:answerIndex+1,wordId:ref.id||null,message:String(error?.message||error)});}catch{}}
   q.answerBusy=false;

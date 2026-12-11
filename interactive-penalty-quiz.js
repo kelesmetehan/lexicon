@@ -121,11 +121,11 @@ function renderIntro(){
   if(!runtime)return;area().innerHTML=shell(`<div class="ll-ip-kicker">${esc(requirementKicker(runtime))}</div><div class="ll-ip-title">Kader Penaltılarda</div>${versusHtml(runtime)}<div class="ll-ip-intro-card"><div class="ll-ip-intro-icon">⚽</div><div class="ll-ip-sub"><b>Her kelime bir penaltı.</b><br>Bildim dersen gol. Bilemedim dersen penaltın kaçar. Rakibin atışı ise sen karar verdikten sonra ortaya çıkar.</div><button class="ll-btn primary" onclick="llPenaltyQuizBegin()">Penaltılara Başla</button></div>`);
 }
 function ensureQueue(rt,count=6){
-  if(!rt)return false;rt.queue=Array.isArray(rt.queue)?rt.queue:[];const have=rt.queue.length-rt.wordIndex;if(have>=count)return true;
-  let picked=[];try{picked=typeof global.llPickQuizWords==='function'?global.llPickQuizWords(Math.max(count-have,6)):[];}catch(_){}
+  if(!rt)return false;rt.queue=Array.isArray(rt.queue)?rt.queue:[];
+  const have=rt.queue.length-rt.wordIndex;if(have>=count)return true;
+  let picked=[];try{picked=typeof global.llPickSpecialQuizWords==='function'?global.llPickSpecialQuizWords(Math.max(count-have,6),rt.queue.map(ref=>ref?.id)):[];}catch(_){}
   const used=new Set(rt.queue.map(ref=>ref?.id));for(const ref of picked||[]){if(ref?.id&&!used.has(ref.id)){rt.queue.push(ref);used.add(ref.id);}}
-  if(rt.queue.length-rt.wordIndex>=1)return true;
-  try{const words=global.loadUserWords?.()||[];for(const word of words){if(word?.id&&!used.has(word.id)){rt.queue.push({id:word.id,askTrToEn:Math.random()<.5});used.add(word.id);}}}catch(_){}
+  // Never bypass due/cooldown constraints with the entire raw word bank.
   return rt.queue.length-rt.wordIndex>=1;
 }
 function wordForCurrent(rt){if(!ensureQueue(rt,1))return null;const ref=rt.queue[rt.wordIndex];let word=null;try{word=(global.loadUserWords?.()||[]).find(item=>item.id===ref.id)||null;}catch(_){}return word?{ref,word}:null;}
@@ -134,13 +134,14 @@ function persistAnswer(rt,correct,ref){
   if(!ref)return;const state=stateNow();if(!state)return;
   const quiz={queue:rt.queue,index:rt.wordIndex,correct:rt.knowledgeCorrect,revealed:true,shown:rt.wordIndex+1,eventType:'penalty-shootout'};
   try{global.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:rt.fixture,quiz,answerIndex:rt.wordIndex,eventType:'penalty-shootout'});}catch(_){}
-  try{global.llPersistQuizWordRating?.(ref,quiz,!!correct,{markUsed:false});}catch(_){}
+  try{global.llPersistQuizWordRating?.(ref,quiz,!!correct,{markUsed:false,source:'penalty-shootout'});}catch(_){}
   try{markWordUsed(ref,state);}catch(_){}
   save();
 }
 function renderQuestion(){
   const rt=runtime;if(!rt)return;const pack=wordForCurrent(rt);if(!pack){abortToAutomatic('Penaltı sınavı için kullanılabilir kelime bulunamadı. Otomatik penaltı sistemine dönülüyor.');return;}
-  const {ref,word}=pack,askTrToEn=!!ref.askTrToEn,question=askTrToEn?String(word.tr||'').split(',')[0].trim():word.en,answer=askTrToEn?word.en:word.tr;
+  const {ref,word}=pack;rt.wordTracking=rt.wordTracking||{shownWordRefs:[]};rt.wordTracking.index=rt.wordIndex;global.llRecordQuizWordShown?.(ref,word,rt.wordTracking,'penalty-shootout');
+  const askTrToEn=!!ref.askTrToEn,question=askTrToEn?String(word.tr||'').split(',')[0].trim():word.en,answer=askTrToEn?word.en:word.tr;
   let example='';if(word.example)example=askTrToEn&&typeof global.llMaskAnswerInExample==='function'?global.llMaskAnswerInExample(word.example,word.en):word.example;
   const exampleHtml=example&&typeof global.llExampleSentenceHtml==='function'?global.llExampleSentenceHtml(word,example,`penalty-${rt.round}-${word.id}`):'';
   const spoken=text=>`<div class="pronounce-line"><span>${typeof global.llEnglishWordHtml==='function'?global.llEnglishWordHtml(word,text):esc(text)}</span>${typeof global.llPronounceButton==='function'?global.llPronounceButton(word.en):''}</div>`;

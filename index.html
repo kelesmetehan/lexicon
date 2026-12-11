@@ -3933,8 +3933,9 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true,source='normalMatc
         llRecordNewWordCorrect(card,!!correct);
         if(correct)card.isActiveMistake=false;else{card.wrongCount=(Number(card.wrongCount)||0)+1;card.isActiveMistake=true;}
         llScheduleWordLearningAfterAnswer(card,!!correct,ref);
-        if(markUsed&&(source==='pressConference'||q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)){
-          const counter=source==='pressConference'?'pressConferenceCount':'normalMatchCount';
+        const specialSource=['penalty-shootout','financial-crisis','legend','hell'].includes(source);
+        if(specialSource||markUsed&&(source==='pressConference'||q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)){
+          const counter=specialSource?'specialQuizCount':source==='pressConference'?'pressConferenceCount':'normalMatchCount';
           card[counter]=(Number(card[counter])||0)+1;
           card.lastAnswerSource=source;card.lastAnswerAt=new Date().toISOString();
           if(!card.statsTrackingStartedAt)card.statsTrackingStartedAt=card.lastAnswerAt;
@@ -7089,7 +7090,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="multi-league-engine.js?v=bbdc732463467fa2"></script>
 <script src="team-star-rebalance.js?v=60229cbc7e46545e"></script>
 <script src="country-browser.js?v=048b82af42305013"></script>
-<script src="diagnostics.js?v=97d21af7ac60ef2a"></script>
+<script src="diagnostics.js?v=584bb3c273078433"></script>
 <script src="trophy-cinematic.js?v=da1e0100fda4cae4"></script>
 <script src="competition-consistency.js?v=424879313b315108"></script>
 <script src="indexeddb-storage.js?v=e50d7aa9a041f7c4"></script>
@@ -7107,8 +7108,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="board-confidence-reputation.js?v=be654f71f4f028f8"></script>
 <script src="manager-offer-fit.js?v=3ff12442924b90d2"></script>
 <script src="europe-calendar-guard.js?v=ca8ff25488da2f5a"></script>
-<script src="legend-call.js?v=a55c048426e024fd"></script>
-<script src="welcome-to-hell.js?v=af7f88d6ee2aa975"></script>
+<script src="legend-call.js?v=0f8503adad5ec765"></script>
+<script src="welcome-to-hell.js?v=0300d866cda5b95d"></script>
 <script src="season-vocabulary-stats.js?v=fe1fe1a2ba8d492c"></script>
 <script src="relative-clause-quiz.js?v=d2a6e1ce36908a4c"></script>
 <script src="gerund-infinitive-quiz.js?v=7f8aec2d68bfff27"></script>
@@ -7119,12 +7120,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="national-data.js?v=cd843e1fb075a8c3"></script>
 <script src="national-engine.js?v=c8ef17c1100dc800"></script>
 <script src="national-tournaments.js?v=dea88ca1360b26e6"></script>
-<script src="interactive-penalty-quiz.js?v=f327ae304e79cddb"></script>
+<script src="interactive-penalty-quiz.js?v=0347f1b8e4a6d1d0"></script>
 <script src="standings-movement.js?v=d4850031937bcb77"></script>
 <script src="season-opening-supercups.js?v=96d010e5c5569077"></script>
 <script src="europe-draw-cinematic.js?v=7c12bcc734bba01a"></script>
 <script src="national-draw-cinematic.js?v=8086b16d38e8cfe9"></script>
-<script src="financial-crisis.js?v=1ea243003b7cc8b3"></script>
+<script src="financial-crisis.js?v=240472f2ee0c7dbe"></script>
 <script src="team-league-navigation.js?v=70f26862655af534"></script>
 <script src="cm-ui.js?v=719e61b3a0d44d1a"></script>
 <script src="national-career-integration.js?v=f0d4bfb64108c071"></script>
