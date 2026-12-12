@@ -171,49 +171,13 @@
   }
   function selectQuizWords(limit=3){
     const all=typeof loadUserWords==='function'?loadUserWords():[];
-    const words=(Array.isArray(all)?all:[]).filter(word=>String(word?.en||'').trim()&&String(word?.tr||'').trim());
-    if(!words.length)return [];
-    const urgent=shuffle(words.filter(word=>word.isActiveMistake || Number(word.interval||0)<=1));
-    const fresh=shuffle(words.filter(word=>Number(word.reviewCount||0)<3 && !word.isActiveMistake));
-    const regular=shuffle(words.filter(word=>!urgent.includes(word) && !fresh.includes(word)));
-    const merged=[...urgent,...fresh,...regular];
-    const seen=new Set();
-    const out=[];
-    for(const word of merged){
-      const key=String(word.id||word.en||Math.random());
-      if(seen.has(key))continue;
-      seen.add(key);
-      out.push(deepClone(word));
-      if(out.length>=limit)break;
-    }
-    return out;
+    const byId=new Map(all.map(word=>[word.id,word]));
+    const invalid=all.filter(word=>!String(word?.en||'').trim()||!String(word?.tr||'').trim()).map(word=>word.id);
+    const refs=typeof globalThis.llPickSpecialQuizWords==='function'?globalThis.llPickSpecialQuizWords(limit,invalid):[];
+    return refs.map(trackingRef=>({ref:deepClone(byId.get(trackingRef.id)),trackingRef,askTrToEn:!!trackingRef.askTrToEn,revealed:false}));
   }
-  function applyWordResult(refWord,correct){
-    try{
-      const words=typeof loadUserWords==='function'?loadUserWords():[];
-      if(!Array.isArray(words))return;
-      const idx=words.findIndex(word=>String(word?.id||'')===String(refWord?.id||''));
-      if(idx<0)return;
-      const word=words[idx];
-      word.reviewCount=(Number(word.reviewCount)||0)+1;
-      if(!correct)word.wrongCount=(Number(word.wrongCount)||0)+1;
-      if(typeof calculateSM2==='function'){
-        if(correct){
-          Object.assign(word,calculateSM2(word,4));
-          word.state=Number(word.interval||0)>=20?'review':'due';
-          word.isActiveMistake=false;
-        }else{
-          const update=calculateSM2(word,2);
-          Object.assign(word,update);
-          word.interval=1;
-          word.repetitions=0;
-          word.state='due';
-          word.isActiveMistake=true;
-          if(typeof todayStr==='function')word.nextReview=todayStr();
-        }
-      }
-      if(typeof saveWordsToStorage==='function')saveWordsToStorage(words);
-    }catch(error){console.warn('Europe draw quiz word persist failed',error);}
+  function applyWordResult(item,session,correct){
+    globalThis.llPersistQuizWordRating?.(item.trackingRef,session,!!correct,{markUsed:false,source:'europe-draw'});
   }
 
   function competitionNotice(type){
@@ -272,12 +236,7 @@
     modal(html);
   }
 
-  function buildQuestionState(type){
-    const queue=selectQuizWords(3).map((word,index)=>({
-      ref:word,
-      askTrToEn:index%2===0,
-      revealed:false
-    }));
+  function buildQuestionState(type,queue){
     return {type,queue,index:0,correct:0};
   }
 
@@ -290,6 +249,8 @@
     const item=session.queue[session.index];
     if(!item){renderQuizSummary();return;}
     const word=item.ref;
+    globalThis.llRecordQuizWordShown?.(item.trackingRef,word,session,'europe-draw');
+    globalThis.llMarkFirstExposure?.(word);
     const question=item.askTrToEn?String(word.tr||'').split(',')[0].trim():word.en;
     const answer=item.askTrToEn?word.en:word.tr;
     let example='';
@@ -397,7 +358,7 @@
       window.llEuropeDrawEnter(type);
       return;
     }
-    window.llEuropeDrawQuiz=buildQuestionState(type);
+    window.llEuropeDrawQuiz=buildQuestionState(type,queue);
     renderQuiz();
   };
   window.llEuropeDrawCancelQuiz=function(){
@@ -417,8 +378,9 @@
     const session=window.llEuropeDrawQuiz;
     if(!session)return;
     const item=session.queue[session.index];
-    if(!item)return;
-    applyWordResult(item.ref,!!correct);
+    if(!item||!item.revealed)return;
+    item.revealed=false;
+    applyWordResult(item,session,!!correct);
     if(correct)session.correct++;
     session.index++;
     if(session.index>=session.queue.length){renderQuizSummary();return;}

@@ -310,18 +310,13 @@ function decorateDashboard() {
   }
   function recordWordShown(ref, state, quiz) {
     if (!ref || !state || !quiz) return;
-    if (!Array.isArray(quiz.shownWordRefs)) quiz.shownWordRefs = [];
-    const shownKey = `${Number(quiz.index)||0}:${ref.id}`;
-    if (quiz.shownWordRefs.includes(shownKey)) return;
-    quiz.shownWordRefs.push(shownKey);
-    if (!Array.isArray(state.recentQuizWords)) state.recentQuizWords = [];
-    state.recentQuizWords = [...state.recentQuizWords.filter(id => id !== ref.id), ref.id].slice(-30);
+    globalThis.llRecordQuizWordShown?.(ref,null,quiz,'dice-lock-risk');
   }
 
   function startQuiz(event) {
     if (!event?.position) return;
     if (event.quiz?.queue?.length === WORD_COUNT) { event.status = 'quiz'; save(); renderQuiz(event); return; }
-    const queue = typeof globalThis.llPickQuizWords === 'function' ? llPickQuizWords(WORD_COUNT) : [];
+    const queue = typeof globalThis.llPickSpecialQuizWords === 'function' ? llPickSpecialQuizWords(WORD_COUNT) : [];
     if (queue.length < WORD_COUNT) { alert(`Zarı Kilitle için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}.`); event.status='offered'; event.position=null; save(); return; }
     event.status = 'quiz'; event.acceptedAt = new Date().toISOString();
     event.quiz = { queue, index:0, correct:0, revealed:false, completed:false, shown:0, lastCorrect:false };
@@ -396,7 +391,7 @@ function rateQuiz(correct) {
     quiz.shown=num(quiz.shown)+1;
     quiz.revealed=false;
     try{globalThis.llRecordSeasonVocabularyAnswer?.({correct:!!correct,fixture:fixtureNow(),quiz,answerIndex:index,eventType:'dice-lock-risk'});}catch{}
-    try{globalThis.llPersistQuizWordRating?.(ref,quiz,!!correct,{markUsed:false});}catch{}
+    try{globalThis.llPersistQuizWordRating?.(ref,quiz,!!correct,{markUsed:false,source:'dice-lock-risk'});}catch{}
     try{markWordUsed(ref,state);}catch{}
     quiz.answerBusy=false;
     save();

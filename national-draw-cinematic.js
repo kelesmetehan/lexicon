@@ -192,16 +192,14 @@ function closedPotBalls(type,pot,count,{active=false,compact=false}={}){
 }
 
 function selectWords(limit=QUIZ_SIZE){
-  const all=typeof global.loadUserWords==='function'?global.loadUserWords():[];const words=(Array.isArray(all)?all:[]).filter(w=>String(w?.en||'').trim()&&String(w?.tr||'').trim());if(!words.length)return [];
-  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const priority=shuffle(words.filter(w=>w.isActiveMistake||Number(w.interval||0)<=1));const fresh=shuffle(words.filter(w=>Number(w.reviewCount||0)<3&&!priority.includes(w)));const rest=shuffle(words.filter(w=>!priority.includes(w)&&!fresh.includes(w)));const out=[],seen=new Set();
-  for(const w of [...priority,...fresh,...rest]){const key=String(w.id||w.en);if(seen.has(key))continue;seen.add(key);out.push(deep(w));if(out.length>=limit)break;}return out;
+  const all=typeof global.loadUserWords==='function'?global.loadUserWords():[];
+  const byId=new Map(all.map(word=>[word.id,word]));
+  const invalid=all.filter(word=>!String(word?.en||'').trim()||!String(word?.tr||'').trim()).map(word=>word.id);
+  const refs=typeof global.llPickSpecialQuizWords==='function'?global.llPickSpecialQuizWords(limit,invalid):[];
+  return refs.map(trackingRef=>({word:deep(byId.get(trackingRef.id)),trackingRef,revealed:false,askTrToEn:!!trackingRef.askTrToEn}));
 }
-function persistWord(ref,correct){
-  try{const words=typeof global.loadUserWords==='function'?global.loadUserWords():[];if(!Array.isArray(words))return;const index=words.findIndex(w=>String(w?.id||'')===String(ref?.id||''));if(index<0)return;const w=words[index];w.reviewCount=(Number(w.reviewCount)||0)+1;if(!correct)w.wrongCount=(Number(w.wrongCount)||0)+1;
-    if(typeof global.calculateSM2==='function'){if(correct){Object.assign(w,global.calculateSM2(w,4));w.state=Number(w.interval||0)>=20?'review':'due';w.isActiveMistake=false;}else{Object.assign(w,global.calculateSM2(w,2));w.interval=1;w.repetitions=0;w.state='due';w.isActiveMistake=true;if(typeof global.todayStr==='function')w.nextReview=global.todayStr();}}
-    if(typeof global.saveWordsToStorage==='function')global.saveWordsToStorage(words);
-  }catch(error){console.warn('[National Draw] vocabulary persist failed',error);}
+function persistWord(item,q,correct){
+  global.llPersistQuizWordRating?.(item.trackingRef,q,!!correct,{markUsed:false,source:'national-draw'});
 }
 
 function renderIntro(type){
@@ -213,6 +211,8 @@ function renderIntro(type){
 
 function renderQuiz(){
   ensureStyles();const q=global.llNationalDrawQuiz;if(!q)return;const type=q.type,t=themeStyle(type),item=q.queue[q.index];if(!item){renderQuizDone();return;}const w=item.word,question=item.askTrToEn?String(w.tr||'').split(',')[0].trim():w.en,answer=item.askTrToEn?w.en:w.tr;
+  global.llRecordQuizWordShown?.(item.trackingRef,w,q,'national-draw');
+  global.llMarkFirstExposure?.(w);
   let example='';if(w.example){example=item.askTrToEn&&typeof global.llMaskAnswerInExample==='function'?global.llMaskAnswerInExample(w.example,w.en):w.example;}
   const qHtml=item.askTrToEn?esc(question):`<div class="pronounce-line" style="justify-content:center"><span>${typeof global.llEnglishWordHtml==='function'?global.llEnglishWordHtml(w,question):esc(question)}</span>${typeof global.llPronounceButton==='function'?global.llPronounceButton(w.en):''}</div>`;
   const aHtml=item.askTrToEn?`<div class="pronounce-line" style="justify-content:center"><span>${typeof global.llEnglishWordHtml==='function'?global.llEnglishWordHtml(w,answer):esc(answer)}</span>${typeof global.llPronounceButton==='function'?global.llPronounceButton(w.en):''}</div>`:esc(answer);
@@ -269,9 +269,9 @@ function afterNationalRender(){injectEntry();maybeAutoPrompt();}
 
 /* Public actions */
 global.llNationalDrawOpen=function(type){type=TYPES.includes(type)?type:(activeRecord()?.type||'wc');const rec=activeRecord(type);if(rec?.edition?.qualifiedPool){global.llRenderNationalTournaments(type);return;}if(!rec?.edition){if(typeof global.alert==='function')global.alert('Aktif milli turnuva bulunamadı.');return;}renderIntro(type);};
-global.llNationalDrawQuizStart=function(type){const rec=activeRecord(type);if(!rec)return;const words=selectWords(QUIZ_SIZE);if(!words.length){const d=drawState(rec);d.quizDone=true;d.quizCorrect=0;d.quizTotal=0;save();global.llNationalDrawEnter(type);return;}global.llNationalDrawQuiz={type,queue:words.map((word,index)=>({word,revealed:false,askTrToEn:index%2===0})),index:0,correct:0};renderQuiz();};
-global.llNationalDrawQuizReveal=function(){const q=global.llNationalDrawQuiz;if(!q)return;q.queue[q.index].revealed=true;renderQuiz();};
-global.llNationalDrawQuizAnswer=function(correct){const q=global.llNationalDrawQuiz;if(!q)return;const item=q.queue[q.index];persistWord(item.word,!!correct);if(correct)q.correct++;q.index++;if(q.index>=q.queue.length)renderQuizDone();else renderQuiz();};
+global.llNationalDrawQuizStart=function(type){const rec=activeRecord(type);if(!rec)return;const words=selectWords(QUIZ_SIZE);if(!words.length){const d=drawState(rec);d.quizDone=true;d.quizCorrect=0;d.quizTotal=0;save();global.llNationalDrawEnter(type);return;}global.llNationalDrawQuiz={type,queue:words,index:0,correct:0};renderQuiz();};
+global.llNationalDrawQuizReveal=function(){const q=global.llNationalDrawQuiz;if(!q||!q.queue[q.index])return;q.queue[q.index].revealed=true;renderQuiz();};
+global.llNationalDrawQuizAnswer=function(correct){const q=global.llNationalDrawQuiz;if(!q)return;const item=q.queue[q.index];if(!item||!item.revealed)return;item.revealed=false;persistWord(item,q,!!correct);if(correct)q.correct++;q.index++;if(q.index>=q.queue.length)renderQuizDone();else renderQuiz();};
 global.llNationalDrawEnter=function(type){const rec=activeRecord(type);if(!rec)return;const sequence=buildSequence(type,rec.selectedTeam);if(sequence.length!==3){if(typeof global.alert==='function')global.alert('Milli kura grubu geçersiz: tam 3 rakip bulunamadı.');return;}global.llNationalDrawQuiz=null;global.llNationalDraw={type,sequence,revealed:0,running:false};renderDraw();};
 global.llNationalDrawReplay=function(type){const rec=activeRecord(type)||currentRecord(type);const sequence=buildSequence(type,rec?.selectedTeam);if(sequence.length!==3){if(typeof global.alert==='function')global.alert('Milli kura grubu geçersiz: tam 3 rakip bulunamadı.');return;}global.llNationalDraw={type,sequence,revealed:0,running:false,replay:true};renderDraw();};
 global.llNationalDrawStart=function(){

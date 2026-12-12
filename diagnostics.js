@@ -233,6 +233,15 @@ globalThis.llPickPressConferenceWords=function({preview=false}={}){
   // These are additional scheduled reviews, not normal-cycle draws. No cycle reset.
   return llBalancedDueRefs(words,state,5,[],preview,0,false).map(item=>({id:item.word.id,askTrToEn:!!item.askTrToEn,cycleStart:false,introPriority:false,learningPriority:item.kind==='learning',mistakePriority:item.kind==='mistake'}));
 };
+// Diagnostic summary: same exposure-based eligibility as the priority selector.
+// No calendar-time or SM2 nextReview field is used; no random choice or state mutation.
+globalThis.llGetDueWordSummary=function(){
+  const state=llDiagnosticLeagueContext()?.state,words=typeof loadUserWords==='function'?loadUserWords():[];
+  if(!state)return null;
+  const refs=llBalancedDueRefs(words,state,words.length,[],true);
+  const mistake=refs.filter(ref=>ref.kind==='mistake').length,learning=refs.length-mistake;
+  return {exposureSeq:Math.max(0,Number(state.wordExposureSeq)||0),total:refs.length,mistake,learning,unit:'wordExposureSeq'};
+};
 function llPrioritySlots(count,reserved,target=10){
   const blocked=reserved instanceof Set?reserved:new Set(reserved||[]),preferred=target===15?[0,6,2,8,4,10,12,14,11,13,1,3,5,7,9]:[0,6,2,8,4,1,3,5,7,9],slots=[];
   for(const position of preferred){if(slots.length>=count)break;if(!blocked.has(position))slots.push(position);}
@@ -290,6 +299,7 @@ globalThis.llPickQuizWords=function(count=15){
   const state=llDiagnosticLeagueContext()?.state;if(!state)return [];
   if(!Array.isArray(state.usedWords))state.usedWords=[];if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
   if(!Number.isFinite(Number(state.wordExposureSeq)))state.wordExposureSeq=0;
+  if(Number(count)===15&&words.length<15)return [];
   const target=Math.min(Math.max(0,Number(count)||0),words.length),recent=state.recentQuizWords.slice(-LL_RECENT_QUIZ_WORD_LIMIT),current=Math.max(0,Number(state.wordExposureSeq)||0);
   const needsIntro=word=>typeof globalThis.llNeedsPriorityIntroduction==='function'?llNeedsPriorityIntroduction(word):!!(word&&word.id&&(Number(word.reviewCount)||0)===0&&!word.firstExposureAt);
   const orderPending=list=>{
@@ -351,7 +361,7 @@ globalThis.llRecordQuizWordShown=function(ref,word,quizContext=null,source='norm
   if(!Array.isArray(state.recentQuizWords))state.recentQuizWords=[];
   state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-LL_RECENT_QUIZ_WORD_LIMIT);
   // Existing normal-match statistics, counted once per actual display.
-  const specialSource=['penalty-shootout','financial-crisis','legend','hell'].includes(source);
+  const specialSource=['penalty-shootout','financial-crisis','legend','hell','dice-lock-risk','talent','europe-draw','national-draw'].includes(source);
   if((specialSource||source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
     try{
       const words=loadUserWords(),card=words.find(item=>item.id===ref.id);
@@ -385,7 +395,7 @@ function llDiagnosticEventSummary(){const counts={DEBUG:0,INFO:0,WARN:0,ERROR:0,
 function llBuildDiagnosticReport(){
   const league=llDiagnosticLeagueContext(),state=league?.state||null,q=league?.quiz||null,recent=Array.isArray(state?.recentQuizWords)?state.recentQuizWords.slice(-LL_RECENT_QUIZ_WORD_LIMIT):[],used=Array.isArray(state?.usedWords)?state.usedWords:[],queue=Array.isArray(q?.queue)?q.queue:[];
   const scripts=typeof document==='undefined'?[]:[...document.scripts].map(script=>script.getAttribute('src')).filter(Boolean);
-  return {app:'lexicon-league',type:'diagnostic',diagnosticVersion:LL_DIAGNOSTIC_LOG_VERSION,eventCount:LL_DIAGNOSTIC_EVENTS.length,maxEvents:LL_DIAGNOSTIC_MAX_EVENTS,maxStorageBytes:LL_DIAGNOSTIC_MAX_STORAGE_BYTES,approxStorageBytes:LL_DIAGNOSTIC_APPROX_BYTES,exportedAt:llDiagnosticNow(),page:{origin:typeof location==='undefined'?null:location.origin,path:typeof location==='undefined'?null:location.pathname,scripts},device:{userAgent:typeof navigator==='undefined'?null:navigator.userAgent,language:typeof navigator==='undefined'?null:navigator.language,online:typeof navigator==='undefined'?null:navigator.onLine,viewport:typeof window==='undefined'?null:{width:window.innerWidth,height:window.innerHeight,pixelRatio:window.devicePixelRatio}},activeSlot:typeof llGetActiveSaveSlot==='function'?llGetActiveSaveSlot():null,career:llDiagnosticCareerSummary(state),storedCareer:typeof globalThis.llStorageActiveCareerSummary==='function'?globalThis.llStorageActiveCareerSummary():null,storageBoot:typeof globalThis.llStorageBootStatus==='function'?globalThis.llStorageBootStatus():{available:false,events:Array.isArray(globalThis.llStorageBootEvents)?globalThis.llStorageBootEvents.slice(-40):[]},seasonTransitionError:globalThis.llLastSeasonTransitionError||null,wordCycle:{totalWords:typeof loadUserWords==='function'?loadUserWords().length:0,usedInCurrentCycle:used.length,usedIds:used.slice(-100),recentLimit:LL_RECENT_QUIZ_WORD_LIMIT,recentShownIds:recent,recentRepeats:llDiagnosticRepeatDistances(recent),currentQuiz:q?{index:q.index,correct:q.correct,revealed:!!q.revealed,skipped:!!q.skipped,shownWordRefs:(q.shownWordRefs||[]),queue:queue.map(ref=>({id:ref.id,cycleStart:!!ref.cycleStart,askTrToEn:!!ref.askTrToEn}))}:null},recentOfficialResults:(state?.results||[]).slice(-30).map(llDiagnosticResult),summary:llDiagnosticEventSummary(),suspiciousInteractions:llDiagnosticSuspiciousInteractions(),runtimeEvents:[...LL_DIAGNOSTIC_EVENTS],storage:llDiagnosticStorageSummary()};
+  return {app:'lexicon-league',type:'diagnostic',diagnosticVersion:LL_DIAGNOSTIC_LOG_VERSION,eventCount:LL_DIAGNOSTIC_EVENTS.length,maxEvents:LL_DIAGNOSTIC_MAX_EVENTS,maxStorageBytes:LL_DIAGNOSTIC_MAX_STORAGE_BYTES,approxStorageBytes:LL_DIAGNOSTIC_APPROX_BYTES,exportedAt:llDiagnosticNow(),page:{origin:typeof location==='undefined'?null:location.origin,path:typeof location==='undefined'?null:location.pathname,scripts},device:{userAgent:typeof navigator==='undefined'?null:navigator.userAgent,language:typeof navigator==='undefined'?null:navigator.language,online:typeof navigator==='undefined'?null:navigator.onLine,viewport:typeof window==='undefined'?null:{width:window.innerWidth,height:window.innerHeight,pixelRatio:window.devicePixelRatio}},activeSlot:typeof llGetActiveSaveSlot==='function'?llGetActiveSaveSlot():null,career:llDiagnosticCareerSummary(state),storedCareer:typeof globalThis.llStorageActiveCareerSummary==='function'?globalThis.llStorageActiveCareerSummary():null,storageBoot:typeof globalThis.llStorageBootStatus==='function'?globalThis.llStorageBootStatus():{available:false,events:Array.isArray(globalThis.llStorageBootEvents)?globalThis.llStorageBootEvents.slice(-40):[]},seasonTransitionError:globalThis.llLastSeasonTransitionError||null,wordCycle:{dueSummary:globalThis.llGetDueWordSummary(),totalWords:typeof loadUserWords==='function'?loadUserWords().length:0,usedInCurrentCycle:used.length,usedIds:used.slice(-100),recentLimit:LL_RECENT_QUIZ_WORD_LIMIT,recentShownIds:recent,recentRepeats:llDiagnosticRepeatDistances(recent),currentQuiz:q?{index:q.index,correct:q.correct,revealed:!!q.revealed,skipped:!!q.skipped,shownWordRefs:(q.shownWordRefs||[]),queue:queue.map(ref=>({id:ref.id,cycleStart:!!ref.cycleStart,askTrToEn:!!ref.askTrToEn}))}:null},recentOfficialResults:(state?.results||[]).slice(-30).map(llDiagnosticResult),summary:llDiagnosticEventSummary(),suspiciousInteractions:llDiagnosticSuspiciousInteractions(),runtimeEvents:[...LL_DIAGNOSTIC_EVENTS],storage:llDiagnosticStorageSummary()};
 }
 function llDiagnosticFileStamp(){return new Date().toISOString().replace(/[:.]/g,'-');}
 globalThis.llDownloadDiagnosticLog=function(){

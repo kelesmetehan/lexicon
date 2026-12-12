@@ -1221,9 +1221,7 @@
 @media(max-width:600px){.lex-word-relations{max-width:100%;font-size:11px}.lex-word-relations summary{font-size:11px}.lex-word-relations-count{float:none;margin-left:8px}.lex-word-relations-peer{padding:7px 8px}.lex-word-relations-peers{font-size:13px}}
 
 </style>
-<link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=fde50ff6748ce45a"><link rel="stylesheet" href="national-quiz-photo.css?v=885eac35b289ad53">
-<link rel="stylesheet" href="match-pitch-themes.css?v=e3d6d60071aac61b">
-</head>
+<link rel="stylesheet" href="cm-base.css?v=20261009-5"><link rel="stylesheet" href="cm-details.css?v=20261009-5"><link rel="stylesheet" href="cm-vivid.css?v=20261009-5"><link rel="stylesheet" href="cm-responsive.css?v=20261030-standings-one-line"></head>
 <body>
 
 <div class="container">
@@ -3933,7 +3931,7 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true,source='normalMatc
         llRecordNewWordCorrect(card,!!correct);
         if(correct)card.isActiveMistake=false;else{card.wrongCount=(Number(card.wrongCount)||0)+1;card.isActiveMistake=true;}
         llScheduleWordLearningAfterAnswer(card,!!correct,ref);
-        const specialSource=['penalty-shootout','financial-crisis','legend','hell'].includes(source);
+        const specialSource=['penalty-shootout','financial-crisis','legend','hell','dice-lock-risk','talent','europe-draw','national-draw'].includes(source);
         if(specialSource||markUsed&&(source==='pressConference'||q?.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)){
           const counter=specialSource?'specialQuizCount':source==='pressConference'?'pressConferenceCount':'normalMatchCount';
           card[counter]=(Number(card[counter])||0)+1;
@@ -7090,7 +7088,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="multi-league-engine.js?v=bbdc732463467fa2"></script>
 <script src="team-star-rebalance.js?v=60229cbc7e46545e"></script>
 <script src="country-browser.js?v=048b82af42305013"></script>
-<script src="diagnostics.js?v=584bb3c273078433"></script>
+<script src="diagnostics.js?v=a7ce2e8bac6a386b"></script>
 <script src="trophy-cinematic.js?v=da1e0100fda4cae4"></script>
 <script src="competition-consistency.js?v=424879313b315108"></script>
 <script src="indexeddb-storage.js?v=e50d7aa9a041f7c4"></script>
@@ -7104,7 +7102,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="team-star-decline.js?v=1d408b4dccc2f970"></script>
 <script src="team-star-rise-report.js?v=e2dd85af7c8f564b"></script>
 <script src="manager-job-market.js?v=20a94f6979b27045"></script>
-<script src="manager-profile-overview.js?v=609efd6e334b47ea"></script>
+<script src="manager-profile-overview.js?v=fe32628ff275f30c"></script>
 <script src="board-confidence-reputation.js?v=be654f71f4f028f8"></script>
 <script src="manager-offer-fit.js?v=3ff12442924b90d2"></script>
 <script src="europe-calendar-guard.js?v=ca8ff25488da2f5a"></script>
@@ -7119,16 +7117,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="in-on-at-quiz.js?v=be0ec36131069b6d"></script>
 <script src="national-data.js?v=cd843e1fb075a8c3"></script>
 <script src="national-engine.js?v=c8ef17c1100dc800"></script>
-<script src="national-tournaments.js?v=dea88ca1360b26e6"></script>
+<script src="national-tournaments.js?v=f9ec0401d7ee1b86"></script>
 <script src="interactive-penalty-quiz.js?v=0347f1b8e4a6d1d0"></script>
 <script src="standings-movement.js?v=d4850031937bcb77"></script>
 <script src="season-opening-supercups.js?v=96d010e5c5569077"></script>
-<script src="europe-draw-cinematic.js?v=7c12bcc734bba01a"></script>
-<script src="national-draw-cinematic.js?v=8086b16d38e8cfe9"></script>
+<script src="europe-draw-cinematic.js?v=15d0d4e7e7618965"></script>
+<script src="national-draw-cinematic.js?v=bffd4b2870dc66aa"></script>
 <script src="financial-crisis.js?v=240472f2ee0c7dbe"></script>
 <script src="team-league-navigation.js?v=70f26862655af534"></script>
 <script src="cm-ui.js?v=719e61b3a0d44d1a"></script>
-<script src="national-career-integration.js?v=f0d4bfb64108c071"></script>
+<script src="national-career-integration.js?v=475c40cb9b2b5fab"></script>
 <script>
 // Install LAST: league-v2, national-tournaments, club-facility-progression and
 // other modules override the original completion functions. Only the index.html
@@ -7158,6 +7156,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
   document.addEventListener('DOMContentLoaded',install);
 })();
 </script>
-<script src="match-pitch-themes.js?v=b2bdbd8fd46d483f"></script>
 </body>
 </html>

@@ -204,13 +204,9 @@
   }
   function recordWordShown(ref, state, quiz) {
     if (!ref || !state || !quiz) return;
-    if (!Array.isArray(quiz.shownWordRefs)) quiz.shownWordRefs = [];
-    const shownKey = `${num(quiz.index)}:${ref.id}`;
-    if (quiz.shownWordRefs.includes(shownKey)) return;
-    quiz.shownWordRefs.push(shownKey);
-    if (!Array.isArray(state.recentQuizWords)) state.recentQuizWords = [];
-    state.recentQuizWords = [...state.recentQuizWords.filter(id => id !== ref.id), ref.id].slice(-30);
+    globalThis.llRecordQuizWordShown?.(ref,null,quiz,'talent');
   }
+
   function renderQuiz(event) {
     const q = event?.quiz;
     if (!event || !q) return;
@@ -237,7 +233,7 @@
   function startQuiz(event, position) {
     if (!event || !positions().includes(position)) return;
     if (event.quiz?.queue?.length === WORD_COUNT) { event.position = event.position || position; event.status = 'accepted'; save(); renderQuiz(event); return; }
-    const queue = typeof globalThis.llPickQuizWords === 'function' ? llPickQuizWords(WORD_COUNT) : [];
+    const queue = typeof globalThis.llPickSpecialQuizWords === 'function' ? llPickSpecialQuizWords(WORD_COUNT) : [];
     if (queue.length < WORD_COUNT) { alert(`Yetenek Avı için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Hak harcanmadı.`); renderPositionChoice(event); return; }
     event.position = position;
     event.status = 'accepted';
@@ -254,7 +250,7 @@
     if (correct) q.correct = num(q.correct) + 1;
     q.index = answerIndex + 1; q.shown = num(q.shown) + 1; q.revealed = false;
     try { globalThis.llRecordSeasonVocabularyAnswer?.({ correct: !!correct, fixture: fixtureNow(), quiz: q, answerIndex, eventType: 'talent' }); } catch (error) { try { globalThis.llQuizDiagnostic?.('talent_season_vocabulary_error', { question: answerIndex + 1, wordId: ref.id || null, message: String(error?.message || error) }); } catch {} }
-    try { if (typeof globalThis.llPersistQuizWordRating === 'function') llPersistQuizWordRating(ref, q, !!correct, { markUsed: false }); } catch (error) { try { globalThis.llQuizDiagnostic?.('talent_quiz_answer_error', { question: answerIndex + 1, wordId: ref.id || null, message: String(error?.message || error) }); } catch {} }
+    try { if (typeof globalThis.llPersistQuizWordRating === 'function') llPersistQuizWordRating(ref, q, !!correct, {markUsed:false,source:'talent'}); } catch (error) { try { globalThis.llQuizDiagnostic?.('talent_quiz_answer_error', { question: answerIndex + 1, wordId: ref.id || null, message: String(error?.message || error) }); } catch {} }
     try { markWordUsed(ref, state); } catch {}
     q.answerBusy = false; save();
     if (q.index >= q.queue.length) finishQuiz(event); else renderQuiz(event);
