@@ -3986,6 +3986,9 @@ function llPersistQuizWordRating(ref,q,correct,{markUsed=true,source='normalMatc
   }catch(error){errors.push({stage:'word-load',message:String(error?.message||error)});}
   if(markUsed){try{llMarkQuizWordUsed(ref,q);}catch(error){errors.push({stage:'word-cycle',message:String(error?.message||error)});}}
   if(errors.length)llQuizDiagnostic('quiz_answer_nonfatal_error',{question:Number(q?.index)+1,wordId:ref?.id||null,correct:!!correct,errors});
+  if (card && ['financial-crisis','legend','hell','dice-lock-risk','talent','europe-draw','national-draw','pressConference'].includes(source)) {
+    llTrackMiniWordAnswer(q, ref, source);
+  }
   return {card,recovered,errors};
 }
 globalThis.llQuizDiagnostic=llQuizDiagnostic;
@@ -5207,6 +5210,19 @@ function countCompletedDailyWordMatch() {
     return false;
   }
 }
+function llTrackMiniWordAnswer(q, ref, source) {
+  if (!q || q.skipped || q.dailyWordGoalCounted || !Array.isArray(q.queue) || !q.queue.length) return;
+  // Draw quizzes advance after saving the answer. Other quizzes advance before it.
+  const draw = source === 'europe-draw' || source === 'national-draw';
+  const position = draw ? q.index : q.index - 1;
+  const entry = q.queue[position];
+  if (!ref || (entry?.trackingRef || entry) !== ref) return;
+  if (!q.dailyMiniAnswered) q.dailyMiniAnswered = {};
+  q.dailyMiniAnswered[position] = true;
+  if (position === q.queue.length - 1 && Object.keys(q.dailyMiniAnswered).length === q.queue.length) {
+    llCreditDailySession(q, 'mini-' + source);
+  }
+}
 function isFullLeagueVocabularyMatch(q) {
   if (!q || q.skipped || !Array.isArray(q.queue) || !q.queue.length || q.index < q.queue.length) return false;
   // Grammar tests and special scenario quizzes must not be mistaken for word matches.
@@ -5217,10 +5233,16 @@ function isFullLeagueVocabularyMatch(q) {
 }
 function countCompletedDailyLeagueWordMatch(q = lexLeague?.quiz) {
   if (!isFullLeagueVocabularyMatch(q)) return false;
+  return llCreditDailySession(q,'league');
+}
+
+// A completed mini-game has its own ID, independent of the following league quiz.
+function llCreditDailySession(q, prefix) {
+  if (!q || q.skipped) return false;
   // Once counted, never count the same career quiz on a different calendar day
   // (e.g. when a saved result screen is reopened after midnight).
   if (q.dailyWordGoalCounted) return false;
-  if (!q.dailyWordGoalMatchId) q.dailyWordGoalMatchId = dailyWordMatchUniqueId('league');
+  if (!q.dailyWordGoalMatchId) q.dailyWordGoalMatchId = dailyWordMatchUniqueId(prefix);
   try {
     const progress = incrementDailyWordMatchProgress(q.dailyWordGoalMatchId);
     q.dailyWordGoalCounted = true;
@@ -7144,16 +7166,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="legend-call.js?v=0f8503adad5ec765"></script>
 <script src="welcome-to-hell.js?v=0300d866cda5b95d"></script>
 <script src="season-vocabulary-stats.js?v=fe1fe1a2ba8d492c"></script>
-<script src="relative-clause-quiz.js?v=d2a6e1ce36908a4c"></script>
-<script src="gerund-infinitive-quiz.js?v=7f8aec2d68bfff27"></script>
+<script src="relative-clause-quiz.js?v=16dd66c2a98d0691"></script>
+<script src="gerund-infinitive-quiz.js?v=e6515e66c2137d00"></script>
 <script src="tense-question-bank.js?v=3c6e8c111f2933bd"></script>
-<script src="tense-quiz.js?v=f589ecfbed2612f4"></script>
+<script src="tense-quiz.js?v=9dd01ffa09587ee2"></script>
 <script src="in-on-at-question-bank.js?v=768994b6f81992f2"></script>
-<script src="in-on-at-quiz.js?v=be0ec36131069b6d"></script>
+<script src="in-on-at-quiz.js?v=1961a44124717dd9"></script>
 <script src="national-data.js?v=cd843e1fb075a8c3"></script>
 <script src="national-engine.js?v=c8ef17c1100dc800"></script>
 <script src="national-tournaments.js?v=f9ec0401d7ee1b86"></script>
-<script src="interactive-penalty-quiz.js?v=0347f1b8e4a6d1d0"></script>
+<script src="interactive-penalty-quiz.js?v=65abc1d551abc752"></script>
 <script src="standings-movement.js?v=d4850031937bcb77"></script>
 <script src="season-opening-supercups.js?v=96d010e5c5569077"></script>
 <script src="europe-draw-cinematic.js?v=15d0d4e7e7618965"></script>

@@ -261,6 +261,7 @@
     quiz.committed = true;
     quiz.skipped = !!skipped;
     quiz.completed = !skipped && quiz.index >= QUESTION_COUNT;
+    if (quiz.completed) global.llCreditDailySession?.(quiz, 'mini-in-on-at');
     quiz.apEarned = (quiz.correct * 7) + quiz.recoveryBonus;
     state.ap = (Number(state.ap) || 0) + quiz.apEarned;
     if (quiz.completed) {

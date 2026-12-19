@@ -177,7 +177,9 @@ function makeShootout(rt){return {player:rt.playerPens,opponent:rt.opponentPens,
 function renderFinal(){
   const rt=runtime;if(!rt)return;const won=rt.playerPens>rt.opponentPens;area().innerHTML=shell(`<div class="ll-ip-kicker">PENALTI ATIŞLARI TAMAMLANDI</div>${versusHtml(rt)}${boardHtml(rt)}<div class="ll-ip-final-card"><div class="ll-ip-final-word ${won?'win':'loss'}">${won?'KAZANDIN!':'ELENDİN'}</div><div class="ll-ip-final-score">Penaltılar <b>${rt.playerPens} – ${rt.opponentPens}</b></div><div class="ll-ip-final-copy">${won?'Son kelimeye kadar kontrol sendeydi. Seri senin lehine bitti.':'Penaltı serisi rakibin lehine sonuçlandı.'}</div><button class="ll-btn primary" onclick="llPenaltyQuizFinishCommit()">Maç Sonucunu Gör</button></div>`);
 }
-function finishInteractive(){const rt=runtime;if(!rt)return;rt.phase='final';rt.busy=false;rt.shootout=makeShootout(rt);renderFinal();}
+function finishInteractive(){const rt=runtime;if(!rt)return;rt.phase='final';rt.busy=false;rt.shootout=makeShootout(rt);
+  if(rt.kicks.length && isDecided(rt)) global.llCreditDailySession?.(rt,'mini-penalty');
+  renderFinal();}
 function remapShootoutForArgs(rt,first,second){
   const source=rt.shootout||makeShootout(rt),same=first===rt.playerTeam&&second===rt.opponentTeam,reverse=first===rt.opponentTeam&&second===rt.playerTeam;
   if(!same&&!reverse)return null;if(same)return deep(source);
