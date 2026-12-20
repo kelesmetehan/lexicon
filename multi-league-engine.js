@@ -508,6 +508,12 @@ var llMLForeignOfferEnsureBase=llEnsureManagerMarket;
 llEnsureManagerMarket=function(state=lexLeague.state){
   /* v4 additionally clears offer cards made before country-aware labels were saved. */
   if(state?.managerMarket?.status==='pending'&&(Number(state.managerMarket.foreignOfferRulesVersion)!==4||Number(state.managerMarket.version)!==LL_MANAGER_MARKET_VERSION+2||(state.managerMarket.offers||[]).some(offer=>llIsReserveTeam(offer?.team))))state.managerMarket=null;
+  // A validated v+2 market must not be discarded by the legacy v+1 adapter.
+  const saved=state?.managerMarket;
+  if(state?.seasonEnded&&!state.careerEnded&&state.lastSeasonSummary&&saved&&
+     Number(saved.season)===Number(state.lastSeasonSummary.season)&&
+     Number(saved.version)===LL_MANAGER_MARKET_VERSION+2&&
+     ((saved.status==='chosen'&&saved.selectedTeam)||(saved.status==='pending'&&Array.isArray(saved.offers))))return saved;
   var market=llMLForeignOfferEnsureBase(state);
   if(market){market.foreignOfferRulesVersion=4;market.version=LL_MANAGER_MARKET_VERSION+2;}
   return market;
