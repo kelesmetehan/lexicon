@@ -27,14 +27,28 @@ function llValidateImportedCareer(state){
   const legacyLeagues=Array.isArray(state.leagues.super)&&Array.isArray(state.leagues.first),leagueTree=legacyLeagues?{TUR:{tier1:state.leagues.super,tier2:state.leagues.first}}:state.leagues;
   const countries=Object.keys(leagueTree).filter(country=>llIsPlainObject(leagueTree[country])&&Array.isArray(leagueTree[country].tier1)&&Array.isArray(leagueTree[country].tier2));if(!countries.length)throw new Error('Ülke bazlı lig listeleri geçerli değil.');
   const seen=new Set();
-  countries.forEach(country=>['tier1','tier2'].forEach(tier=>{const names=leagueTree[country][tier];if(names.length<1||names.length>100)throw new Error(country+' '+tier+' ligindeki takım sayısı geçerli değil.');names.forEach(name=>{llBackupText(name,'Lig takım adı',120);if(seen.has(name))throw new Error('“'+name+'” birden fazla ligde bulunuyor.');seen.add(name);if(!llIsPlainObject(state.teams[name]))throw new Error('“'+name+'” takım verilerinde bulunmuyor.');});}));
+  if(!legacyLeagues&&countries.some(c=>'tier3' in leagueTree[c])){if(!Array.isArray(leagueTree.ENG?.tier3))throw Error('League One geçersiz');llValidateDomesticTree(leagueTree);}
+  if(!legacyLeagues&&leagueTree.ENG?.tier3){
+    const names=new Set(leagueTree.ENG.tier3),weeks=state.schedules?.ENG?.tier3,pairs=new Set();
+    if(!Array.isArray(weeks)||weeks.length!==2*(names.size-1))throw Error('League One hafta sayısı geçersiz.');
+    for(const week of weeks){
+      const used=new Set();
+      if(!Array.isArray(week)||week.length!==names.size/2)throw Error('League One haftası eksik.');
+      for(const f of week){
+        const key=JSON.stringify([f.home,f.away]);
+        if(!names.has(f.home)||!names.has(f.away)||f.home===f.away||used.has(f.home)||used.has(f.away)||pairs.has(key))throw Error('League One fikstürü geçersiz.');
+        used.add(f.home);used.add(f.away);pairs.add(key);
+      }
+    }
+  }
+  countries.forEach(country=>llActiveTiers({leagues:leagueTree},country).forEach(tier=>{const names=leagueTree[country][tier];if(names.length<1||names.length>100)throw new Error(country+' '+tier+' ligindeki takım sayısı geçerli değil.');names.forEach(name=>{llBackupText(name,'Lig takım adı',120);if(seen.has(name))throw new Error('“'+name+'” birden fazla ligde bulunuyor.');seen.add(name);if(!llIsPlainObject(state.teams[name]))throw new Error('“'+name+'” takım verilerinde bulunmuyor.');});}));
   if(!seen.has(playerTeam)){
     // Existing national final engine temporarily uses the selected country as playerTeam.
     // Accept only a genuine active final record with a valid domestic club to restore.
     const active=Object.values(state.nationalTournaments?.seasons||{}).filter(rec=>rec?.status==='active'&&rec.completed!==true&&Number(rec.season)===Number(state.season)&&rec.selectedTeam===playerTeam&&['euro','wc'].includes(rec.type)&&rec.edition?.managedTeam===playerTeam&&rec.clubTeam===rec.edition.clubTeam&&seen.has(rec.clubTeam));
     if(!state.seasonEnded||active.length!==1)throw new Error('Oyuncunun takımı hiçbir ligde bulunmuyor ve geçerli bir millî final kaydı yok.');
   }if(!llIsPlainObject(state.standings))throw new Error('Puan tabloları geçerli değil.');
-  countries.forEach(country=>['tier1','tier2'].forEach(tier=>{const table=legacyLeagues?state.standings[tier==='tier1'?'super':'first']:state.standings?.[country]?.[tier];if(!llIsPlainObject(table))throw new Error(country+' '+tier+' puan tablosu geçerli değil.');leagueTree[country][tier].forEach(name=>{const row=table[name];if(!llIsPlainObject(row)||row.team!==name)throw new Error('“'+name+'” puan tablosu kaydı eksik veya tutarsız.');['P','W','D','L','GF','GA','Pts'].forEach(field=>{const number=Number(row[field]);if(!Number.isFinite(number)||number<0||number>1000000)throw new Error('“'+name+'” '+field+' değeri geçerli değil.');});const gd=Number(row.GD);if(!Number.isFinite(gd)||Math.abs(gd)>1000000)throw new Error('“'+name+'” averaj değeri geçerli değil.');});}));  if(state.results!=null&&!Array.isArray(state.results))throw new Error('Maç sonuçları liste biçiminde değil.');if(state.seasonHistory!=null&&!Array.isArray(state.seasonHistory))throw new Error('Sezon arşivi liste biçiminde değil.');if(state.trophies!=null&&!Array.isArray(state.trophies))throw new Error('Kupa arşivi liste biçiminde değil.');return true;
+  countries.forEach(country=>llActiveTiers({leagues:leagueTree},country).forEach(tier=>{const table=legacyLeagues?state.standings[tier==='tier1'?'super':'first']:state.standings?.[country]?.[tier];if(!llIsPlainObject(table))throw new Error(country+' '+tier+' puan tablosu geçerli değil.');leagueTree[country][tier].forEach(name=>{const row=table[name];if(!llIsPlainObject(row)||row.team!==name)throw new Error('“'+name+'” puan tablosu kaydı eksik veya tutarsız.');['P','W','D','L','GF','GA','Pts'].forEach(field=>{const number=Number(row[field]);if(!Number.isFinite(number)||number<0||number>1000000)throw new Error('“'+name+'” '+field+' değeri geçerli değil.');});const gd=Number(row.GD);if(!Number.isFinite(gd)||Math.abs(gd)>1000000)throw new Error('“'+name+'” averaj değeri geçerli değil.');});}));  if(state.results!=null&&!Array.isArray(state.results))throw new Error('Maç sonuçları liste biçiminde değil.');if(state.seasonHistory!=null&&!Array.isArray(state.seasonHistory))throw new Error('Sezon arşivi liste biçiminde değil.');if(state.trophies!=null&&!Array.isArray(state.trophies))throw new Error('Kupa arşivi liste biçiminde değil.');return true;
 }
 function llValidateImportedVocabulary(words,meta){
   llAssertSafeJsonTree(words,'kelimeler');llAssertSafeJsonTree(meta,'kelime istatistikleri');if(!Array.isArray(words)||words.length>LL_BACKUP_MAX_ARRAY_ITEMS||!llIsPlainObject(meta))throw new Error('Kelime veya çalışma istatistiği verisi geçerli değil.');

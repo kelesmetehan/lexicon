@@ -270,7 +270,7 @@ if(typeof llV2FinishCupRound==='function'){
     const previousWinner=state?.cup?.winner||null;
     const previousTrophyCount=Array.isArray(state?.trophies)?state.trophies.length:0;
     const roundIndex=Number(state?.cup?.round||0);
-    const roundLabel=state?.pendingFixture?.roundLabel||((typeof LL_CUP_ROUNDS!=='undefined'&&LL_CUP_ROUNDS?.[roundIndex])||'Tur');
+    const roundLabel=state?.pendingFixture?.roundLabel||((typeof llCupRounds!=='undefined'&&llCupRounds()?.[roundIndex])||'Tur');
     const playerTeam=state?.playerTeam||'';
     llTrophyFinishCupRoundBase(winner);
     if(!state)return;
@@ -360,11 +360,11 @@ if(typeof llV2FinalizeSeason==='function'){
     const summary=state?.lastSeasonSummary;
     if(!state||!summary)return;
     const countrySummary=summary.countrySummaries?.[country];
-    const rows=tier==='tier1'
+    const rows=tier==='tier3'?countrySummary.tier3Rows:tier==='tier1'
       ?(countrySummary?.tier1Rows||summary.tier1Rows||summary.superRows||[])
       :(countrySummary?.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
     const position=rows.findIndex(row=>row?.team===team)+1;
-    const promoted=(countrySummary?.promoted||summary.promoted||[]).includes(team);
+    const promoted=countrySummary?.promoted3?.includes(team)||(countrySummary?.promoted||summary.promoted||[]).includes(team);
     const leagueName=llLeagueDisplayName(country,tier);
     if(position===1){
       llQueueTrophyAnimation({
@@ -379,7 +379,7 @@ if(typeof llV2FinalizeSeason==='function'){
       });
     }
     if(promoted){
-      const targetLeague=llLeagueDisplayName(country,'tier1');
+      const targetLeague=llLeagueDisplayName(country,tier==='tier3'?'tier2':'tier1');
       llQueueTrophyAnimation({
         season,
         kind:'promotion',
@@ -454,12 +454,12 @@ function llQueueSeasonRelegationIfNeeded(state=lexLeague?.state){
   const competition=typeof llMLTeamCompetition==='function'?llMLTeamCompetition(team,state):null;
   const tier=competition?.tier||(summary.playerLeague==='super'?'tier1':summary.playerLeague==='first'?'tier2':null);
   const countrySummary=summary.countrySummaries?.[country]||summary;
-  const rows=tier==='tier1'?(countrySummary.tier1Rows||summary.tier1Rows||summary.superRows||[]):(countrySummary.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
+  const rows=tier==='tier3'?countrySummary.tier3Rows:tier==='tier1'?(countrySummary.tier1Rows||summary.tier1Rows||summary.superRows||[]):(countrySummary.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
   const position=rows.findIndex(row=>row?.team===team)+1;
-  const relegated=(countrySummary.relegated||summary.relegated||[]).includes(team);
+  const relegated=countrySummary?.relegated2?.includes(team)||(countrySummary.relegated||summary.relegated||[]).includes(team);
   const careerDrop=Boolean(state.careerEnded&&tier==='tier2');
   if(!relegated&&!careerDrop)return false;
-  const leagueName=llLeagueDisplayName(country,tier||'tier1'),nextLeague=llLeagueDisplayName(country,'tier2');
+  const leagueName=llLeagueDisplayName(country,tier||'tier1'),nextLeague=llLeagueDisplayName(country,tier==='tier2'?'tier3':'tier2');
   return llQueueTrophyAnimation({season:state.season,kind:careerDrop?'career-relegation':'league-relegation',country,tier:tier||'tier1',title:careerDrop?'Kariyer Sona Erdi':'Küme Düştün',name:leagueName,subtitle:careerDrop?`${team} alt lige düştü.`:`${team} sezonu küme düşme hattında tamamladı.`,detail:careerDrop?`${position||'—'}. sırada tamamladın · Kulüp oynanmayan alt lige düştü; kariyerin sona erdi.`:`${position||'—'}. sırada tamamladın · ${nextLeague} ligine düştün.`,team,icon:'⬇️',theme:'relegation'});
 }
 if(typeof llV2FinalizeSeason==='function'){

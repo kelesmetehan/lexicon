@@ -150,7 +150,7 @@ function activeScheduleLength(state,key){
   try{
     const legacy=state?.schedules?.[key];
     if(Array.isArray(legacy))return legacy.length;
-    const country=state?.playerCountry||'TUR',tier=key==='super'?'tier1':'tier2';
+    const country=state?.playerCountry||'TUR',tier=key==='tier3'?key:key==='super'?'tier1':'tier2';
     const nested=state?.schedules?.[country]?.[tier];
     if(Array.isArray(nested))return nested.length;
   }catch{}
@@ -567,7 +567,7 @@ function boardDismissal(state){
 }
 function candidatesFromSummary(state,summary,options={}){
   const source=summary?.leagueRows||{},countries=globalThis.LL_COUNTRY_CODES||Object.keys(source),rows=[];
-  countries.forEach(country=>['tier1','tier2'].forEach(tier=>(source?.[country]?.[tier]||[]).forEach(row=>{
+  countries.forEach(country=>['tier1','tier2','tier3'].forEach(tier=>(source?.[country]?.[tier]||[]).forEach(row=>{
     const team=row?.team;if(!team||team===state.playerTeam)return;
     rows.push({team,country,tier,stars:teamStars(state,team)});
   })));
@@ -607,7 +607,7 @@ function refillManagerOffers(state,summary,performance,profile,fired,offers,targ
   const currentStars=teamStars(state,performance.from),used=new Set(),countryCounts=new Map();
   offers=uniqueOffers(offers).filter(offer=>{
     if(num(offer.stars)>qualityCap)return false;
-    const item={team:offer.team,country:offer.country||'',tier:offer.nextLeague==='super'?'tier1':'tier2',stars:num(offer.stars)};
+    const item={team:offer.team,country:offer.country||'',tier:offer.nextLeague==='tier3'?'tier3':offer.nextLeague==='super'?'tier1':'tier2',stars:num(offer.stars)};
     if(!offerCandidateAllowed(state,summary,performance,profile,fired,currentStars,qualityCap,item))return false;
     used.add(offer.team);countryCounts.set(item.country,(countryCounts.get(item.country)||0)+1);return true;
   });

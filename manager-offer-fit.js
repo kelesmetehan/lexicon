@@ -26,7 +26,7 @@
     return 'Avrupa bileti yok';
   }
   function expectedRank(stars,tier,size){
-    const table=tier==='tier2'?[2,4,7,10,13,16]:[3,5,8,10,13,15];
+    const table=tier!=='tier1'?[2,4,7,10,13,16]:[3,5,8,10,13,15];
     const base=table[clamp(number(stars,1),1,6)-1];
     return clamp(Math.round(base*(Math.max(12,number(size,18))/18)),1,Math.max(1,number(size,18)));
   }
@@ -39,7 +39,8 @@
   }
   function targetFor(item){
     const name=leagueLabel(item.country,item.nextTier),pos=item.position,size=item.teamCount,stars=item.stars,status=candidateStatus(item);
-    if(item.nextTier==='tier2'){
+    if(item.nextTier==='tier3')return stars>=5?'Championship’e doğrudan yüksel':stars===4?'Play-Off kontenjanına gir':'League One’da ilk '+[0,19,17,12][stars]+' içinde bitir';
+    if(item.nextTier!=='tier1'){
       if(stars>=5)return pos<=3?`${name}'den doğrudan yüksel`:`${name}'de Play-Off bileti al`;
       if(stars===4)return status.relegated?`${name}'de ilk 6'ya gir`:`${name}'de Play-Off bileti al`;
       if(stars===3)return pos<=8?`${name}'de ilk 10 içinde bitir`:`${name}'de kalıcı ol`;
@@ -101,14 +102,14 @@
   }
   function collectCandidates(state,summary,performance){
     const out=[];
-    for(const country of countries())for(const tier of ['tier1','tier2']){
+    for(const country of countries())for(const tier of ['tier1','tier2','tier3']){
       const rows=seasonRows(summary,country,tier);
       const info=summary?.countrySummaries?.[country]||{};
       rows.forEach((row,index)=>{
         const team=row?.team;
         if(!team||team===performance.from||(typeof globalThis.llIsReserveTeam==='function'&&llIsReserveTeam(team)))return;
-        const promoted=(info.promoted||[]).includes(team),relegated=(info.relegated||[]).includes(team);
-        const nextTier=promoted?'tier1':relegated?'tier2':tier;
+        const promoted=[...info.promoted||[],...info.promoted3||[]].includes(team),relegated=[...info.relegated||[],...info.relegated2||[]].includes(team);
+        const nextTier=info.relegated2?.includes(team)?"tier3":info.promoted3?.includes(team)?"tier2":promoted?'tier1':relegated?'tier2':tier;
         out.push({team,country,tier,nextTier,stars:teamStars(state,team),position:index+1,teamCount:rows.length,promoted,relegated,row});
       });
     }
@@ -118,7 +119,7 @@
     const status=candidateStatus(item),lowerGap=currentStars-item.stars;
     /* A successful established coach does not get a random 1–2★ lower-tier filler offer. */
     if(!fired&&manager.score>=55&&item.stars<=2)return false;
-    if(!fired&&currentStars>=4&&item.nextTier==='tier2'&&item.stars<=2)return false;
+    if(!fired&&currentStars>=4&&item.nextTier!=='tier1'&&item.stars<=2)return false;
     /* A relegated, close-strength project remains plausible; ordinary large drops do not. */
     if(!fired&&lowerGap>=2&&!status.crisis)return false;
     if(!fired&&lowerGap>=3)return false;
@@ -131,7 +132,7 @@
   function classify(item,currentStars){
     const status=candidateStatus(item);
     if(status.crisis&&(item.stars>=Math.max(3,currentStars-1)||item.relegated))return item.relegated?'rebuild':'crisis';
-    if(item.nextTier==='tier2'&&item.stars>=currentStars-1)return 'challenge';
+    if(item.nextTier!=='tier1'&&item.stars>=currentStars-1)return 'challenge';
     if(item.stars>currentStars)return 'prestige';
     if(item.stars===currentStars)return 'progress';
     return 'safe';
@@ -163,11 +164,11 @@
       `${rankText}; gelecek sezon hedefi için yönetim kadrosunu güçlendirmek istiyor.`;
     const managerReason=manager.reasons.slice(0,3).join(' · ')||`%${Math.round(number(manager.performance.winRate))} lig galibiyet oranı`;
     return {...base,team:item.team,country:item.country,stars:item.stars,kind,kindLabel:kindLabel(kind),position:item.position,
-      nextLeague:item.nextTier==='tier1'?'super':'first',nextLeagueLabel:`${meta(item.country).country} · ${leagueLabel(item.country,item.nextTier)}`,
+      nextLeague:item.nextTier==="tier3"?"tier3":item.nextTier==='tier1'?'super':'first',nextLeagueLabel:`${meta(item.country).country} · ${leagueLabel(item.country,item.nextTier)}`,
       lastLeagueLabel:`${meta(item.country).country} · ${leagueLabel(item.country,item.tier)}`,
-      movement:item.promoted?`${leagueLabel(item.country,'tier1')} ligine yükseldi`:item.relegated?`${leagueLabel(item.country,'tier2')} ligine düştü`:'Liginde kaldı',
+      movement:item.promoted?`${leagueLabel(item.country,item.nextTier)} ligine yükseldi`:item.relegated?`${leagueLabel(item.country,item.nextTier)} ligine düştü`:'Liginde kaldı',
       targetLabel:targetFor(item),europe:qualification(summary,item.country,item.team),whyManager:managerReason,whyClub:clubReason,
-      riskLabel:status.crisis?'Risk yüksek: hedef düşürüldü; hızlı toparlanma bekleniyor.':item.nextTier==='tier2'?'Yükselme yarışı ve daha dar hata payı.':'Kulüp hedefi mevcut güç ve son sezon performansına göre belirlendi.',
+      riskLabel:status.crisis?'Risk yüksek: hedef düşürüldü; hızlı toparlanma bekleniyor.':item.nextTier!=='tier1'?'Yükselme yarışı ve daha dar hata payı.':'Kulüp hedefi mevcut güç ve son sezon performansına göre belirlendi.',
       fitVersion:VERSION,fitScore:Math.round(fitScore(item,teamStars(state,manager.performance.from),manager))};
   }
   function buildOffers(state,summary,performance,profile,fired){
@@ -207,12 +208,12 @@
      is used for the real next-season target object, not only offer-card text. */
   function realisticTargetOptions(state,name,league,stars){
     const previous=typeof globalThis.llV2PreviousTeamContext==='function'?llV2PreviousTeamContext(state,name):null;
-    const tier=previous?.tier||(league==='super'?'tier1':'tier2');
-    const size=state?.leagues?.[previous?.country||state?.playerCountry||'TUR']?.[tier]?.length||20;
-    const item={name,team:name,country:previous?.country||state?.playerCountry||'TUR',tier,nextTier:tier,stars:number(stars,1),position:number(previous?.position,expectedRank(stars,tier,size)),teamCount:size,promoted:!!previous?.promoted,relegated:!!previous?.relegated};
+    const tier=globalThis.llMLTeamCompetition?.(name,state)?.tier||previous?.tier||(league==='super'?'tier1':'tier2');
+    const size=state?.leagues?.[globalThis.llMLTeamCompetition?.(name,state)?.country||previous?.country||state?.playerCountry||'TUR']?.[tier]?.length||20;
+    const item={name,team:name,country:globalThis.llMLTeamCompetition?.(name,state)?.country||previous?.country||state?.playerCountry||'TUR',tier,nextTier:tier,stars:number(stars,1),position:number(previous?.position,expectedRank(stars,tier,size)),teamCount:size,promoted:!!previous?.promoted,relegated:!!previous?.relegated};
     const reward=(ap,lp)=>({ap,lp});
     const target=targetFor(item),status=candidateStatus(item);
-    if(tier==='tier2'){
+    if(tier!=='tier1'){
       if(item.stars>=5)return [{type:'direct_promote',label:target,reward:reward(160,210)}];
       if(item.stars===4)return [{type:'playoff',label:target,reward:reward(130,125)}];
       if(item.stars===3)return [{type:'league_position',value:10,label:target,reward:reward(115,95)}];

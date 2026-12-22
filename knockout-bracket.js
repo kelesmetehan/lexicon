@@ -186,10 +186,10 @@
   function cupConfig(state) {
     const cup=state?.cup;
     if (!cup || !cup.history || !(cup.history[0]?.length || cup.pending || cup.round>0)) return null;
-    if (typeof global.llV2CupRoundField!=='function' || typeof LL_CUP_ROUNDS==='undefined') return null;
+    if (typeof global.llV2CupRoundField!=='function' || typeof llCupRounds==='undefined') return null;
     const results=(state.results || []).filter(r=>r.competition==='cup' && Number(r.season)===Number(state.season));
     let previous=0;
-    const stages=LL_CUP_ROUNDS.map((label,index)=>{
+    const stages=llCupRounds().map((label,index)=>{
       const field=global.llV2CupRoundField(index);
       const entries=[];
       if (Array.isArray(field)) for (let n=0;n<field.length;n+=2) {

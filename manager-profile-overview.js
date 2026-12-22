@@ -130,7 +130,7 @@ function normalizeCareerRecord(record,state){
   if(!record||typeof record!=='object'||Array.isArray(record))return null;
   const season=num(record.season);if(!season)return null;
   const team=text(record.team,state?.playerTeam||state?.managerProfile?.currentTeam||'Bilinmeyen Kulüp');
-  const country=text(record.country,teamCountry(team,state)||'TUR'),tier=record.tier==='tier2'?'tier2':'tier1';
+  const country=text(record.country,teamCountry(team,state)||'TUR'),tier=record.tier==="tier3"?"tier3":record.tier==='tier2'?'tier2':'tier1';
   const primaryAchieved=record.primaryAchieved===true?true:record.primaryAchieved===false?false:null;
   return {
     ...record,version:VERSION,season,team,country,tier,leagueLabel:text(record.leagueLabel,leagueLabel(country,tier)),
@@ -178,12 +178,13 @@ function seasonRecord(state,summary,team,source='live'){
   const tier2=collection(info.tier2Rows||summary?.firstRows).filter(item=>item&&typeof item==='object');
   let tier='tier1',rows=tier1,row=tier1.find(item=>item.team===team);
   if(!row){tier='tier2';rows=tier2;row=tier2.find(item=>item.team===team);}
+  if(!row&&info.tier3Rows){tier='tier3';rows=info.tier3Rows;row=rows.find(item=>item.team===team);}
   const position=num(row?.position,rows.findIndex(item=>item.team===team)+1);
   const trophies=unique(collection(state.trophies).filter(item=>num(item?.season)===season).map(item=>text(item?.name)).filter(Boolean));
   const leagueChampion=position===1;
   const domesticCupWon=info?.cupWinner===team;
-  const promoted=stringList(info?.promoted||summary?.promoted).includes(team);
-  const relegated=stringList(info?.relegated||summary?.relegated).includes(team);
+  const promoted=info?.promoted3?.includes(team)||stringList(info?.promoted||summary?.promoted).includes(team);
+  const relegated=info?.relegated2?.includes(team)||stringList(info?.relegated||summary?.relegated).includes(team);
   const honors=[];
   if(leagueChampion)honors.push(`${leagueLabel(country,tier)} Şampiyonluğu`);
   if(domesticCupWon)honors.push(cupName(country));

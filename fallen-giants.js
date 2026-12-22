@@ -23,7 +23,7 @@ function offerInfo(s,o){
  if(![5,6].includes(base)||reg?.tier!=='domestic-tier1'||!(now>=1&&now<=6))return null;
  const data=y.countrySummaries?.[country],rows=y.leagueRows?.[country];
  if(!data||list(data.promoted).includes(t))return null;
- const yearBelow=list(data.tier2Rows??rows?.tier2).some(r=>r.team===t);
+ const yearBelow=[...list(data.tier2Rows??rows?.tier2),...list(data.tier3Rows??rows?.tier3)].some(r=>r.team===t);
  const dropped=list(data.relegated).includes(t);
  if(!yearBelow&&!(dropped&&base-now>=2))return null;
  return {team:t,country,base,now,yearBelow,season:+y.season};
@@ -62,7 +62,7 @@ function move(s,y){
  const book=s.fallenGiants;
  if(book&&book.active!==s.playerTeam)book.active=null;
  if(!contract||contract.team!==s.playerTeam||contract.team!==p.team||contract.season!==+y.season||
-    (m?.selectedTeam&&m.selectedTeam!==contract.team)||!list(s.leagues?.[contract.country]?.tier2).includes(contract.team))return;
+    (m?.selectedTeam&&m.selectedTeam!==contract.team)||![...list(s.leagues?.[contract.country]?.tier2),...list(s.leagues?.[contract.country]?.tier3)].includes(contract.team))return;
  const store=s.fallenGiants??={clubs:[],active:null};
  let c=find(s,contract.team);
  if(!c){

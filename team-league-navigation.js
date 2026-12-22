@@ -32,7 +32,7 @@
     let comp=null;
     if(typeof global.llMLTeamCompetition==='function')comp=global.llMLTeamCompetition(club,state)||global.llMLTeamCompetition(requested,state);
     if(!comp){
-      for(const country of countries())for(const tier of ['tier1','tier2']){
+      for(const country of countries())for(const tier of ['tier1','tier2','tier3']){
         const list=state.leagues?.[country]?.[tier]||[];
         if(list.includes(club)||list.includes(requested)){comp={country,tier};break;}
       }

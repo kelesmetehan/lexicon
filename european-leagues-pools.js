@@ -42,7 +42,285 @@ LL_COUNTRY_META.NED.promotePlayoff=0;
    senior B teams remain ineligible for promotion. */
 const LL_DOMESTIC_CUP_NAMES=Object.fromEntries(Object.entries(LL_COUNTRY_META).map(([code,meta])=>[code,meta.cupName]));
 const LL_LEAGUE_META=Object.fromEntries(Object.entries(LL_COUNTRY_META).map(([code,meta])=>[code,{...meta,tier1:{label:meta.tier1Label,teamCount:LL_TIER1_POOLS[code].length,promoteDirect:0,promotePlayoff:0,relegate:meta.relegate,cupName:meta.cupName,seasonGoalThresholds:{top40:.40,top50:.50,top75:.75}},tier2:{label:meta.tier2Label,teamCount:LL_TIER2_POOLS[code].length,promoteDirect:meta.promoteDirect,promotePlayoff:meta.promotePlayoff,relegate:0,cupName:meta.cupName,seasonGoalThresholds:{top40:.40,top50:.50,top75:.75}},seasonGoalThresholds:{top10Percent:size=>Math.max(1,Math.round(size*.10)),top25Percent:size=>Math.max(1,Math.round(size*.25)),top40Percent:size=>Math.max(1,Math.round(size*.40)),top50Percent:size=>Math.max(1,Math.round(size*.50)),top75Percent:size=>Math.max(1,Math.round(size*.75))}}]));
-const LL_ALL_DOMESTIC_TEAMS=Object.keys(LL_COUNTRY_META).flatMap(code=>[...LL_TIER1_POOLS[code],...LL_TIER2_POOLS[code]]);
+
+const LL_TIER3_POOLS={ENG:[
+  {
+    "name": "Huddersfield Town",
+    "short": "HUD",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/huddersfield-town.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Stockport County",
+    "short": "STO",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/stockport-county.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Bradford City",
+    "short": "BRA",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/bradford-city.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Luton Town",
+    "short": "LUT",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/luton-town.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Reading",
+    "short": "REA",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/reading.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Cambridge United",
+    "short": "CAM",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/cambridge-united.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Milton Keynes Dons",
+    "short": "MKD",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/milton-keynes-dons.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Leyton Orient",
+    "short": "LEO",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/leyton-orient.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Plymouth Argyle",
+    "short": "PLY",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/plymouth-argyle.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Notts County",
+    "short": "NOT",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/notts-county.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Wycombe Wanderers",
+    "short": "WYC",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/wycombe-wanderers.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Burton Albion",
+    "short": "BUR",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/burton-albion.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Doncaster Rovers",
+    "short": "DON",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/doncaster-rovers.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Wigan Athletic",
+    "short": "WIG",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/wigan-athletic.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Stevenage",
+    "short": "STE",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/stevenage.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Mansfield Town",
+    "short": "MAN2",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/mansfield-town.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "AFC Wimbledon",
+    "short": "WIM",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/afc-wimbledon.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Peterborough United",
+    "short": "PET",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/peterborough-united.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Bromley",
+    "short": "BRO",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/bromley.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Blackpool",
+    "short": "BLP",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/blackpool.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Barnsley",
+    "short": "BAR",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/barnsley.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Lincoln City",
+    "short": "LIN",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/lincoln-city.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Cardiff City",
+    "short": "CAR",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/cardiff-city.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Bolton Wanderers",
+    "short": "BOL",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/eng/bolton-wanderers.png",
+    "country": "ENG",
+    "tier": "domestic-tier3"
+  }
+]};
+LL_COUNTRY_META.ENG.tier3Label='League One';
+LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...{
+  "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
+  "Stockport County": "assets/team-logos/eng/stockport-county.png",
+  "Bradford City": "assets/team-logos/eng/bradford-city.png",
+  "Luton Town": "assets/team-logos/eng/luton-town.png",
+  "Reading": "assets/team-logos/eng/reading.png",
+  "Cambridge United": "assets/team-logos/eng/cambridge-united.png",
+  "Milton Keynes Dons": "assets/team-logos/eng/milton-keynes-dons.png",
+  "Leyton Orient": "assets/team-logos/eng/leyton-orient.png",
+  "Plymouth Argyle": "assets/team-logos/eng/plymouth-argyle.png",
+  "Notts County": "assets/team-logos/eng/notts-county.png",
+  "Wycombe Wanderers": "assets/team-logos/eng/wycombe-wanderers.png",
+  "Burton Albion": "assets/team-logos/eng/burton-albion.png",
+  "Doncaster Rovers": "assets/team-logos/eng/doncaster-rovers.png",
+  "Wigan Athletic": "assets/team-logos/eng/wigan-athletic.png",
+  "Stevenage": "assets/team-logos/eng/stevenage.png",
+  "Mansfield Town": "assets/team-logos/eng/mansfield-town.png",
+  "AFC Wimbledon": "assets/team-logos/eng/afc-wimbledon.png",
+  "Peterborough United": "assets/team-logos/eng/peterborough-united.png",
+  "Bromley": "assets/team-logos/eng/bromley.png",
+  "Blackpool": "assets/team-logos/eng/blackpool.png",
+  "Barnsley": "assets/team-logos/eng/barnsley.png",
+  "Lincoln City": "assets/team-logos/eng/lincoln-city.png",
+  "Cardiff City": "assets/team-logos/eng/cardiff-city.png",
+  "Bolton Wanderers": "assets/team-logos/eng/bolton-wanderers.png",
+  "FC Famalicão": "assets/team-logos/por/3329.png",
+  "GD Estoril Praia": "assets/team-logos/por/1465.png",
+  "Vitória Guimarães SC": "assets/team-logos/por/2420.png",
+  "Gil Vicente FC": "assets/team-logos/por/2424.png",
+  "CD Santa Clara": "assets/team-logos/por/2423.png",
+  "FC Arouca": "assets/team-logos/por/8024.png",
+  "FC Alverca": "assets/team-logos/por/2521.png",
+  "CD Nacional": "assets/team-logos/por/982.png",
+  "Moreirense FC": "assets/team-logos/por/979.png",
+  "Casa Pia AC": "assets/team-logos/por/3268.png",
+  "CF Estrela Amadora": "assets/team-logos/por/2431.png",
+  "Académico Viseu FC": "assets/team-logos/por/7788.png",
+  "CS Marítimo": "assets/team-logos/por/1301.png",
+  "SL Benfica B": "assets/team-logos/por/10330.png",
+  "FC Porto B": "assets/team-logos/por/10331.png",
+  "Sporting CP B": "assets/team-logos/por/10949.png",
+  "SC União Torreense": "assets/team-logos/por/2432.png",
+  "CD Tondela": "assets/team-logos/por/7179.png",
+  "FC Vizela": "assets/team-logos/por/6912.png",
+  "SC Farense": "assets/team-logos/por/4294.png",
+  "UD Leiria": "assets/team-logos/por/2639.png",
+  "Leixões SC": "assets/team-logos/por/3345.png",
+  "Avs Futebol": "assets/team-logos/por/110302.png",
+  "FC Felgueiras 1932": "assets/team-logos/por/1701.png",
+  "GD Chaves": "assets/team-logos/por/3325.png",
+  "Portimonense SAD": "assets/team-logos/por/7378.png",
+  "Lusitânia FC Lourosa": "assets/team-logos/por/8189.png",
+  "FC Penafiel": "assets/team-logos/por/3327.png",
+  "CD Feirense": "assets/team-logos/por/3349.png",
+  "Académica Coimbra": "assets/team-logos/por/2990.png",
+  "Amarante FC": "assets/team-logos/por/7789.png"
+}};
+const LL_ALL_DOMESTIC_TEAMS=Object.keys(LL_COUNTRY_META).flatMap(code=>[...LL_TIER1_POOLS[code],...LL_TIER2_POOLS[code],...(LL_TIER3_POOLS[code]||[])]);
 const LL_TEAM_REGISTRY=Object.create(null);
 LL_ALL_DOMESTIC_TEAMS.forEach(team=>{const reserveTeam=llIsReserveTeam(team.name);LL_TEAM_REGISTRY[team.name]={...team,source:'domestic',country:team.country,tier:team.tier,reserveTeam,promotionEligible:!reserveTeam};});
 Object.entries(LL_TEAM_NAME_ALIASES).forEach(([alias,canonical])=>{if(LL_TEAM_REGISTRY[canonical])LL_TEAM_REGISTRY[alias]=LL_TEAM_REGISTRY[canonical];});

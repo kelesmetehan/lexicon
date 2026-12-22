@@ -214,7 +214,7 @@ llRenderRoundSummary=function(completedWeek,lp,pg,og,comp='league',advanced=fals
     :isSuperCup
       ?(result.roundLabel||lexLeague.match?.fixture?.roundLabel||'Tek Maç')
       :comp==='cup'
-        ?(result.roundLabel||LL_CUP_ROUNDS?.[Number(result.cupRound)||0]||cupName)
+        ?(result.roundLabel||llCupRounds()?.[Number(result.cupRound)||0]||cupName)
         :'Yükselme Play-Off';
   const competitionName=isEurope?llV2EuroLabel(comp):isSuperCup?superCupName:comp==='cup'?cupName:'Play-Off';
   const won=shootout.winner===state.playerTeam;

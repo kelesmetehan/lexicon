@@ -19,6 +19,7 @@ const EUROPE=[
 const REWARDS={top:{ap:300,lp:360},second:{ap:150,lp:180},cup:{ap:220,lp:250}};
 const PREFIX='competition_title_';
 const definitions=[];
+definitions.push({id:PREFIX+'eng_third',country:'ENG',kind:'third',name:'İngiltere · League One Şampiyonu',description:'League One sezonunu zirvede bitir.',reward:REWARDS.second});
 
 COMPETITIONS.forEach(meta=>{
   definitions.push(
@@ -52,6 +53,7 @@ function appendDefinitions(){
 function rowsFor(summary,country,tier){
   const perCountry=summary?.countrySummaries?.[country]||{};
   if(tier==='top')return perCountry.tier1Rows||summary?.tier1Rows||summary?.superRows||[];
+  if(tier==='third')return perCountry.tier3Rows||[];
   return perCountry.tier2Rows||summary?.tier2Rows||summary?.firstRows||[];
 }
 function didWin(def,state,summary,team,country){

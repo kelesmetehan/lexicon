@@ -5728,7 +5728,7 @@ function showNextDiceCupRerollWord() {
   const area = document.getElementById('flashcard-area');
   const card = diceCup.rerollQueue[diceCup.rerollIndex];
   diceCup.rerollRevealed = false;
-  const askTrToEn = Math.random() > 0.5;
+  const askTrToEn = llPracticeShow(diceCup.rerollQueue,diceCup.rerollIndex,'dice-cup-reroll').askTrToEn;
   const question = askTrToEn ? card.tr.split(',')[0].trim() : card.en;
   const answer = askTrToEn ? card.en : card.tr;
   const questionHtml = askTrToEn ? llEscape(question) : `<div class="pronounce-line"><span>${llEnglishWordHtml(card,question)}</span>${llPronounceButton(card.en)}</div>`;
@@ -5778,7 +5778,36 @@ function revealDiceCupRerollWord() {
   if (card) card.onclick = null;
 }
 
-function recordDiceCupWordResult(cardId, quality) {
+// One reference per displayed practice question, independent of the league quiz.
+const llPracticeShows = new WeakMap();
+function llPracticeShow(queue,index,source) {
+  const id=queue[index].id, last=llPracticeShows.get(queue);
+  if(last && last.index===index && last.id===id)return last;
+  const ref={id,index,askTrToEn:Math.random()>0.5};
+  llPracticeShows.set(queue,ref);
+  if(typeof llRecordQuizWordShown==='function')
+    llRecordQuizWordShown(ref,queue[index],{index},source);
+  return ref;
+}
+function llSchedulePracticeAnswer(card,quality,ref){
+  if(!lexLeague.state || (ref && ref.id!==card.id))return;
+  const shown=ref||{id:card.id,shownExposureSeq:llCurrentWordExposureSeq(),askTrToEn:false};
+  if(quality!==3){
+    llScheduleWordLearningAfterAnswer(card,quality>=4,shown);
+    return;
+  }
+  // Hard is neutral. Keep the current direction and retry after the short gap.
+  const next=(shown.shownExposureSeq||llCurrentWordExposureSeq())+LL_MISTAKE_REVIEW_GAP;
+  if(card.isActiveMistake){
+    card.mistakeNextExposure=next;
+    card.mistakeAskTrToEn=shown.askTrToEn;
+  }
+  if(llNewWordCorrectCount(card)<LL_NEW_WORD_CORRECT_TARGET){
+    card.learningNextExposure=next;
+    card.learningNextAskTrToEn=shown.askTrToEn;
+  }
+}
+function recordDiceCupWordResult(cardId, quality, ref) {
   const userWords = loadUserWords();
   const card = userWords.find(w => w.id === cardId);
   if (!card) return;
@@ -5797,6 +5826,7 @@ function recordDiceCupWordResult(cardId, quality) {
   } else if (quality >= 4) {
     card.isActiveMistake = false;
   }
+  llSchedulePracticeAnswer(card,quality,ref);
   saveWordsToStorage(userWords);
   const meta = loadMeta();
   if (!meta.activity) meta.activity = {};
@@ -5810,7 +5840,7 @@ function recordDiceCupWordResult(cardId, quality) {
 function answerDiceCupReroll(isCorrect) {
   if (!diceCup.rerollRevealed) return;
   const card = diceCup.rerollQueue[diceCup.rerollIndex];
-  recordDiceCupWordResult(card.id, isCorrect ? 5 : 1);
+  recordDiceCupWordResult(card.id, isCorrect ? 5 : 1, llPracticeShows.get(diceCup.rerollQueue));
   if (!isCorrect) {
     diceCup.rerollFailed = true;
     diceCup.eventNote = `Reroll sınavı ${diceCup.rerollIndex + 1}. kelimede başarısız oldu. Zarlar değişmedi.`;
@@ -6287,7 +6317,7 @@ function showNextDiceUclRerollWord() {
   const area = document.getElementById('flashcard-area');
   const card = diceUcl.rerollQueue[diceUcl.rerollIndex];
   diceUcl.rerollRevealed = false;
-  const askTrToEn = Math.random() > .5;
+  const askTrToEn = llPracticeShow(diceUcl.rerollQueue,diceUcl.rerollIndex,'dice-ucl-reroll').askTrToEn;
   const question = askTrToEn ? card.tr.split(',')[0].trim() : card.en;
   const answer = askTrToEn ? card.en : card.tr;
   const questionHtml = askTrToEn ? llEscape(question) : `<div class="pronounce-line"><span>${llEnglishWordHtml(card,question)}</span>${llPronounceButton(card.en)}</div>`;
@@ -6335,7 +6365,7 @@ function revealDiceUclRerollWord() {
 function answerDiceUclReroll(isCorrect) {
   if (!diceUcl.rerollRevealed) return;
   const card = diceUcl.rerollQueue[diceUcl.rerollIndex];
-  recordDiceCupWordResult(card.id, isCorrect ? 5 : 1);
+  recordDiceCupWordResult(card.id, isCorrect ? 5 : 1, llPracticeShows.get(diceUcl.rerollQueue));
   if (!isCorrect) {
     diceUcl.rerollFailed = true;
     diceUcl.eventNote = `Reroll sınavı ${diceUcl.rerollIndex + 1}. kelimede başarısız oldu. Zarlar değişmedi.`;
@@ -6989,7 +7019,7 @@ function showNextFlashcard() {
   fcRevealed = false;
   const progress = (fcIndex / fcTotal * 100).toFixed(1);
 
-  const askTurkishToEnglish = Math.random() > 0.5;
+  const askTurkishToEnglish = llPracticeShow(fcQueue,fcIndex,'flashcard').askTrToEn;
   let questionText, answerText;
   let exampleDisplay = "";
   
@@ -7065,6 +7095,7 @@ function rateFlashcard(cardId, quality) {
     if (quality < 3) { card.wrongCount = (card.wrongCount || 0) + 1; card.isActiveMistake = true; } 
     else if (quality >= 4) { card.isActiveMistake = false; }
     
+    llSchedulePracticeAnswer(card,quality,llPracticeShows.get(fcQueue));
     if (quality >= 4) fcCorrect++;
 
     saveWordsToStorage(userWords);
@@ -7132,36 +7163,36 @@ refreshDailyWordGoalFloating();
 // Refresh when a tab is revisited after the local calendar day changes.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
-<script src="league-v2.js?v=be9e328d6f1630a0"></script>
-<script src="save-backup-hardening.js?v=6b9d313ddccdd4ad"></script>
-<script src="manager-market.js?v=2afb9b5f91a94abc"></script>
+<script src="league-v2.js?v=69913591d1d70ce3"></script>
+<script src="save-backup-hardening.js?v=2a8606d43d91de02"></script>
+<script src="manager-market.js?v=e73f8b4109184d2b"></script>
 <script src="europe-knockout-center.js?v=10834cb659fc56fa"></script>
 <script src="europe-knockout-tiebreak.js?v=4e9b6bc4e528dbdf"></script>
 <script src="europe-team-pools.js?v=f2d83c7468505d65"></script>
-<script src="european-leagues-pools.js?v=ec3896477c5f5edd"></script>
-<script src="last-champions.js?v=17b9c14b33cd95c8"></script>
-<script src="penalty-shootout-animation.js?v=46b687212c6ec609"></script>
+<script src="european-leagues-pools.js?v=981a567f32f2aed6"></script>
+<script src="last-champions.js?v=c87447d0b19ef1ca"></script>
+<script src="penalty-shootout-animation.js?v=7f04f35b82876345"></script>
 <script src="ai-opponent-strategy.js?v=cbbf1c53468f2130"></script>
-<script src="multi-league-engine.js?v=4db92dd12849c13a"></script>
+<script src="multi-league-engine.js?v=b9a8e421e0b60f74"></script>
 <script src="team-star-rebalance.js?v=60229cbc7e46545e"></script>
-<script src="country-browser.js?v=048b82af42305013"></script>
-<script src="diagnostics.js?v=a7ce2e8bac6a386b"></script>
-<script src="trophy-cinematic.js?v=da1e0100fda4cae4"></script>
-<script src="competition-consistency.js?v=424879313b315108"></script>
+<script src="country-browser.js?v=ecd8eb495f00b519"></script>
+<script src="diagnostics.js?v=26c44a22074d4b8a"></script>
+<script src="trophy-cinematic.js?v=7d2bcdeb0d28687c"></script>
+<script src="competition-consistency.js?v=c6b009c979a1f758"></script>
 <script src="indexeddb-storage.js?v=e50d7aa9a041f7c4"></script>
 <script src="die-upgrade-cinematic.js?v=55991ca55e52e609"></script>
 <script src="club-facility-progression.js?v=066a5bf0449b1159"></script>
-<script src="competition-badge-dice.js?v=fa8c112dea8a0dad"></script>
+<script src="competition-badge-dice.js?v=0e9196ccb28f34ba"></script>
 <script src="derby-achievements.js?v=424b16dbf5520594"></script>
 <script src="achievement-cinematic.js?v=396af2e6e5713930"></script>
-<script src="competition-achievements.js?v=4f8ad554ee820007"></script>
+<script src="competition-achievements.js?v=d7af9fdda1963846"></script>
 <script src="super-cup.js?v=932f91177f0278e3"></script>
-<script src="team-star-decline.js?v=1d408b4dccc2f970"></script>
-<script src="team-star-rise-report.js?v=e2dd85af7c8f564b"></script>
-<script src="manager-job-market.js?v=20a94f6979b27045"></script>
-<script src="manager-profile-overview.js?v=fe32628ff275f30c"></script>
-<script src="board-confidence-reputation.js?v=be654f71f4f028f8"></script>
-<script src="manager-offer-fit.js?v=3ff12442924b90d2"></script>
+<script src="team-star-decline.js?v=6fa7c95eb73c8d02"></script>
+<script src="team-star-rise-report.js?v=24635ac318d392e8"></script>
+<script src="manager-job-market.js?v=805a886ef886cd87"></script>
+<script src="manager-profile-overview.js?v=8b4eec51ae50dce6"></script>
+<script src="board-confidence-reputation.js?v=df83321b867bfab8"></script>
+<script src="manager-offer-fit.js?v=38f0a84c496bcaec"></script>
 <script src="europe-calendar-guard.js?v=ca8ff25488da2f5a"></script>
 <script src="legend-call.js?v=0f8503adad5ec765"></script>
 <script src="welcome-to-hell.js?v=0300d866cda5b95d"></script>
@@ -7176,15 +7207,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="national-engine.js?v=c8ef17c1100dc800"></script>
 <script src="national-tournaments.js?v=f9ec0401d7ee1b86"></script>
 <script src="interactive-penalty-quiz.js?v=65abc1d551abc752"></script>
-<script src="standings-movement.js?v=d4850031937bcb77"></script>
+<script src="standings-movement.js?v=6ae03dab892667c6"></script>
 <script src="season-opening-supercups.js?v=96d010e5c5569077"></script>
 <script src="europe-draw-cinematic.js?v=15d0d4e7e7618965"></script>
 <script src="national-draw-cinematic.js?v=bffd4b2870dc66aa"></script>
 <script src="financial-crisis.js?v=240472f2ee0c7dbe"></script>
-<script src="team-league-navigation.js?v=285d885adb8dc4f2"></script>
+<script src="team-league-navigation.js?v=30121ffbaa95cdb6"></script>
 <script src="cm-ui.js?v=719e61b3a0d44d1a"></script>
 <script src="national-career-integration.js?v=475c40cb9b2b5fab"></script>
-<script src="fallen-giants.js?v=e12336da71e92464"></script>
+<script src="fallen-giants.js?v=d698cda1f5ed2dfb"></script>
 <script>
 // Install LAST: league-v2, national-tournaments, club-facility-progression and
 // other modules override the original completion functions. Only the index.html

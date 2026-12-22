@@ -119,7 +119,7 @@
       const result=base.apply(this,arguments);if(tab!=='league')return result;
       const state=globalThis.lexLeague?.state;if(!state||code===state.playerCountry)return result;
       const table=typeof llArea==='function'?llArea()?.querySelector('.ll-standings-table'):null;
-      decorateTableElement(table,domesticPreviousPositions(state,code,tier==='tier2'?'tier2':'tier1'));return result;
+      decorateTableElement(table,domesticPreviousPositions(state,code,tier==='tier3'?tier:tier==='tier2'?'tier2':'tier1'));return result;
     };
   }
 })();

@@ -362,12 +362,14 @@ globalThis.llRecordQuizWordShown=function(ref,word,quizContext=null,source='norm
   state.recentQuizWords=[...state.recentQuizWords.filter(id=>id!==ref.id),ref.id].slice(-LL_RECENT_QUIZ_WORD_LIMIT);
   // Existing normal-match statistics, counted once per actual display.
   const specialSource=['penalty-shootout','financial-crisis','legend','hell','dice-lock-risk','talent','europe-draw','national-draw'].includes(source);
-  if((specialSource||source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
+  const practice=source==='flashcard'||source==='dice-cup-reroll'||source==='dice-ucl-reroll';
+  if((practice||specialSource||source==='pressConference'||q.wordTrackingVersion===2&&!q.relativeClause&&!q.gerundInfinitive&&!q.tenseQuiz&&!q.inOnAtQuiz)&&typeof loadUserWords==='function'&&typeof saveWordsToStorage==='function'){
     try{
       const words=loadUserWords(),card=words.find(item=>item.id===ref.id);
       if(card){
-        const counter=specialSource?'specialQuizExposureCount':source==='pressConference'?'pressConferenceExposureCount':'normalMatchExposureCount';
+        const counter=practice?'practiceExposureCount':specialSource?'specialQuizExposureCount':source==='pressConference'?'pressConferenceExposureCount':'normalMatchExposureCount';
         card[counter]=(Number(card[counter])||0)+1;
+        if(practice&&!card.firstExposureAt&&!Number(card.reviewCount))card.firstExposureAt=new Date().toISOString();
         card.totalExposureCount=(Number(card.totalExposureCount)||0)+1;
         card.lastExposureSource=source;card.lastExposureAt=new Date().toISOString();
         card.lastExposureEventKey=`${source}:${q.dailyWordGoalMatchId||'league-'+state.season+'-'+state.week}:${Number(q.index)||0}:${ref.id}`;

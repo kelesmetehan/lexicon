@@ -114,7 +114,7 @@ llRenderCompetitionCenter=function(tab='league',key=llTeamLeague(lexLeague.state
   });
   if(!hasPlayoff)return;
   var country=state.playerCountry||'TUR';
-  var lowerLeague=typeof llMLLeagueLabel==='function'?llMLLeagueLabel(country,'tier2'):'1. Lig';
+  var lowerLeague=typeof llMLLeagueLabel==='function'?llMLLeagueLabel(country,llTeamLeague(state.playerTeam)==='tier3'?'tier3':'tier2'):'1. Lig';
   var cards=[...llArea().querySelectorAll('.ll-card')];
   var bracket=cards.reverse().find(function(card){return card.querySelector('.ll-fixture-list');});
   var title=bracket?.querySelector('.ll-card-title');
@@ -148,7 +148,7 @@ llRenderRoundSummary=function(completedWeek,lp,pg,og,competition='league',advanc
   var country=typeof llDomesticCupCountryFor==='function'?llDomesticCupCountryFor(null,state):(state?.playerCountry||'TUR'),score=String(record.penaltyShootout.scoreA)+'-'+String(record.penaltyShootout.scoreB);
   var competitionName=competition==='cup'
     ?(typeof llDomesticCupLabelForFixture==='function'?llDomesticCupLabelForFixture(null,state):(typeof llDomesticCupLabel==='function'?llDomesticCupLabel(country):'Yerel Kupa'))
-    :((typeof llMLLeagueLabel==='function'?llMLLeagueLabel(country,'tier2'):'Lig')+' Play-Off');
+    :((typeof llMLLeagueLabel==='function'?llMLLeagueLabel(country,llTeamLeague(state.playerTeam)==='tier3'?'tier3':'tier2'):'Lig')+' Play-Off');
   var outcome=advanced?'Penalt\u0131larda Galibiyet':'Penalt\u0131larda Elenme';
   var title=llArea().querySelector('.quiz-start-title');
   if(title)title.innerHTML=llEscape(competitionName)+' \u00b7 '+outcome+' <em>'+score+'</em>';
@@ -254,11 +254,11 @@ function llCCSeasonEndCountryStandingsHtml(entry,requestedCountry,requestedTier)
   if(!countries.length)return '';
   const fallback=entry?.country||countries[0];
   const country=countries.includes(requestedCountry)?requestedCountry:(countries.includes(fallback)?fallback:countries[0]);
-  const tier=requestedTier==='tier2'?'tier2':'tier1';
+  const tier=requestedTier==='tier3'&&llMLArchiveSummary(entry,country)?.tier3Rows?'tier3':requestedTier==='tier2'?'tier2':'tier1';
   const summary=llMLArchiveSummary(entry,country),meta=llMLCountryMeta(country),leagueLabel=llMLLeagueLabel(country,tier),cupNames=typeof LL_DOMESTIC_CUP_NAMES!=='undefined'?LL_DOMESTIC_CUP_NAMES:{},cupName=cupNames[country]||'Yerel Kupa';
   const champion=summary?.tier1Rows?.[0]?.team||'—';
   const countryTabs=countries.map(code=>{const item=llMLCountryMeta(code);return `<button class="ll-btn ${code===country?'primary':''}" type="button" onclick="llCCSelectSeasonEndStandings('${code}','${tier}')">${llEscape(item.flag)} ${llEscape(item.country)}</button>`;}).join('');
-  const tierTabs=['tier1','tier2'].map(item=>`<button class="ll-btn ${item===tier?'primary':''}" type="button" onclick="llCCSelectSeasonEndStandings('${country}','${item}')">${llEscape(llMLLeagueLabel(country,item))}</button>`).join('');
+  const tierTabs=(summary?.tier3Rows?['tier1','tier2','tier3']:['tier1','tier2']).map(item=>`<button class="ll-btn ${item===tier?'primary':''}" type="button" onclick="llCCSelectSeasonEndStandings('${country}','${item}')">${llEscape(llMLLeagueLabel(country,item))}</button>`).join('');
   return `<div class="ll-card-title">Sezon Sonu Puan Durumu <span style="color:var(--text3);font-size:.76em">${llEscape(meta.flag)} ${llEscape(meta.country)}</span></div><div class="ll-actions" style="margin:0 0 10px">${countryTabs}</div><div class="ll-actions" style="margin:0 0 10px">${tierTabs}</div><div class="ll-notice" style="margin:0 0 12px"><b>${llEscape(leagueLabel)} şampiyonu:</b> ${llEscape(champion)} · <b>${llEscape(cupName)}:</b> ${llEscape(summary?.cupWinner||'—')}</div>${llMLArchivedTableHtml(summary,country,tier)}`;
 }
 function llCCInjectSeasonEndCountryStandings(country,tier){
@@ -275,13 +275,13 @@ function llCCSelectSeasonEndStandings(country,tier){
   const state=lexLeague.state;
   if(!state)return;
   state.__ccSeasonEndCountry=country;
-  state.__ccSeasonEndTier=tier==='tier2'?'tier2':'tier1';
+  state.__ccSeasonEndTier=tier==='tier3'?tier:tier==='tier2'?'tier2':'tier1';
   llCCInjectSeasonEndCountryStandings(state.__ccSeasonEndCountry,state.__ccSeasonEndTier);
 }
 const llCCManagerMarketWithSeasonEndCountries=llRenderManagerMarket;
 llRenderManagerMarket=function(tableKey='super'){
   llCCManagerMarketWithSeasonEndCountries(tableKey);
-  const defaultTier=String(tableKey)==='first'?'tier2':'tier1';
+  const defaultTier=tableKey==='tier3'?'tier3':String(tableKey)==='first'?'tier2':'tier1';
   llCCInjectSeasonEndCountryStandings(lexLeague.state?.__ccSeasonEndCountry||lexLeague.state?.playerCountry,lexLeague.state?.__ccSeasonEndTier||defaultTier);
 };
 
@@ -289,13 +289,13 @@ llRenderManagerMarket=function(tableKey='super'){
 /* Season-opening presentation must follow the manager's newly selected country. */
 function llCCOpeningArchiveStar(entry,country,name){
   const summary=typeof llMLArchiveSummary==='function'?llMLArchiveSummary(entry,country):null;
-  const rows=[...(summary?.tier1Rows||[]),...(summary?.tier2Rows||[])];
+  const rows=[...(summary?.tier1Rows||[]),...(summary?.tier2Rows||[]),...(summary?.tier3Rows||[])];
   const row=rows.find(item=>item.team===name);
   return Number(row?.stars||0);
 }
 function llCCOpeningStarChanges(state,latest,country){
   const previous=(state.seasonHistory||[]).find(item=>Number(item.season)===Number(state.season)-2)||null;
-  const names=[...(state.leagues?.[country]?.tier1||[]),...(state.leagues?.[country]?.tier2||[])];
+  const names=[...(state.leagues?.[country]?.tier1||[]),...(state.leagues?.[country]?.tier2||[]),...(state.leagues?.[country]?.tier3||[])];
   return names.map(name=>{
     const from=previous?llCCOpeningArchiveStar(previous,country,name):llCCOpeningArchiveStar(latest,country,name);
     const to=previous?llCCOpeningArchiveStar(latest,country,name):Number(state.teams?.[name]?.stars||0);
@@ -315,6 +315,7 @@ function llCCPatchSeasonOpeningCountryData(){
   const countryMeta=llMLCountryMeta(country),tier=llMLTeamCompetition(state.playerTeam,state)?.tier||'tier2',leagueNames=state.leagues?.[country]?.[tier]||[];
   const grids=[...root.querySelectorAll('.ll-season-grid')];
   if(grids[0])grids[0].innerHTML=`<div class="ll-season-card"><div class="ll-card-title">${llEscape(llMLLeagueLabel(country,'tier1'))}'e Yükselenler</div>${llCCOpeningTeamRows(summary.promoted||[],'Yükselen takım kaydı yok.')}</div><div class="ll-season-card"><div class="ll-card-title">${llEscape(llMLLeagueLabel(country,'tier2'))}'e Düşenler</div>${llCCOpeningTeamRows(summary.relegated||[],'Düşen takım kaydı yok.')}</div>`;
+  if(grids[0]&&summary.tier3Rows)grids[0].insertAdjacentHTML('beforeend',`<div class="ll-season-card"><div class="ll-card-title">Championship’e yükselenler</div>${llCCOpeningTeamRows(summary.promoted3||[],'—')}</div><div class="ll-season-card"><div class="ll-card-title">League One’a düşenler</div>${llCCOpeningTeamRows(summary.relegated2||[],'—')}</div>`);
   const changes=llCCOpeningStarChanges(state,latest,country),distribution=[6,5,4,3,2,1].map(star=>({star,count:leagueNames.filter(name=>llV2TeamStarsInState(state,name)===star).length})).filter(item=>item.count);
   const starCard=grids[1]?[...grids[1].querySelectorAll('.ll-season-card')].find(card=>/Yıldız Dengesi/.test(card.textContent||'')):null;
   if(starCard){

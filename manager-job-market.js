@@ -14,7 +14,7 @@
   var LL_JOB_ACCEPTANCE_THRESHOLDS={1:55,2:60,3:66,4:73,5:81,6:89};
   var LL_JOB_WIN_RATE_REQUIREMENTS={
     tier1:{1:28,2:32,3:38,4:44,5:50,6:56},
-    tier2:{1:30,2:35,3:40,4:46,5:52,6:58}
+    tier3:{1:30,2:35,3:40,4:46,5:52,6:58},tier2:{1:30,2:35,3:40,4:46,5:52,6:58}
   };
 
   function deep(value){return value==null?value:JSON.parse(JSON.stringify(value));}
@@ -37,6 +37,7 @@
     return tier==='tier1'?'1. Lig':'2. Lig';
   }
   function localizedTargetLabel(state,summary,team,country,tier){
+    if(tier==='tier3'){const stars=llV2TeamStarsInState(state,team);return stars>=5?'Championship’e doğrudan yüksel':stars===4?'Play-Off kontenjanına gir':'League One’da ilk '+[0,19,17,12][stars]+' içinde bitir';}
     if(typeof globalThis.llManagerProjectedTarget!=='function')return 'Yeni sezon hedefi belirlenecek';
     var target=llManagerProjectedTarget(state,summary,team);
     if(typeof globalThis.llMLLocalizeGoal==='function')return llMLLocalizeGoal(target,country,tier)?.label||'Yeni sezon hedefi belirlenecek';
@@ -84,8 +85,8 @@
   }
   function expectedLabel(stars,tier,position,teamCount,info){
     if(tier==='tier1'&&stars<=2)return 'Küme düşme hattının üzerinde bitir';
-    if(tier==='tier2'&&stars===4)return 'Play-off hattına gir (ilk '+position+')';
-    if(tier==='tier2'&&stars>=5)return stars===6?'Şampiyon ol':'İlk 2 içinde bitir';
+    if(tier!=='tier1'&&stars===4)return 'Play-off hattına gir (ilk '+position+')';
+    if(tier!=='tier1'&&stars>=5)return stars===6?'Şampiyon ol':'İlk 2 içinde bitir';
     return 'Ligi ilk '+position+' içinde bitir';
   }
   function lowWinRateFloor(stars,tier){return Number(LL_JOB_WIN_RATE_REQUIREMENTS[tier]?.[stars]||35);}
@@ -93,11 +94,12 @@
     var parts=['v'+LL_MANAGER_JOB_MARKET_VERSION,'s'+season];
     countryCodes(summary).forEach(function(country){
       var info=getCountrySummary(summary,country)||{};parts.push(country);
-      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]]].forEach(function(pair){
-        parts.push(pair[0]);pair[1].forEach(function(row,index){var team=row?.team||'',stars=clamp(Math.round(state?.teams?.[team]?.stars||globalThis.LL_TEAM_REGISTRY?.[team]?.stars||1),1,6);parts.push([team,rowPosition(row,index),Number(row?.P)||0,Number(row?.W)||0,stars].join(':'));});
+      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(pair){
+        if(pair[0]==='tier3'&&!pair[1].length)return;parts.push(pair[0]);pair[1].forEach(function(row,index){var team=row?.team||'',stars=clamp(Math.round(state?.teams?.[team]?.stars||globalThis.LL_TEAM_REGISTRY?.[team]?.stars||1),1,6);parts.push([team,rowPosition(row,index),Number(row?.P)||0,Number(row?.W)||0,stars].join(':'));});
       });
       parts.push('R='+(info.relegated||[]).slice().sort().join(','));
       parts.push('P='+(info.promoted||[]).slice().sort().join(','));
+      if(info.tier3Rows)parts.push('T3='+[...info.promoted3||[],...info.relegated2||[]].join(','));
       parts.push('C='+(info.cupWinner||''));parts.push('PP='+(Array.from(previousPromoted(state,season,country))).sort().join(','));
     });
     return parts.join('|');
@@ -144,7 +146,7 @@
     countryCodes(summary).forEach(function(country){
       var info=getCountrySummary(summary,country);if(!info)return;
       var priorPromoted=previousPromoted(state,season,country),relegated=new Set(info.relegated||[]),promoted=new Set(info.promoted||[]),cupWinner=info.cupWinner||null;
-      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]]].forEach(function(pair){
+      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(pair){
         var tier=pair[0],rows=pair[1]||[],teamCount=rows.length;
         rows.forEach(function(row,index){
           var team=row?.team;if(!team)return;
@@ -152,7 +154,7 @@
           var club=clubSecurity(ledger,team),consecutive=Number(club.lastSeason)===season-1&&!targetMet?club.failedTargetStreak+1:(!targetMet?1:0);
           if(targetMet||promoted.has(team)||cupWinner===team||position===1)consecutive=0;
           club.failedTargetStreak=consecutive;club.lastSeason=season;
-          var isRelegated=tier==='tier1'&&relegated.has(team),newlyPromoted=tier==='tier1'&&priorPromoted.has(team),champion=position===1,promotedNow=tier==='tier2'&&promoted.has(team),wonCup=cupWinner===team,severeGap=Math.max(3,Math.ceil(teamCount*.15)),floor=lowWinRateFloor(stars,tier),factors=[];
+          var isRelegated=relegated.has(team)||info.relegated2?.includes(team),newlyPromoted=tier==='tier1'&&priorPromoted.has(team),champion=position===1,promotedNow=promoted.has(team)||info.promoted3?.includes(team),wonCup=cupWinner===team,severeGap=Math.max(3,Math.ceil(teamCount*.15)),floor=lowWinRateFloor(stars,tier),factors=[];
           function factor(code,label,detail,points){factors.push({code:code,label:label,detail:detail,points:points});}
           if(isRelegated)factor('relegation','Küme düşme','Kulüp üst ligden düştüğü için yönetim teknik direktörün görevine son verdi.',100);
           if(!targetMet)factor('target-missed','Yönetim hedefi kaçtı','Beklenti '+expected+'. sıra veya üstüydü; takım sezonu '+position+'. sırada tamamladı.',25);
@@ -170,13 +172,13 @@
           club.lastEvaluation={season:season,country:country,tier:tier,position:position,stars:stars,expectedPosition:expected,winRate:winRate,targetMet:targetMet,failedTargetStreak:consecutive,securityScore:securityScore,threshold:threshold,vacant:becomesVacant,factors:deep(factors)};
           club.history.push(deep(club.lastEvaluation));club.history=club.history.slice(-10);
           if(!becomesVacant||team===market.fromTeam)return;
-          var nextLeague=isRelegated?'first':promotedNow?'super':tier==='tier1'?'super':'first',primary=vacancyPrimaryReason(factors);
+          var nextLeague=llManagerNextLeague(summary,team),primary=vacancyPrimaryReason(factors);
           vacancies.push({
             team:team,country:country,tier:tier,stars:stars,position:position,teamCount:teamCount,winRate:winRate,
             expectedPosition:expected,expectedLabel:expectedLabel(stars,tier,expected,teamCount,info),failedTargetStreak:consecutive,
             securityScore:securityScore,securityThreshold:threshold,reasonCode:primary.code,reason:primary.label,reasonDetail:primary.detail,
-            factors:factors.filter(function(item){return item.points!==0;}),nextLeague:nextLeague,nextTier:nextLeague==='super'?'tier1':'tier2',
-            nextLeagueLabel:leagueLabel(country,nextLeague==='super'?'tier1':'tier2'),targetLabel:localizedTargetLabel(state,{...summary,country:country,promoted:info.promoted||[],relegated:info.relegated||[],superRows:info.tier1Rows||[],firstRows:info.tier2Rows||[]},team,country,nextLeague==='super'?'tier1':'tier2')
+            factors:factors.filter(function(item){return item.points!==0;}),nextLeague:nextLeague,nextTier:nextLeague==='tier3'?'tier3':nextLeague==='super'?'tier1':'tier2',
+            nextLeagueLabel:leagueLabel(country,nextLeague==='tier3'?'tier3':nextLeague==='super'?'tier1':'tier2'),targetLabel:localizedTargetLabel(state,{...summary,country:country,promoted:info.promoted||[],relegated:info.relegated||[],superRows:info.tier1Rows||[],firstRows:info.tier2Rows||[]},team,country,nextLeague==='tier3'?'tier3':nextLeague==='super'?'tier1':'tier2')
           });
         });
       });
@@ -248,14 +250,14 @@
     countryCodes(summary).forEach(function(country){
       var info=getCountrySummary(summary,country);if(!info)return;
       var relegated=new Set(info.relegated||[]),promoted=new Set(info.promoted||[]);
-      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]]].forEach(function(pair){
+      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(pair){
         var tier=pair[0],rows=pair[1]||[],teamCount=rows.length;
         rows.forEach(function(row,index){
           var team=row?.team;if(!team||team===market.fromTeam||seen.has(team))return;
           if(typeof globalThis.llIsReserveTeam==='function'&&llIsReserveTeam(team))return;
           seen.add(team);
-          var stars=clamp(Math.round(state.teams?.[team]?.stars||globalThis.LL_TEAM_REGISTRY?.[team]?.stars||1),1,6),position=rowPosition(row,index),nextTier=relegated.has(team)?'tier2':promoted.has(team)?'tier1':tier,vacancy=vacancyMap.get(team),evaluation=ledger.clubs?.[team]?.lastEvaluation||{},candidate={
-            team:team,country:country,tier:tier,nextTier:nextTier,nextLeague:nextTier==='tier1'?'super':'first',stars:stars,position:position,teamCount:teamCount,winRate:rowWinRate(row),
+          var stars=clamp(Math.round(state.teams?.[team]?.stars||globalThis.LL_TEAM_REGISTRY?.[team]?.stars||1),1,6),position=rowPosition(row,index),nextTier=info.relegated2?.includes(team)?"tier3":info.promoted3?.includes(team)?"tier2":relegated.has(team)?'tier2':promoted.has(team)?'tier1':tier,vacancy=vacancyMap.get(team),evaluation=ledger.clubs?.[team]?.lastEvaluation||{},candidate={
+            team:team,country:country,tier:tier,nextTier:nextTier,nextLeague:nextTier==='tier3'?nextTier:nextTier==='tier1'?'super':'first',stars:stars,position:position,teamCount:teamCount,winRate:rowWinRate(row),
             nextLeagueLabel:leagueLabel(country,nextTier),targetLabel:localizedTargetLabel(state,{...summary,country:country,promoted:info.promoted||[],relegated:info.relegated||[],superRows:info.tier1Rows||[],firstRows:info.tier2Rows||[]},team,country,nextTier),
             directOffer:offered.has(team),vacant:!!vacancy,securityScore:Number(vacancy?.securityScore??evaluation?.securityScore??0),vacancyReason:vacancy?.reason||'',vacancyReasonDetail:vacancy?.reasonDetail||''
           };
@@ -343,9 +345,9 @@
     var state=globalThis.lexLeague?.state,market=state&&typeof globalThis.llEnsureManagerMarket==='function'?llEnsureManagerMarket(state):state?.managerMarket;
     if(!state||!market||market.status!=='pending'){if(typeof globalThis.llRenderSeasonEnd==='function')llRenderSeasonEnd();return;}
     ensureJobMarket(state,market);injectStyles();if(typeof globalThis.llSetWide==='function')llSetWide(true);
-    var vacancies=market.vacancies||[],countries=countryCodes(state.lastSeasonSummary),firstCountry=countries.find(function(code){return vacancies.some(function(item){return item.country===code;});})||state.playerCountry||countries[0],selected=countries.includes(country)?country:firstCountry,selectedTier=tier==='tier2'?'tier2':'tier1';
+    var vacancies=market.vacancies||[],countries=countryCodes(state.lastSeasonSummary),firstCountry=countries.find(function(code){return vacancies.some(function(item){return item.country===code;});})||state.playerCountry||countries[0],selected=countries.includes(country)?country:firstCountry,selectedTier=tier==='tier3'&&state.leagues[selected]?.tier3?tier:tier==='tier2'?'tier2':'tier1';
     if(!tier&&!vacancies.some(function(item){return item.country===selected&&item.nextTier===selectedTier;})&&vacancies.some(function(item){return item.country===selected&&item.nextTier==='tier2';}))selectedTier='tier2';
-    var list=vacancies.filter(function(item){return item.country===selected&&item.nextTier===selectedTier;}),applications=market.applications||{},meta=countryMeta(selected),countryTabs=countries.map(function(code){var count=vacancies.filter(function(item){return item.country===code;}).length,m=countryMeta(code);return '<button class="ll-job-country-tab '+(code===selected?'active':'')+'" onclick="llRenderVacantManagerJobs(\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join(''),tierTabs=['tier1','tier2'].map(function(t){var count=vacancies.filter(function(item){return item.country===selected&&item.nextTier===t;}).length;return '<button class="ll-job-tier-tab '+(t===selectedTier?'active':'')+'" onclick="llRenderVacantManagerJobs(\''+selected+'\',\''+t+'\')"><span>'+escapeHtml(leagueLabel(selected,t))+'</span><b>'+count+' boşluk</b></button>';}).join(''),cards=list.map(function(item){return vacancyCard(item,applications[item.team]);}).join('')||'<div class="ll-job-empty"><div>✓</div><b>'+escapeHtml(meta.country||selected)+' · '+escapeHtml(leagueLabel(selected,selectedTier))+' içinde boş kulüp yok</b><span>Bu ligde hiçbir yönetim teknik direktör değişikliği eşiğine ulaşmadı.</span></div>';
+    var list=vacancies.filter(function(item){return item.country===selected&&item.nextTier===selectedTier;}),applications=market.applications||{},meta=countryMeta(selected),countryTabs=countries.map(function(code){var count=vacancies.filter(function(item){return item.country===code;}).length,m=countryMeta(code);return '<button class="ll-job-country-tab '+(code===selected?'active':'')+'" onclick="llRenderVacantManagerJobs(\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join(''),tierTabs=llActiveTiers(state,selected).map(function(t){var count=vacancies.filter(function(item){return item.country===selected&&item.nextTier===t;}).length;return '<button class="ll-job-tier-tab '+(t===selectedTier?'active':'')+'" onclick="llRenderVacantManagerJobs(\''+selected+'\',\''+t+'\')"><span>'+escapeHtml(leagueLabel(selected,t))+'</span><b>'+count+' boşluk</b></button>';}).join(''),cards=list.map(function(item){return vacancyCard(item,applications[item.team]);}).join('')||'<div class="ll-job-empty"><div>✓</div><b>'+escapeHtml(meta.country||selected)+' · '+escapeHtml(leagueLabel(selected,selectedTier))+' içinde boş kulüp yok</b><span>Bu ligde hiçbir yönetim teknik direktör değişikliği eşiğine ulaşmadı.</span></div>';
     llArea().innerHTML='<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Teknik Direktör <em>Kariyer Merkezi</em></div><div class="ll-muted">Sezon '+market.season+' sonrası · Gelen teklifler garanti, boş kulüp başvuruları yönetim değerlendirmesine tabidir</div></div><button class="ll-btn" onclick="llRenderSeasonEnd()">← Sezon Sonu</button></div>'+navHtml('vacancies',market)+'<div class="ll-job-hero"><div><span class="ll-rarity">FM TARZI İŞ PAZARI</span><h2>'+vacancies.length+' kulüpte teknik direktör koltuğu boş</h2><p>Ülke ve ligleri gez, uygun gördüğün kulübe başvur. Yönetim itibarını, son sezonunu, başarılarını, kariyer sıçramanı ve ülke uyumunu ayrı ayrı raporlar.</p></div><div class="ll-job-hero-badge">🪑</div></div><div class="ll-metrics"><div class="ll-metric"><strong>'+vacancies.length+'</strong><span>Toplam boş kulüp</span></div><div class="ll-metric"><strong>'+Object.keys(applications).length+'</strong><span>Yaptığın başvuru</span></div><div class="ll-metric"><strong>'+Object.values(applications).filter(function(item){return item.accepted;}).length+'</strong><span>Kabul edilen</span></div><div class="ll-metric"><strong>'+llManagerProfile(state).reputation+'/100</strong><span>Menajer itibarı</span></div></div><div class="ll-job-country-tabs">'+countryTabs+'</div><div class="ll-job-tier-tabs">'+tierTabs+'</div><div class="ll-card-title" style="margin:15px 0 10px">'+escapeHtml(meta.flag||'')+' '+escapeHtml(meta.country||selected)+' · '+escapeHtml(leagueLabel(selected,selectedTier))+'</div><div class="ll-job-list">'+cards+'</div>'+applicationCriteriaTable()+vacancyRulesTable()+'</div></div>';
   }
 
@@ -362,9 +364,9 @@
     var state=globalThis.lexLeague?.state,market=state&&typeof globalThis.llEnsureManagerMarket==='function'?llEnsureManagerMarket(state):state?.managerMarket;
     if(!state||!market||market.status!=='pending'){if(typeof globalThis.llRenderSeasonEnd==='function')llRenderSeasonEnd();return;}
     ensureJobMarket(state,market);injectStyles();if(typeof globalThis.llSetWide==='function')llSetWide(true);
-    var candidates=market.desiredCandidates||[],countries=countryCodes(state.lastSeasonSummary),firstCountry=countries.find(function(code){return candidates.some(function(item){return item.country===code;});})||state.playerCountry||countries[0],selected=countries.includes(country)?country:firstCountry,selectedTier=tier==='tier2'?'tier2':'tier1';
+    var candidates=market.desiredCandidates||[],countries=countryCodes(state.lastSeasonSummary),firstCountry=countries.find(function(code){return candidates.some(function(item){return item.country===code;});})||state.playerCountry||countries[0],selected=countries.includes(country)?country:firstCountry,selectedTier=tier==='tier3'&&state.leagues[selected]?.tier3?tier:tier==='tier2'?'tier2':'tier1';
     if(!tier&&!candidates.some(function(item){return item.country===selected&&item.nextTier===selectedTier;})&&candidates.some(function(item){return item.country===selected&&item.nextTier==='tier2';}))selectedTier='tier2';
-    var list=candidates.filter(function(item){return item.country===selected&&item.nextTier===selectedTier;}),apps=market.desiredApplications||{},meta=countryMeta(selected),countryTabs=countries.map(function(code){var count=candidates.filter(function(item){return item.country===code;}).length,m=countryMeta(code);return '<button class="ll-job-country-tab '+(code===selected?'active':'')+'" onclick="llRenderDesiredManagerJobs(\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join(''),tierTabs=['tier1','tier2'].map(function(t){var count=candidates.filter(function(item){return item.country===selected&&item.nextTier===t;}).length;return '<button class="ll-job-tier-tab '+(t===selectedTier?'active':'')+'" onclick="llRenderDesiredManagerJobs(\''+selected+'\',\''+t+'\')"><span>'+escapeHtml(leagueLabel(selected,t))+'</span><b>'+count+' kulüp</b></button>';}).join(''),cards=list.map(function(item){return desiredClubCard(item,apps[item.team]);}).join('')||'<div class="ll-job-empty"><div>🔎</div><b>Bu ligde başvurulabilir kulüp bulunamadı</b><span>Mevcut kulübün ve rezerv takımlar listeye dahil edilmez.</span></div>';
+    var list=candidates.filter(function(item){return item.country===selected&&item.nextTier===selectedTier;}),apps=market.desiredApplications||{},meta=countryMeta(selected),countryTabs=countries.map(function(code){var count=candidates.filter(function(item){return item.country===code;}).length,m=countryMeta(code);return '<button class="ll-job-country-tab '+(code===selected?'active':'')+'" onclick="llRenderDesiredManagerJobs(\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join(''),tierTabs=llActiveTiers(state,selected).map(function(t){var count=candidates.filter(function(item){return item.country===selected&&item.nextTier===t;}).length;return '<button class="ll-job-tier-tab '+(t===selectedTier?'active':'')+'" onclick="llRenderDesiredManagerJobs(\''+selected+'\',\''+t+'\')"><span>'+escapeHtml(leagueLabel(selected,t))+'</span><b>'+count+' kulüp</b></button>';}).join(''),cards=list.map(function(item){return desiredClubCard(item,apps[item.team]);}).join('')||'<div class="ll-job-empty"><div>🔎</div><b>Bu ligde başvurulabilir kulüp bulunamadı</b><span>Mevcut kulübün ve rezerv takımlar listeye dahil edilmez.</span></div>';
     llArea().innerHTML='<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Teknik Direktör <em>Kariyer Merkezi</em></div><div class="ll-muted">Sezon '+market.season+' sonrası · Boşta olmasa bile istediğin kulübe CV gönder; yönetim kabul veya ret kararı versin</div></div><button class="ll-btn" onclick="llRenderSeasonEnd()">← Sezon Sonu</button></div>'+navHtml('desired',market)+'<div class="ll-job-hero"><div><span class="ll-rarity">DOĞRUDAN KULÜP BAŞVURUSU</span><h2>İstediğin kulübü seç ve başvur</h2><p>Doğrudan teklif gelmemiş ve teknik direktör koltuğu boş olmayan bir kulübe de başvurabilirsin. İtibarın, son sezon performansın, kariyer başarıların, kulüp seviyesi ve ülke uyumun değerlendirilir. Mevcut teknik direktör ne kadar güvendeyse kabul barajı o kadar yükselir.</p></div><div class="ll-job-hero-badge">🎯</div></div><div class="ll-metrics"><div class="ll-metric"><strong>'+candidates.length+'</strong><span>Başvurulabilir kulüp</span></div><div class="ll-metric"><strong>'+Object.keys(apps).length+'</strong><span>Doğrudan başvurun</span></div><div class="ll-metric"><strong>'+Object.values(apps).filter(function(item){return item.accepted;}).length+'</strong><span>Kabul edilen</span></div><div class="ll-metric"><strong>'+llManagerProfile(state).reputation+'/100</strong><span>Menajer itibarı</span></div></div><div class="ll-job-country-tabs">'+countryTabs+'</div><div class="ll-job-tier-tabs">'+tierTabs+'</div><input class="ll-job-search" type="search" placeholder="Takım ara..." oninput="llFilterDesiredManagerClubs(this.value)"><div class="ll-card-title" style="margin:15px 0 10px">'+escapeHtml(meta.flag||'')+' '+escapeHtml(meta.country||selected)+' · '+escapeHtml(leagueLabel(selected,selectedTier))+'</div><div class="ll-job-list">'+cards+'</div>'+applicationCriteriaTable()+'<div class="ll-card ll-job-rules"><div class="ll-card-title">Doğrudan Başvuruda Ek Kural</div><div class="ll-sub">Kulüp boşta değilse mevcut teknik direktörün koltuk güvenliği kabul barajına <b>+3 ile +12 puan</b> arasında eklenir. Aynı kulübe aynı sezon yalnızca bir kez başvurabilirsin; reddedilen başvuru yeniden hesaplanmaz.</div></div></div></div>';
   }
   function filterDesiredClubs(value){

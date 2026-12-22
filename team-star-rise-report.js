@@ -39,7 +39,7 @@
       }]];
     for(var countryIndex=0;countryIndex<countries.length;countryIndex++){
       var country=countries[countryIndex][0],info=countries[countryIndex][1]||{};
-      var tiers=[['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]]];
+      var tiers=[['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]];
       for(var tierIndex=0;tierIndex<tiers.length;tierIndex++){
         var tier=tiers[tierIndex][0],rows=tiers[tierIndex][1]||[];
         for(var rowIndex=0;rowIndex<rows.length;rowIndex++){
@@ -165,13 +165,13 @@
     var all=summary.starIncreases||[],countries=reportCountries(summary),defaultCountry=state.playerCountry||countries[0];
     var firstWithRise=countries.find(function(code){return all.some(function(item){return item.country===code;});});
     var selected=countries.includes(country)?country:(firstWithRise||defaultCountry||countries[0]);
-    var selectedTier=tier==='tier2'?'tier2':'tier1';
+    var selectedTier=tier==='tier3'&&state.leagues[selected]?.tier3?tier:tier==='tier2'?'tier2':'tier1';
     if(!tier&&!all.some(function(item){return item.country===selected&&item.tier===selectedTier;})&&all.some(function(item){return item.country===selected&&item.tier==='tier2';}))selectedTier='tier2';
     var selectedList=all.filter(function(item){return item.country===selected&&item.tier===selectedTier;}).sort(function(a,b){return (Number(a.position)||999)-(Number(b.position)||999)||String(a.team).localeCompare(String(b.team),'tr');});
     var selectedCountryList=all.filter(function(item){return item.country===selected;}),meta=countryMeta(selected),seasonNumber=Number(summary.season)||Number(season)||1;
     var back=state.seasonEnded&&state.lastSeasonSummary&&Number(state.lastSeasonSummary.season)===seasonNumber?'llRenderSeasonEnd()':(typeof llRenderSeasonArchive==='function'?"llRenderSeasonArchive("+seasonNumber+",'"+selectedTier+"','"+selected+"')":'llRenderDashboard()');
     var countryTabs=countries.map(function(code){var count=all.filter(function(item){return item.country===code;}).length,m=countryMeta(code);return '<button class="ll-star-rise-country-tab '+(code===selected?'active':'')+'" onclick="llRenderStarRiseReport('+seasonNumber+',\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join('');
-    var tierTabs=['tier1','tier2'].map(function(code){var count=all.filter(function(item){return item.country===selected&&item.tier===code;}).length;return '<button class="ll-star-rise-league-tab '+(code===selectedTier?'active':'')+'" onclick="llRenderStarRiseReport('+seasonNumber+',\''+selected+'\',\''+code+'\')"><span>'+escapeHtml(leagueLabel(selected,code))+'</span><b>'+count+' artış</b></button>';}).join('');
+    var tierTabs=llActiveTiers(state,selected).map(function(code){var count=all.filter(function(item){return item.country===selected&&item.tier===code;}).length;return '<button class="ll-star-rise-league-tab '+(code===selectedTier?'active':'')+'" onclick="llRenderStarRiseReport('+seasonNumber+',\''+selected+'\',\''+code+'\')"><span>'+escapeHtml(leagueLabel(selected,code))+'</span><b>'+count+' artış</b></button>';}).join('');
     var playerCount=selectedList.filter(function(item){return item.player;}).length;
     var cards=selectedList.map(riseTeamCardHtml).join('')||'<div class="ll-star-rise-empty"><div>☆</div><b>'+escapeHtml(leagueLabel(selected,selectedTier))+' içinde yıldız artışı yok</b><span>Bu sezon bu ligde hiçbir kulüp yeni yıldız basamağı tamamlamadı.</span></div>';
     llArea().innerHTML='<div class="ll-shell"><div class="ll-panel ll-star-rise-report-panel"><div class="ll-topbar"><div><div class="ll-title">Yıldız Artış <em>Raporu</em></div><div class="ll-muted">Sezon '+seasonNumber+' · '+escapeHtml(meta.flag||'')+' '+escapeHtml(meta.country||selected)+' · Lig bazlı gelişim analizi</div></div><button class="ll-btn" onclick="'+back+'">← Geri</button></div>'

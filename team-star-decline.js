@@ -273,7 +273,7 @@
     countries.forEach(function(pair){
       var country=pair[0],info=pair[1]||{},promotedLastYear=previousPromotionSet(state,season,country);
       var relegated=new Set(info.relegated||[]),playoffTo=Math.max(1,Number(info.rules&&info.rules.playoffTo)||7);
-      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]]].forEach(function(tierPair){
+      [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(tierPair){
         var tier=tierPair[0],rows=tierPair[1]||[],count=rows.length;
         rows.forEach(function(row,index){
           var name=row&&row.team;if(!name||!state.teams||!state.teams[name])return;
@@ -292,7 +292,7 @@
             status='newly-promoted-exempt';resetCounter(club,season,'newly-promoted-exempt');
           }else if(tier==='tier1'&&threshold&&stars>=3){
             mode='upper-underperformance';bad=position>=threshold;
-          }else if(tier==='tier2'&&stars>=3){
+          }else if(tier!=='tier1'&&stars>=3){
             mode='second-tier-outside-playoff';bad=position>playoffTo;
           }else{
             resetCounter(club,season,'not-eligible');
@@ -347,7 +347,7 @@
       return '<div class="ll-star-decline-player"><b>⬇️ Kulüp yıldızı düştü: '+own.fromStars+'★ → '+own.toStars+'★</b><br>'+escapeHtml(declineReasonText(own))+dice+'<br><span>Bir sezonda en fazla 1★ düşüş uygulanır. Alt sınır 1★.</span></div>';
     }
     if(counter&&counter.badCount===1){
-      var e=counter.lastEvaluation||{},condition=e.tier==='tier2'?'play-off hattı dışında':'yıldız eşiğinin altında';
+      var e=counter.lastEvaluation||{},condition=e.tier!=='tier1'?'play-off hattı dışında':'yıldız eşiğinin altında';
       return '<div class="ll-star-decline-warning"><b>⚠️ Sürekli kötü performans sayacı: 1/2</b><br>'+escapeHtml(condition)+' bir sezon daha tamamlanırsa kulüp 1★ kaybeder. Kupa veya Avrupa şampiyonluğu sayacı sıfırlar.</div>';
     }
     return '';
@@ -447,14 +447,14 @@
     var all=summary.starDeclines||[],countries=reportCountryCodes(summary),defaultCountry=state.playerCountry||countries[0];
     var firstWithDecline=countries.find(function(code){return all.some(function(item){return item.country===code;});});
     var selected=countries.includes(country)?country:(firstWithDecline||defaultCountry||countries[0]);
-    var selectedTier=tier==='tier2'?'tier2':'tier1';
+    var selectedTier=tier==='tier3'&&state.leagues[selected]?.tier3?tier:tier==='tier2'?'tier2':'tier1';
     if(!tier&&!all.some(function(item){return item.country===selected&&item.tier===selectedTier;})&&all.some(function(item){return item.country===selected&&item.tier==='tier2';}))selectedTier='tier2';
     var selectedList=all.filter(function(item){return item.country===selected&&item.tier===selectedTier;}).sort(function(a,b){return (Number(a.position)||999)-(Number(b.position)||999)||String(a.team).localeCompare(String(b.team),'tr');});
     var selectedCountryList=all.filter(function(item){return item.country===selected;});
     var meta=reportCountryMeta(selected),seasonNumber=Number(summary.season)||Number(season)||1;
     var back=state.seasonEnded&&state.lastSeasonSummary&&Number(state.lastSeasonSummary.season)===seasonNumber?'llRenderSeasonEnd()':(typeof llRenderSeasonArchive==='function'?"llRenderSeasonArchive("+seasonNumber+",'"+selectedTier+"','"+selected+"')":'llRenderDashboard()');
     var countryTabs=countries.map(function(code){var count=all.filter(function(item){return item.country===code;}).length,m=reportCountryMeta(code);return '<button class="ll-star-country-tab '+(code===selected?'active':'')+'" onclick="llRenderStarDeclineReport('+seasonNumber+',\''+code+'\',\''+selectedTier+'\')"><span>'+escapeHtml(m.flag||'🌍')+' '+escapeHtml(m.country||code)+'</span><b>'+count+'</b></button>';}).join('');
-    var tierTabs=['tier1','tier2'].map(function(code){var count=all.filter(function(item){return item.country===selected&&item.tier===code;}).length;return '<button class="ll-star-league-tab '+(code===selectedTier?'active':'')+'" onclick="llRenderStarDeclineReport('+seasonNumber+',\''+selected+'\',\''+code+'\')"><span>'+escapeHtml(reportLeagueLabel(selected,code))+'</span><b>'+count+' düşüş</b></button>';}).join('');
+    var tierTabs=llActiveTiers(state,selected).map(function(code){var count=all.filter(function(item){return item.country===selected&&item.tier===code;}).length;return '<button class="ll-star-league-tab '+(code===selectedTier?'active':'')+'" onclick="llRenderStarDeclineReport('+seasonNumber+',\''+selected+'\',\''+code+'\')"><span>'+escapeHtml(reportLeagueLabel(selected,code))+'</span><b>'+count+' düşüş</b></button>';}).join('');
     var direct=selectedList.filter(function(item){return declineReasonCode(item)==='direct-relegation';}).length;
     var cards=selectedList.map(declineTeamCardHtml).join('')||'<div class="ll-star-report-empty"><div>✓</div><b>'+escapeHtml(reportLeagueLabel(selected,selectedTier))+' içinde yıldız düşüşü yok</b><span>Bu sezon bu ligde hiçbir kulübün yıldızı silinmedi.</span></div>';
     llArea().innerHTML='<div class="ll-shell"><div class="ll-panel ll-star-report-panel"><div class="ll-topbar"><div><div class="ll-title">Yıldız Düşüş <em>Raporu</em></div><div class="ll-muted">Sezon '+seasonNumber+' · '+escapeHtml(meta.flag||'')+' '+escapeHtml(meta.country||selected)+' · Lig bazlı sezon sonu analizi</div></div><button class="ll-btn" onclick="'+back+'">← Geri</button></div>'
