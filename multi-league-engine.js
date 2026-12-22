@@ -4,7 +4,7 @@
  * Serialized saves use {COUNTRY:{tier1,tier2,tier3?}} exclusively. Non-enumerable
  * super/first/cup accessors are a runtime-only bridge for the proven match UI.
  */
-var LL_MULTI_LEAGUE_ENGINE_VERSION=6;
+var LL_MULTI_LEAGUE_ENGINE_VERSION=7;
 var LL_COUNTRY_CODES=['TUR','ENG','GER','ESP','FRA','ITA','NED','POR'];
 /* Countries introduced into an already-running career keep that season's existing
    European field untouched. Their domestic results become authoritative for Europe
@@ -316,7 +316,7 @@ function llMLScaleGoal(goal,count,cupName,country='TUR',tier='tier1'){
   const out=llMLLocalizeGoal(goal,country,tier);
   
   if(out.type==='league_position'&&out.value){out.value=llMLScalePosition(out.value,count);if(tier==='tier3')out.label='Ligi ilk '+out.value+' içinde bitir';else out.label=String(out.label).replace(/ilk\s+\d+/i,`ilk ${out.value}`);}
-  out.label=llMLCompetitionText(out.label,country,tier).replace(/Copa del Rey[’']nda/g,'Copa del Rey’de').replace(/FA Cup[’']nda/g,'FA Cup’ta').replace(/(?:Ziraat )*Türkiye Kupası/g,cupName||LL_DOMESTIC_CUP_NAMES[country]||'Türkiye Kupası');
+  out.label=llMLCompetitionText(out.label,country,tier).replace(/Coupe de France[’']nda/g,'Coupe de France’ta').replace(/Copa del Rey[’']nda/g,'Copa del Rey’de').replace(/FA Cup[’']nda/g,'FA Cup’ta').replace(/(?:Ziraat )*Türkiye Kupası/g,cupName||LL_DOMESTIC_CUP_NAMES[country]||'Türkiye Kupası');
   return out;
 }
 var llMLPreviousTeamContextBase=llV2PreviousTeamContext;

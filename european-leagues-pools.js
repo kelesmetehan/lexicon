@@ -626,6 +626,172 @@ LL_TIER3_POOLS.ESP=[
 ];
 LL_COUNTRY_META.ESP.tier3Label='Primera Federación';
 LL_LEAGUE_META.ESP.tier3={...LL_LEAGUE_META.ESP.tier2,label:'Primera Federación',teamCount:40,groupSize:20,promoteDirect:1,playoffFrom:2,playoffTo:5,relegate:0};
+LL_TIER3_POOLS.FRA=[
+  {
+    "name": "SC Aubagne Air Bel",
+    "country": "FRA",
+    "short": "FR1",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/aubagne.png"
+  },
+  {
+    "name": "FBBP 01",
+    "country": "FRA",
+    "short": "FR2",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/bourg.png"
+  },
+  {
+    "name": "SM Caen",
+    "country": "FRA",
+    "short": "FR3",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/caen.png"
+  },
+  {
+    "name": "AS Cannes",
+    "country": "FRA",
+    "short": "FR4",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/cannes.png"
+  },
+  {
+    "name": "US Concarneau",
+    "country": "FRA",
+    "short": "FR5",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/concarneau.png"
+  },
+  {
+    "name": "FC Fleury 91",
+    "country": "FRA",
+    "short": "FR6",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/fleury.png"
+  },
+  {
+    "name": "La Roche VF",
+    "country": "FRA",
+    "short": "FR7",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/la-roche.png"
+  },
+  {
+    "name": "Le Puy Foot 43",
+    "country": "FRA",
+    "short": "FR8",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/le-puy.png"
+  },
+  {
+    "name": "US Orléans",
+    "country": "FRA",
+    "short": "FR9",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/orleans.png"
+  },
+  {
+    "name": "Paris 13 Atletico",
+    "country": "FRA",
+    "short": "FR10",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/paris13.png"
+  },
+  {
+    "name": "Quevilly Rouen Métropole",
+    "country": "FRA",
+    "short": "FR11",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/qrm.png"
+  },
+  {
+    "name": "FC Rouen 1899",
+    "country": "FRA",
+    "short": "FR12",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/rouen.png"
+  },
+  {
+    "name": "US Thionville Lusitanos",
+    "country": "FRA",
+    "short": "FR13",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/thionville.png"
+  },
+  {
+    "name": "Valenciennes FC",
+    "country": "FRA",
+    "short": "FR14",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/valenciennes.png"
+  },
+  {
+    "name": "FC Versailles",
+    "country": "FRA",
+    "short": "FR15",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/versailles.png"
+  },
+  {
+    "name": "FC Villefranche Beaujolais",
+    "country": "FRA",
+    "short": "FR16",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/villefranche.png"
+  },
+  {
+    "name": "Dijon FCO",
+    "country": "FRA",
+    "short": "FR17",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/dijon.png"
+  },
+  {
+    "name": "FC Sochaux",
+    "country": "FRA",
+    "short": "FR18",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/fra/ligue-3/sochaux.png"
+  }
+];
+LL_COUNTRY_META.FRA.tier3Label='Ligue 3';
+LL_LEAGUE_META.FRA.tier3={...LL_LEAGUE_META.FRA.tier2,label:'Ligue 3',teamCount:18,promoteDirect:2,promotePlayoff:1,playoffFrom:3,playoffTo:7,relegate:0};
 LL_TIER3_POOLS.TUR=[
   {
     "name": "Hatayspor",
@@ -1140,7 +1306,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",
