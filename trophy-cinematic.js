@@ -360,7 +360,7 @@ if(typeof llV2FinalizeSeason==='function'){
     const summary=state?.lastSeasonSummary;
     if(!state||!summary)return;
     const countrySummary=summary.countrySummaries?.[country];
-    const rows=tier==='tier3'?countrySummary.tier3Rows:tier==='tier1'
+    const rows=tier==='tier3'?llTRRows(state,countrySummary.tier3Rows,team):tier==='tier1'
       ?(countrySummary?.tier1Rows||summary.tier1Rows||summary.superRows||[])
       :(countrySummary?.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
     const position=rows.findIndex(row=>row?.team===team)+1;
@@ -454,7 +454,7 @@ function llQueueSeasonRelegationIfNeeded(state=lexLeague?.state){
   const competition=typeof llMLTeamCompetition==='function'?llMLTeamCompetition(team,state):null;
   const tier=competition?.tier||(summary.playerLeague==='super'?'tier1':summary.playerLeague==='first'?'tier2':null);
   const countrySummary=summary.countrySummaries?.[country]||summary;
-  const rows=tier==='tier3'?countrySummary.tier3Rows:tier==='tier1'?(countrySummary.tier1Rows||summary.tier1Rows||summary.superRows||[]):(countrySummary.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
+  const rows=tier==='tier3'?llTRRows(state,countrySummary.tier3Rows,team):tier==='tier1'?(countrySummary.tier1Rows||summary.tier1Rows||summary.superRows||[]):(countrySummary.tier2Rows||summary.tier2Rows||summary.firstRows||[]);
   const position=rows.findIndex(row=>row?.team===team)+1;
   const relegated=countrySummary?.relegated2?.includes(team)||(countrySummary.relegated||summary.relegated||[]).includes(team);
   const careerDrop=Boolean(state.careerEnded&&tier==='tier2');

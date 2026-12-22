@@ -227,7 +227,7 @@ llRenderDashboard=function(){
 
 /* Current domestic matchweek fixtures beside dashboard standings. */
 function llCCDashboardWeekFixturesHtml(key){
-  const state=lexLeague.state,week=Math.max(1,Number(state?.week)||1),round=llCurrentRound(key)||[];
+  const state=lexLeague.state,week=Math.max(1,Number(state?.week)||1),round=(llCurrentRound(key)||[]).filter(m=>key!=='tier3'||llTRGroup(state)<0||llTRGroup(state,m.home)===llTRGroup(state));
   if(!round.length)return '';
   const played=round.filter(fixture=>llV2FixtureResult(fixture.home,fixture.away,'league',week)).length;
   return `<div class="ll-card ll-dashboard-fixtures" data-dashboard-week-fixtures><div class="ll-card-title">${week}. Hafta E\u015fle\u015fmeleri <span class="ll-round-meta">${played}/${round.length} oynand\u0131</span></div><div class="ll-fixture-list">${round.map(fixture=>llV2FixtureRow(fixture.home,fixture.away,llV2FixtureResult(fixture.home,fixture.away,'league',week))).join('')}</div></div>`;

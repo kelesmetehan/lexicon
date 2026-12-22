@@ -178,7 +178,7 @@ function seasonRecord(state,summary,team,source='live'){
   const tier2=collection(info.tier2Rows||summary?.firstRows).filter(item=>item&&typeof item==='object');
   let tier='tier1',rows=tier1,row=tier1.find(item=>item.team===team);
   if(!row){tier='tier2';rows=tier2;row=tier2.find(item=>item.team===team);}
-  if(!row&&info.tier3Rows){tier='tier3';rows=info.tier3Rows;row=rows.find(item=>item.team===team);}
+  if(!row&&info.tier3Rows){tier='tier3';rows=info.tier3Rows;row=rows.find(item=>item.team===team);if(row&&info.groupChampions)rows=rows.filter(r=>r.group===row.group);}
   const position=num(row?.position,rows.findIndex(item=>item.team===team)+1);
   const trophies=unique(collection(state.trophies).filter(item=>num(item?.season)===season).map(item=>text(item?.name)).filter(Boolean));
   const leagueChampion=position===1;

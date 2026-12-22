@@ -19,6 +19,7 @@ const EUROPE=[
 const REWARDS={top:{ap:300,lp:360},second:{ap:150,lp:180},cup:{ap:220,lp:250}};
 const PREFIX='competition_title_';
 const definitions=[];
+definitions.push({id:PREFIX+'tur_third',country:'TUR',kind:'third',name:'Türkiye · TFF 2. Lig Grup Şampiyonu',description:'Beyaz veya Kırmızı Grup’ta şampiyon ol.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'ger_third',country:'GER',kind:'third',name:'Almanya · 3. Liga Şampiyonu',description:'3. Liga sezonunu zirvede bitir.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'eng_third',country:'ENG',kind:'third',name:'İngiltere · League One Şampiyonu',description:'League One sezonunu zirvede bitir.',reward:REWARDS.second});
 
@@ -60,6 +61,7 @@ function rowsFor(summary,country,tier){
 function didWin(def,state,summary,team,country){
   if(def.kind==='europe')return state.europe?.type===def.europe&&state.europe?.winner===team;
   if(def.country!==country)return false;
+  if(def.kind==='third'&&country==='TUR')return !!summary.countrySummaries?.TUR?.groupChampions?.includes(team);
   if(def.kind==='cup'){
     const perCountry=summary?.countrySummaries?.[country]||{};
     return (perCountry.cupWinner||summary?.cupWinner)===team;

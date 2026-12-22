@@ -6,9 +6,9 @@ function llV13DomesticCompetition(country,tier){
   return `domestic:${String(country||'TUR').toUpperCase()}:${tier}`;
 }
 function llV13ValidCompetition(key){
-  return LL_V13_COMPETITIONS.includes(key)||/^domestic:[A-Z]{3}:(tier1|tier2|tier3|cup)$/.test(String(key||''));
+  return LL_V13_COMPETITIONS.includes(key)||/^domestic:[A-Z]{3}:(tier1|tier2|tier3|white|red|cup)$/.test(String(key||''));
 }
-function llV13DomesticParts(key){const match=/^domestic:([A-Z]{3}):(tier1|tier2|tier3|cup)$/.exec(String(key||''));return match?{country:match[1],tier:match[2]}:null;}
+function llV13DomesticParts(key){const match=/^domestic:([A-Z]{3}):(tier1|tier2|tier3|white|red|cup)$/.exec(String(key||''));return match?{country:match[1],tier:match[2]}:null;}
 
 function llV13Hash(value){
   let hash=2166136261;
@@ -23,6 +23,7 @@ function llV13CompetitionLabel(key){
   const domestic=llV13DomesticParts(key);
   if(domestic){
     if(domestic.tier==='cup')return typeof LL_DOMESTIC_CUP_NAMES==='object'?(LL_DOMESTIC_CUP_NAMES[domestic.country]||'Yerel Kupa'):'Yerel Kupa';
+    if(domestic.tier==='white'||domestic.tier==='red')return 'TFF 2. Lig · '+llTRGroupName(domestic.tier==='red'?1:0);
     if(typeof llMLLeagueLabel==='function')return llMLLeagueLabel(domestic.country,domestic.tier);
     const meta=typeof LL_COUNTRY_META==='object'?LL_COUNTRY_META[domestic.country]:null;
     return domestic.tier==='tier3'?meta?.tier3Label:domestic.tier==='tier1'?(meta?.tier1Label||'1. Lig'):(meta?.tier2Label||'2. Lig');
@@ -140,7 +141,8 @@ function llV13CaptureSeasonChampions(state,summary){
     Object.entries(summary.countrySummaries).forEach(([country,info])=>{
       llV13RecordChampion(state,season,llV13DomesticCompetition(country,'tier1'),info?.tier1Rows?.[0]?.team,'table');
       llV13RecordChampion(state,season,llV13DomesticCompetition(country,'tier2'),info?.tier2Rows?.[0]?.team,'table');
-      if(info?.tier3Rows)llV13RecordChampion(state,season,llV13DomesticCompetition(country,'tier3'),info.tier3Rows[0]?.team,'table');
+      if(info?.groupChampions)info.groupChampions.forEach((name,g)=>llV13RecordChampion(state,season,llV13DomesticCompetition(country,g?'red':'white'),name,'table'));
+      else if(info?.tier3Rows)llV13RecordChampion(state,season,llV13DomesticCompetition(country,'tier3'),info.tier3Rows[0]?.team,'table');
       llV13RecordChampion(state,season,llV13DomesticCompetition(country,'cup'),info?.cupWinner,'cup');
     });
   }
@@ -202,6 +204,7 @@ function llV13InjectChampionStyle(){
 function llV13AddChampionToCenter(tab,key){
   const state=lexLeague.state;
   const country=state?.playerCountry||'TUR';
+  if(tab==='league'&&llTRGrouped(country,key))return;
   const competition=tab==='league'
     ?llV13DomesticCompetition(country,key==='tier3'?key:key==='super'?'tier1':'tier2')
     :tab==='cup'

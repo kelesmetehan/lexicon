@@ -262,6 +262,334 @@ const LL_TIER3_POOLS={ENG:[
     "tier": "domestic-tier3"
   }
 ]};
+LL_TIER3_POOLS.TUR=[
+  {
+    "name": "Hatayspor",
+    "short": "TR121",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/121.png"
+  },
+  {
+    "name": "Gebzespor",
+    "short": "TR746",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/746.png"
+  },
+  {
+    "name": "Menemen FK",
+    "short": "TR1120",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/1120.png"
+  },
+  {
+    "name": "İnegöl Kafkas SK",
+    "short": "TR3276",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3276.png"
+  },
+  {
+    "name": "Isparta 32 Spor",
+    "short": "TR1484",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/1484.png"
+  },
+  {
+    "name": "Adana Demirspor",
+    "short": "TR3603",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3603.png"
+  },
+  {
+    "name": "Kastamonuspor",
+    "short": "TR4342",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/4342.png"
+  },
+  {
+    "name": "Çorluspor 1947",
+    "short": "TR5044",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/5044.png"
+  },
+  {
+    "name": "Arnavutköy Belediyespor",
+    "short": "TR6039",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/6039.png"
+  },
+  {
+    "name": "Aliağa FK",
+    "short": "TR2720",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/2720.png"
+  },
+  {
+    "name": "Şanlıurfaspor",
+    "short": "TR31",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/31.png"
+  },
+  {
+    "name": "Ankaraspor",
+    "short": "TR4355",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/4355.png"
+  },
+  {
+    "name": "Elazığspor",
+    "short": "TR37",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/37.png"
+  },
+  {
+    "name": "Sebat SK",
+    "short": "TR10300",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/10300.png"
+  },
+  {
+    "name": "Somaspor",
+    "short": "TR497",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/497.png"
+  },
+  {
+    "name": "68 Aksaray Belediyespor",
+    "short": "TR6496",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/6496.png"
+  },
+  {
+    "name": "Erbaaspor",
+    "short": "TR3641",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3641.png"
+  },
+  {
+    "name": "Muş Spor",
+    "short": "TR8722",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/8722.png"
+  },
+  {
+    "name": "1461 Trabzon FK",
+    "short": "TR2375",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/2375.png"
+  },
+  {
+    "name": "Sakaryaspor",
+    "short": "TR3594",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3594.png"
+  },
+  {
+    "name": "Kahramanmaraş İstiklalspor",
+    "short": "TR9908",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/9908.png"
+  },
+  {
+    "name": "Beyoğlu Yeni Çarşı",
+    "short": "TR3096",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3096.png"
+  },
+  {
+    "name": "Fethiyespor",
+    "short": "TR58",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/58.png"
+  },
+  {
+    "name": "52 Orduspor FK",
+    "short": "TR4910",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/4910.png"
+  },
+  {
+    "name": "Adana 01 FK",
+    "short": "TR9498",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/9498.png"
+  },
+  {
+    "name": "Erzincan FK",
+    "short": "TR2035",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/2035.png"
+  },
+  {
+    "name": "Karacabey Belediyespor",
+    "short": "TR3292",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3292.png"
+  },
+  {
+    "name": "Serik Spor",
+    "short": "TR4167",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/4167.png"
+  },
+  {
+    "name": "Kütahyaspor",
+    "short": "TR133",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/133.png"
+  },
+  {
+    "name": "İskenderunspor",
+    "short": "TR4258",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/4258.png"
+  },
+  {
+    "name": "İnegölspor",
+    "short": "TR131",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/131.png"
+  },
+  {
+    "name": "12 Bingölspor",
+    "short": "TR7632",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/7632.png"
+  },
+  {
+    "name": "MKE Ankaragücü",
+    "short": "TR3595",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/3595.png"
+  },
+  {
+    "name": "Ankara Demirspor",
+    "short": "TR11",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/11.png"
+  },
+  {
+    "name": "Kırklarelispor",
+    "short": "TR50",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/50.png"
+  },
+  {
+    "name": "Altınordu",
+    "short": "TR104",
+    "country": "TUR",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/tur/2-lig/104.png"
+  }
+];
+LL_COUNTRY_META.TUR.tier3Label='TFF 2. Lig';
+LL_LEAGUE_META.TUR.tier3={...LL_LEAGUE_META.TUR.tier2,label:'TFF 2. Lig',teamCount:36,groupSize:18,promoteDirect:1,playoffFrom:2,playoffTo:5,relegate:0};
 LL_TIER3_POOLS.GER=[
   {
     "name": "1. FC Saarbrücken",
@@ -448,7 +776,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",

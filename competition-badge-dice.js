@@ -150,7 +150,7 @@
   const llBadgeFinalizeSeasonBase=llV2FinalizeSeason;
   llV2FinalizeSeason=function(...args){
     const result=llBadgeFinalizeSeasonBase(...args),state=lexLeague?.state,summary=state?.lastSeasonSummary;
-    const champion=summary?.playerLeague==="tier3"?summary?.tier3Rows?.[0]?.team:summary?.tier1Rows?.[0]?.team||summary?.superRows?.[0]?.team;
+    const champion=summary?.countrySummaries?.TUR?.groupChampions?.includes(state.playerTeam)?state.playerTeam:summary?.playerLeague==="tier3"?summary?.tier3Rows?.[0]?.team:summary?.tier1Rows?.[0]?.team||summary?.superRows?.[0]?.team;
     if(champion&&champion===state.playerTeam)llBadgeAwardNotice(llBadgeAward(state,'league'));
     return result;
   };

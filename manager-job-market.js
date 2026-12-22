@@ -147,7 +147,7 @@
       var info=getCountrySummary(summary,country);if(!info)return;
       var priorPromoted=previousPromoted(state,season,country),relegated=new Set(info.relegated||[]),promoted=new Set(info.promoted||[]),cupWinner=info.cupWinner||null;
       [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(pair){
-        var tier=pair[0],rows=pair[1]||[],teamCount=rows.length;
+        var tier=pair[0],rows=pair[1]||[],teamCount=llTRGrouped(country,tier)?18:rows.length;
         rows.forEach(function(row,index){
           var team=row?.team;if(!team)return;
           var stars=clamp(Math.round(state.teams?.[team]?.stars||globalThis.LL_TEAM_REGISTRY?.[team]?.stars||1),1,6),position=rowPosition(row,index),winRate=rowWinRate(row),expected=expectedPosition(stars,tier,teamCount,info),gap=Math.max(0,position-expected),targetMet=position<=expected;
@@ -251,7 +251,7 @@
       var info=getCountrySummary(summary,country);if(!info)return;
       var relegated=new Set(info.relegated||[]),promoted=new Set(info.promoted||[]);
       [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(pair){
-        var tier=pair[0],rows=pair[1]||[],teamCount=rows.length;
+        var tier=pair[0],rows=pair[1]||[],teamCount=llTRGrouped(country,tier)?18:rows.length;
         rows.forEach(function(row,index){
           var team=row?.team;if(!team||team===market.fromTeam||seen.has(team))return;
           if(typeof globalThis.llIsReserveTeam==='function'&&llIsReserveTeam(team))return;

@@ -92,7 +92,7 @@
 
   function renderTable(info){
     const state=stateNow(),root=area();if(!state||!root||!info?.playable)return false;
-    const rows=standingsRows(state,info.country,info.tier),meta=countryMeta(info.country),target=info.team,index=rows.findIndex(row=>canonical(row.team)===canonical(target)),position=index>=0?index+1:null;
+    const rows=llTRRows(state,standingsRows(state,info.country,info.tier),info.team),meta=countryMeta(info.country),target=info.team,index=rows.findIndex(row=>canonical(row.team)===canonical(target)),position=index>=0?index+1:null;
     const title=leagueLabel(info.country,info.tier),week=Math.max(0,Number(state.week||1)-1);
     const tableRows=rows.map((row,i)=>{
       const rowTeam=row.team,focus=canonical(rowTeam)===canonical(target),played=Number(row.P)||0,wins=Number(row.W)||0,draws=Number(row.D)||0,losses=Number(row.L)||0,gf=Number(row.GF)||0,ga=Number(row.GA)||0,gd=Number.isFinite(Number(row.GD))?Number(row.GD):gf-ga,pts=Number(row.Pts??row.pts)||0;

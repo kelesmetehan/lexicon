@@ -41,6 +41,7 @@
     return `<span class="ll-last-champion">${llCBLogo(record.team)}<span>Son şampiyon: <b>${llEscape(record.team)}</b> · S${Number(record.season)}</span></span>`;
   }
   function llCBLeagueTable(state,code,tier){
+    if(llTRGrouped(code,tier))return '<div class="ll-card"><h2>TFF 2. Lig</h2>'+llTRTableView(state)+'</div>';
     const rows=llCBSortRows(state,code,tier),meta=llCBMeta(code),qualifications=tier==='tier1'&&typeof llV2Qualifications==='function'&&rows.length?llV2Qualifications(rows,state.cups?.[code]?.winner||null):null;
     const zones=qualifications?{ucl:new Set(qualifications.ucl||[]),uel:new Set(qualifications.uel||[]),uecl:new Set(qualifications.uecl||[])}:null;
     const zoneType=team=>!zones?'':zones.ucl.has(team)?'ucl':zones.uel.has(team)?'uel':zones.uecl.has(team)?'uecl':'';

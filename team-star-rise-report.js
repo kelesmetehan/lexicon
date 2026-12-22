@@ -45,7 +45,7 @@
         for(var rowIndex=0;rowIndex<rows.length;rowIndex++){
           var row=rows[rowIndex];
           if(row&&row.team===teamName){
-            return {country:country,tier:tier,position:Number(row.position)||rowIndex+1,teamCount:rows.length};
+            return {country:country,tier:tier,position:Number(row.position)||rowIndex+1,teamCount:llTRGrouped(country,tier)?18:rows.length};
           }
         }
       }

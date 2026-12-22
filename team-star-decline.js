@@ -274,7 +274,7 @@
       var country=pair[0],info=pair[1]||{},promotedLastYear=previousPromotionSet(state,season,country);
       var relegated=new Set(info.relegated||[]),playoffTo=Math.max(1,Number(info.rules&&info.rules.playoffTo)||7);
       [['tier1',info.tier1Rows||[]],['tier2',info.tier2Rows||[]],['tier3',info.tier3Rows||[]]].forEach(function(tierPair){
-        var tier=tierPair[0],rows=tierPair[1]||[],count=rows.length;
+        var tier=tierPair[0],rows=tierPair[1]||[],count=llTRGrouped(country,tier)?18:rows.length; if(llTRGrouped(country,tier))playoffTo=5;
         rows.forEach(function(row,index){
           var name=row&&row.team;if(!name||!state.teams||!state.teams[name])return;
           var team=state.teams[name],stars=clampStar(team.stars),position=Number(row.position)||index+1,club=clubLedger(ledger,name);
