@@ -27,16 +27,17 @@ function llValidateImportedCareer(state){
   const legacyLeagues=Array.isArray(state.leagues.super)&&Array.isArray(state.leagues.first),leagueTree=legacyLeagues?{TUR:{tier1:state.leagues.super,tier2:state.leagues.first}}:state.leagues;
   const countries=Object.keys(leagueTree).filter(country=>llIsPlainObject(leagueTree[country])&&Array.isArray(leagueTree[country].tier1)&&Array.isArray(leagueTree[country].tier2));if(!countries.length)throw new Error('Ülke bazlı lig listeleri geçerli değil.');
   const seen=new Set();
-  if(!legacyLeagues&&countries.some(c=>'tier3' in leagueTree[c])){if(!Array.isArray(leagueTree.ENG?.tier3))throw Error('League One geçersiz');llValidateDomesticTree(leagueTree);}
-  if(!legacyLeagues&&leagueTree.ENG?.tier3){
-    const names=new Set(leagueTree.ENG.tier3),weeks=state.schedules?.ENG?.tier3,pairs=new Set();
-    if(!Array.isArray(weeks)||weeks.length!==2*(names.size-1))throw Error('League One hafta sayısı geçersiz.');
+  if(!legacyLeagues&&countries.some(c=>'tier3' in leagueTree[c])){if(countries.some(c=>'tier3' in leagueTree[c]&&(!LL_TIER3_POOLS[c]||!Array.isArray(leagueTree[c].tier3))))throw Error('Üçüncü kademe geçersiz');llValidateDomesticTree(leagueTree);}
+  for(const code of countries)if(!legacyLeagues&&leagueTree[code]?.tier3){
+    const league=llMLLeagueLabel(code,'tier3');
+    const names=new Set(leagueTree[code].tier3),weeks=state.schedules?.[code]?.tier3,pairs=new Set();
+    if(!Array.isArray(weeks)||weeks.length!==2*(names.size-1))throw Error(league+' hafta sayısı geçersiz.');
     for(const week of weeks){
       const used=new Set();
-      if(!Array.isArray(week)||week.length!==names.size/2)throw Error('League One haftası eksik.');
+      if(!Array.isArray(week)||week.length!==names.size/2)throw Error(league+' haftası eksik.');
       for(const f of week){
         const key=JSON.stringify([f.home,f.away]);
-        if(!names.has(f.home)||!names.has(f.away)||f.home===f.away||used.has(f.home)||used.has(f.away)||pairs.has(key))throw Error('League One fikstürü geçersiz.');
+        if(!names.has(f.home)||!names.has(f.away)||f.home===f.away||used.has(f.home)||used.has(f.away)||pairs.has(key))throw Error(league+' fikstürü geçersiz.');
         used.add(f.home);used.add(f.away);pairs.add(key);
       }
     }

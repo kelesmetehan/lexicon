@@ -39,7 +39,7 @@
   }
   function targetFor(item){
     const name=leagueLabel(item.country,item.nextTier),pos=item.position,size=item.teamCount,stars=item.stars,status=candidateStatus(item);
-    if(item.nextTier==='tier3')return stars>=5?'Championship’e doğrudan yüksel':stars===4?'Play-Off kontenjanına gir':'League One’da ilk '+[0,19,17,12][stars]+' içinde bitir';
+    if(item.nextTier==='tier3')return llThirdGoalText(item.country,stars);
     if(item.nextTier!=='tier1'){
       if(stars>=5)return pos<=3?`${name}'den doğrudan yüksel`:`${name}'de Play-Off bileti al`;
       if(stars===4)return status.relegated?`${name}'de ilk 6'ya gir`:`${name}'de Play-Off bileti al`;

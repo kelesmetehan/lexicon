@@ -37,7 +37,7 @@
     return tier==='tier1'?'1. Lig':'2. Lig';
   }
   function localizedTargetLabel(state,summary,team,country,tier){
-    if(tier==='tier3'){const stars=llV2TeamStarsInState(state,team);return stars>=5?'Championship’e doğrudan yüksel':stars===4?'Play-Off kontenjanına gir':'League One’da ilk '+[0,19,17,12][stars]+' içinde bitir';}
+    if(tier==='tier3'){const stars=llV2TeamStarsInState(state,team);return llThirdGoalText(country,stars);}
     if(typeof globalThis.llManagerProjectedTarget!=='function')return 'Yeni sezon hedefi belirlenecek';
     var target=llManagerProjectedTarget(state,summary,team);
     if(typeof globalThis.llMLLocalizeGoal==='function')return llMLLocalizeGoal(target,country,tier)?.label||'Yeni sezon hedefi belirlenecek';
@@ -171,7 +171,7 @@
           var securityScore=factors.reduce(function(sum,item){return sum+Number(item.points||0);},0),threshold=newlyPromoted?95:LL_JOB_VACANCY_THRESHOLD,becomesVacant=isRelegated||(securityScore>=threshold&&!promotedNow&&!wonCup&&!champion);
           club.lastEvaluation={season:season,country:country,tier:tier,position:position,stars:stars,expectedPosition:expected,winRate:winRate,targetMet:targetMet,failedTargetStreak:consecutive,securityScore:securityScore,threshold:threshold,vacant:becomesVacant,factors:deep(factors)};
           club.history.push(deep(club.lastEvaluation));club.history=club.history.slice(-10);
-          if(!becomesVacant||team===market.fromTeam)return;
+          if(!becomesVacant||team===market.fromTeam||llIsReserveTeam(team))return;
           var nextLeague=llManagerNextLeague(summary,team),primary=vacancyPrimaryReason(factors);
           vacancies.push({
             team:team,country:country,tier:tier,stars:stars,position:position,teamCount:teamCount,winRate:winRate,

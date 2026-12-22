@@ -568,7 +568,7 @@ function boardDismissal(state){
 function candidatesFromSummary(state,summary,options={}){
   const source=summary?.leagueRows||{},countries=globalThis.LL_COUNTRY_CODES||Object.keys(source),rows=[];
   countries.forEach(country=>['tier1','tier2','tier3'].forEach(tier=>(source?.[country]?.[tier]||[]).forEach(row=>{
-    const team=row?.team;if(!team||team===state.playerTeam)return;
+    const team=row?.team;if(!team||team===state.playerTeam||llIsReserveTeam(team))return;
     rows.push({team,country,tier,stars:teamStars(state,team)});
   })));
   return rows.filter(item=>(!options.tier||item.tier===options.tier)&&item.stars<=num(options.maxStars,6));

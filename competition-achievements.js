@@ -19,6 +19,7 @@ const EUROPE=[
 const REWARDS={top:{ap:300,lp:360},second:{ap:150,lp:180},cup:{ap:220,lp:250}};
 const PREFIX='competition_title_';
 const definitions=[];
+definitions.push({id:PREFIX+'ger_third',country:'GER',kind:'third',name:'Almanya · 3. Liga Şampiyonu',description:'3. Liga sezonunu zirvede bitir.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'eng_third',country:'ENG',kind:'third',name:'İngiltere · League One Şampiyonu',description:'League One sezonunu zirvede bitir.',reward:REWARDS.second});
 
 COMPETITIONS.forEach(meta=>{

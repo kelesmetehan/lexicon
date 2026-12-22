@@ -10,6 +10,7 @@ LL_TIER2_POOLS.TUR=LL_FIRST_TEAMS.map(team=>({...team,country:'TUR',tier:'domest
    promotion or promotion play-offs. Keep the explicit list authoritative and
    use only conservative name fallbacks for future U21/U23/Jong/B additions. */
 const LL_PROMOTION_INELIGIBLE_TEAMS=Object.freeze([
+  'TSG 1899 Hoffenheim II','VfB Stuttgart II',
   'Real Sociedad B',
   'AZ Alkmaar U21','PSV Eindhoven U21','Ajax Amsterdam U21','FC Utrecht U21',
   'SL Benfica B','FC Porto B','Sporting CP B'
@@ -261,9 +262,193 @@ const LL_TIER3_POOLS={ENG:[
     "tier": "domestic-tier3"
   }
 ]};
+LL_TIER3_POOLS.GER=[
+  {
+    "name": "1. FC Saarbrücken",
+    "short": "SBR",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/417.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Alemannia Aachen",
+    "short": "AAC",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/23.svg",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "FC Ingolstadt 04",
+    "short": "FCI",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/171.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Fortuna Köln",
+    "short": "FKO",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/1718.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Hansa Rostock",
+    "short": "HRO",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/102.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Jahn Regensburg",
+    "short": "JRE",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/181.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "MSV Duisburg",
+    "short": "MSV",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/107.svg",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Rot-Weiss Essen",
+    "short": "RWE",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/109.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "SC Verl",
+    "short": "VER",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/114.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "SG Sonnenhof Großaspach",
+    "short": "SGA",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/529.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "SV Meppen",
+    "short": "MEP",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/599.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "SV Waldhof Mannheim",
+    "short": "SVM",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/553.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "SV Wehen Wiesbaden",
+    "short": "WEH",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/174.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "TSG 1899 Hoffenheim II",
+    "short": "HOF2",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/2396.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "TSV Havelse",
+    "short": "HAV",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/126.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "VfB Stuttgart II",
+    "short": "VFB2",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/184.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Viktoria Köln",
+    "short": "VIK",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/2199.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Würzburger Kickers",
+    "short": "FWK",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/398.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "Energie Cottbus",
+    "short": "COT",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/93.svg",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  },
+  {
+    "name": "VfL Osnabrück",
+    "short": "OSN",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ger/3-liga/36.png",
+    "country": "GER",
+    "tier": "domestic-tier3"
+  }
+];
+LL_COUNTRY_META.GER.tier3Label='3. Liga';
+LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",
