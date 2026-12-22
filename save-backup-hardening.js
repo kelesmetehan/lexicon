@@ -31,13 +31,13 @@ function llValidateImportedCareer(state){
   for(const code of countries)if(!legacyLeagues&&leagueTree[code]?.tier3){
     const league=llMLLeagueLabel(code,'tier3');
     const names=new Set(leagueTree[code].tier3),weeks=state.schedules?.[code]?.tier3,pairs=new Set();
-    if(!Array.isArray(weeks)||weeks.length!==2*((code==='TUR'?18:names.size)-1))throw Error(league+' hafta sayısı geçersiz.');
+    if(!Array.isArray(weeks)||weeks.length!==2*((llGroupSize(code)||names.size)-1))throw Error(league+' hafta sayısı geçersiz.');
     for(const week of weeks){
       const used=new Set();
       if(!Array.isArray(week)||week.length!==names.size/2)throw Error(league+' haftası eksik.');
       for(const f of week){
         const key=JSON.stringify([f.home,f.away]);
-        if(code==='TUR'&&llTRGroup(state,f.home)!==llTRGroup(state,f.away))throw Error('TFF 2. Lig grupları arasında lig maçı olamaz.');
+        if(llGroupSize(code)&&llTRGroup(state,f.home,code)!==llTRGroup(state,f.away,code))throw Error(league+' grupları arasında lig maçı olamaz.');
         if(!names.has(f.home)||!names.has(f.away)||f.home===f.away||used.has(f.home)||used.has(f.away)||pairs.has(key))throw Error(league+' fikstürü geçersiz.');
         used.add(f.home);used.add(f.away);pairs.add(key);
       }

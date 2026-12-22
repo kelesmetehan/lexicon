@@ -110,7 +110,7 @@
         if(!team||team===performance.from||(typeof globalThis.llIsReserveTeam==='function'&&llIsReserveTeam(team)))return;
         const promoted=[...info.promoted||[],...info.promoted3||[]].includes(team),relegated=[...info.relegated||[],...info.relegated2||[]].includes(team);
         const nextTier=info.relegated2?.includes(team)?"tier3":info.promoted3?.includes(team)?"tier2":promoted?'tier1':relegated?'tier2':tier;
-        out.push({team,country,tier,nextTier,stars:teamStars(state,team),position:row.position||index+1,teamCount:llTRGrouped(country,tier)?18:rows.length,promoted,relegated,row});
+        out.push({team,country,tier,nextTier,stars:teamStars(state,team),position:row.position||index+1,teamCount:llTRGrouped(country,tier)?llGroupSize(country):rows.length,promoted,relegated,row});
       });
     }
     return out;

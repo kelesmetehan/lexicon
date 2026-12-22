@@ -18,7 +18,7 @@ const LL_PROMOTION_INELIGIBLE_TEAMS=Object.freeze([
 const LL_PROMOTION_INELIGIBLE_TEAM_SET=new Set(LL_PROMOTION_INELIGIBLE_TEAMS);
 function llIsReserveTeam(name){
   const canonical=LL_TEAM_NAME_ALIASES[String(name||'')]||String(name||'');
-  return LL_PROMOTION_INELIGIBLE_TEAM_SET.has(canonical)||/\bU(?:21|23)\b/i.test(canonical)||/^Jong\s/i.test(canonical)||/\sB$/i.test(canonical);
+  return ['Bilbao Athletic','Deportivo Fabril','RC Celta Fortuna','Atlético Madrileño','RM Castilla'].includes(canonical)||LL_PROMOTION_INELIGIBLE_TEAM_SET.has(canonical)||/\bU(?:21|23)\b/i.test(canonical)||/^Jong\s/i.test(canonical)||/\sB$/i.test(canonical);
 }
 function llIsPromotionEligibleTeam(name){return !!name&&!llIsReserveTeam(name);}
 /* Eredivisie 2026 başlangıç dizilimi: kullanıcı tarafından sağlanan güncel 18 kulüp sırası.
@@ -262,6 +262,370 @@ const LL_TIER3_POOLS={ENG:[
     "tier": "domestic-tier3"
   }
 ]};
+LL_TIER3_POOLS.ESP=[
+  {
+    "name": "AD Mérida",
+    "country": "ESP",
+    "short": "ES1",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/11989.png"
+  },
+  {
+    "name": "Arenas de Getxo",
+    "country": "ESP",
+    "short": "ES2",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/4657.png"
+  },
+  {
+    "name": "Barakaldo",
+    "country": "ESP",
+    "short": "ES3",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/425.png"
+  },
+  {
+    "name": "Bilbao Athletic",
+    "country": "ESP",
+    "short": "ES4",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/348.png"
+  },
+  {
+    "name": "CD Coria",
+    "country": "ESP",
+    "short": "ES5",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/677.png"
+  },
+  {
+    "name": "CD Extremadura",
+    "country": "ESP",
+    "short": "ES6",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/152505.png"
+  },
+  {
+    "name": "CD Lugo",
+    "country": "ESP",
+    "short": "ES7",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1598.png"
+  },
+  {
+    "name": "CP Cacereño",
+    "country": "ESP",
+    "short": "ES8",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/602.png"
+  },
+  {
+    "name": "CD Tenerife",
+    "country": "ESP",
+    "short": "ES9",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/cd_tenerife.png"
+  },
+  {
+    "name": "Deportivo Fabril",
+    "country": "ESP",
+    "short": "ES10",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/905.png"
+  },
+  {
+    "name": "RC Celta Fortuna",
+    "country": "ESP",
+    "short": "ES11",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/rc_celta_fortuna.png"
+  },
+  {
+    "name": "Ponferradina",
+    "country": "ESP",
+    "short": "ES12",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/3287.png"
+  },
+  {
+    "name": "Pontevedra",
+    "country": "ESP",
+    "short": "ES13",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1997.png"
+  },
+  {
+    "name": "Racing Ferrol",
+    "country": "ESP",
+    "short": "ES14",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2055.png"
+  },
+  {
+    "name": "Real Avilés Industrial",
+    "country": "ESP",
+    "short": "ES15",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2096.png"
+  },
+  {
+    "name": "Real Unión Club",
+    "country": "ESP",
+    "short": "ES16",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2130.png"
+  },
+  {
+    "name": "UD Logroñés",
+    "country": "ESP",
+    "short": "ES17",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1578.png"
+  },
+  {
+    "name": "UD Ourense",
+    "country": "ESP",
+    "short": "ES18",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/27634.png"
+  },
+  {
+    "name": "Unionistas CF",
+    "country": "ESP",
+    "short": "ES19",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/54657.png"
+  },
+  {
+    "name": "Zamora CF",
+    "country": "ESP",
+    "short": "ES20",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2785.png"
+  },
+  {
+    "name": "Águilas FC",
+    "country": "ESP",
+    "short": "ES21",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/90.png"
+  },
+  {
+    "name": "Alcorcón",
+    "country": "ESP",
+    "short": "ES22",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/64.png"
+  },
+  {
+    "name": "Algeciras CF",
+    "country": "ESP",
+    "short": "ES23",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/166.png"
+  },
+  {
+    "name": "Antequera CF",
+    "country": "ESP",
+    "short": "ES24",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/227.png"
+  },
+  {
+    "name": "Atlético Madrileño",
+    "country": "ESP",
+    "short": "ES25",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/323.png"
+  },
+  {
+    "name": "CD Teruel",
+    "country": "ESP",
+    "short": "ES26",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2485.png"
+  },
+  {
+    "name": "CE Europa",
+    "country": "ESP",
+    "short": "ES27",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/8760.png"
+  },
+  {
+    "name": "FC Cartagena",
+    "country": "ESP",
+    "short": "ES28",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/643.png"
+  },
+  {
+    "name": "Gimnàstic Tarragona",
+    "country": "ESP",
+    "short": "ES29",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1228.png"
+  },
+  {
+    "name": "Hércules",
+    "country": "ESP",
+    "short": "ES30",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1311.png"
+  },
+  {
+    "name": "CD Eldense",
+    "country": "ESP",
+    "short": "ES31",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/cd_eldense.png"
+  },
+  {
+    "name": "Juventud Torremolinos",
+    "country": "ESP",
+    "short": "ES32",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/4770.png"
+  },
+  {
+    "name": "Rayo Majadahonda",
+    "country": "ESP",
+    "short": "ES33",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2078.png"
+  },
+  {
+    "name": "Real Jaén",
+    "country": "ESP",
+    "short": "ES34",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2104.png"
+  },
+  {
+    "name": "Real Murcia",
+    "country": "ESP",
+    "short": "ES35",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2113.png"
+  },
+  {
+    "name": "CE Sabadell FC",
+    "country": "ESP",
+    "short": "ES36",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/ce_sabadell_fc.png"
+  },
+  {
+    "name": "RM Castilla",
+    "country": "ESP",
+    "short": "ES37",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2170.png"
+  },
+  {
+    "name": "UD Ibiza",
+    "country": "ESP",
+    "short": "ES38",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/1352.png"
+  },
+  {
+    "name": "UE Sant Andreu",
+    "country": "ESP",
+    "short": "ES39",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2247.png"
+  },
+  {
+    "name": "Villarreal B",
+    "country": "ESP",
+    "short": "ES40",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/esp/primera-federacion/2717.png"
+  }
+];
+LL_COUNTRY_META.ESP.tier3Label='Primera Federación';
+LL_LEAGUE_META.ESP.tier3={...LL_LEAGUE_META.ESP.tier2,label:'Primera Federación',teamCount:40,groupSize:20,promoteDirect:1,playoffFrom:2,playoffTo:5,relegate:0};
 LL_TIER3_POOLS.TUR=[
   {
     "name": "Hatayspor",
@@ -776,7 +1140,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",

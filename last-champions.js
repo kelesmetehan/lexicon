@@ -23,7 +23,7 @@ function llV13CompetitionLabel(key){
   const domestic=llV13DomesticParts(key);
   if(domestic){
     if(domestic.tier==='cup')return typeof LL_DOMESTIC_CUP_NAMES==='object'?(LL_DOMESTIC_CUP_NAMES[domestic.country]||'Yerel Kupa'):'Yerel Kupa';
-    if(domestic.tier==='white'||domestic.tier==='red')return 'TFF 2. Lig · '+llTRGroupName(domestic.tier==='red'?1:0);
+    if(domestic.tier==='white'||domestic.tier==='red')return llMLLeagueLabel(domestic.country,'tier3')+' · '+llTRGroupName(domestic.tier==='red'?1:0,domestic.country);
     if(typeof llMLLeagueLabel==='function')return llMLLeagueLabel(domestic.country,domestic.tier);
     const meta=typeof LL_COUNTRY_META==='object'?LL_COUNTRY_META[domestic.country]:null;
     return domestic.tier==='tier3'?meta?.tier3Label:domestic.tier==='tier1'?(meta?.tier1Label||'1. Lig'):(meta?.tier2Label||'2. Lig');
