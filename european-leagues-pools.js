@@ -1502,6 +1502,190 @@ LL_TIER3_POOLS.NED=[
 ];
 LL_COUNTRY_META.NED.tier3Label='Tweede Divisie';
 LL_LEAGUE_META.NED.tier3={...LL_LEAGUE_META.NED.tier2,label:'Tweede Divisie',teamCount:18,promoteDirect:2,promotePlayoff:1,playoffFrom:3,playoffTo:7,relegate:0};
+LL_TIER3_POOLS.POR=[
+  {
+    "name": "AD Fafe",
+    "country": "POR",
+    "short": "PT1",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/ad-fafe.png"
+  },
+  {
+    "name": "Leça FC",
+    "country": "POR",
+    "short": "PT2",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/leca-fc.png"
+  },
+  {
+    "name": "AD Marco 09",
+    "country": "POR",
+    "short": "PT3",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/ad-marco-09.png"
+  },
+  {
+    "name": "FC Paços de Ferreira",
+    "country": "POR",
+    "short": "PT4",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/fc-pacos-de-ferreira.png"
+  },
+  {
+    "name": "USC Paredes",
+    "country": "POR",
+    "short": "PT5",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/usc-paredes.png"
+  },
+  {
+    "name": "SC São João de Ver",
+    "country": "POR",
+    "short": "PT6",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/sc-sao-joao-de-ver.png"
+  },
+  {
+    "name": "CD Trofense",
+    "country": "POR",
+    "short": "PT7",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/cd-trofense.png"
+  },
+  {
+    "name": "Varzim SC",
+    "country": "POR",
+    "short": "PT8",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/varzim-sc.png"
+  },
+  {
+    "name": "SC Vianense",
+    "country": "POR",
+    "short": "PT9",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/sc-vianense.png"
+  },
+  {
+    "name": "Vitória Guimarães B",
+    "country": "POR",
+    "short": "PT10",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/vitoria-guimaraes-b.png"
+  },
+  {
+    "name": "Atlético CP",
+    "country": "POR",
+    "short": "PT11",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/atletico-cp.png"
+  },
+  {
+    "name": "CF Os Belenenses",
+    "country": "POR",
+    "short": "PT12",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/cf-os-belenenses.png"
+  },
+  {
+    "name": "Caldas SC",
+    "country": "POR",
+    "short": "PT13",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/caldas-sc.png"
+  },
+  {
+    "name": "Louletano DC",
+    "country": "POR",
+    "short": "PT14",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/louletano-dc.png"
+  },
+  {
+    "name": "Lusitano Évora",
+    "country": "POR",
+    "short": "PT15",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/lusitano-evora.png"
+  },
+  {
+    "name": "CD Mafra",
+    "country": "POR",
+    "short": "PT16",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/cd-mafra.png"
+  },
+  {
+    "name": "UD Oliveirense",
+    "country": "POR",
+    "short": "PT17",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/ud-oliveirense.png"
+  },
+  {
+    "name": "SC Covilhã",
+    "country": "POR",
+    "short": "PT18",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/sc-covilha.png"
+  },
+  {
+    "name": "União de Santarém",
+    "country": "POR",
+    "short": "PT19",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/uniao-de-santarem.png"
+  },
+  {
+    "name": "Vitória de Sernache",
+    "country": "POR",
+    "short": "PT20",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/por/liga-3/vitoria-de-sernache.png"
+  }
+];
+LL_COUNTRY_META.POR.tier3Label='Liga 3';
+LL_LEAGUE_META.POR.tier3={...LL_LEAGUE_META.POR.tier2,label:'Liga 3',teamCount:20,groupSize:10,promoteDirect:1,promotePlayoff:1,playoffFrom:2,playoffTo:5,relegate:0};
 LL_TIER3_POOLS.TUR=[
   {
     "name": "Hatayspor",
@@ -2016,7 +2200,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.NED.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ITA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.POR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.NED.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ITA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",

@@ -685,7 +685,7 @@ function llV2EnsureEurope(){
 }
 function llV2FinishEuropeRound(winner){const e=lexLeague.state.europe;if(!e)return;e.pending=null;if(winner!==lexLeague.state.playerTeam){e.alive=false;return;}e.round++;if(e.round>=LL_EURO_ROUNDS.length){e.winner=lexLeague.state.playerTeam;e.alive=false;lexLeague.state.trophies.push({season:lexLeague.state.season,name:e.type==='ucl'?'UEFA Şampiyonlar Ligi':e.type==='uel'?'UEFA Avrupa Ligi':'UEFA Konferans Ligi'});}}
 
-function llV2FinishRemainingLeague(){const s=lexLeague.state;for(const key of (s.schedules.tier3?['super','first','tier3']:['super','first']))for(let w=0;w<s.schedules[key].length;w++){const round=s.schedules[key][w];if(round.every(f=>s.results.some(r=>r.season===s.season&&r.competition==='league'&&r.home===f.home&&r.away===f.away)))continue;round.filter(f=>!s.results.some(r=>r.season===s.season&&r.competition==='league'&&r.home===f.home&&r.away===f.away)).forEach(f=>llV2SimFixture(f,'league',key,w+1));}}
+function llV2FinishRemainingLeague(){const s=lexLeague.state;for(const key of (s.schedules.tier3?['super','first','tier3']:['super','first']))for(let w=0;w<s.schedules[key].length;w++){const round=s.schedules[key][w];if(round.every(f=>s.results.some(r=>r.season===s.season&&r.competition==='league'&&Number(r.week)===w+1&&r.home===f.home&&r.away===f.away)))continue;round.filter(f=>!s.results.some(r=>r.season===s.season&&r.competition==='league'&&Number(r.week)===w+1&&r.home===f.home&&r.away===f.away)).forEach(f=>llV2SimFixture(f,'league',key,w+1));}}
 function llV2PromotionPlayoffRows(rows,state=lexLeague.state){
   if(typeof llMLPromotionPlan==='function')return llMLPromotionPlan(state,state?.playerCountry||'TUR',rows).playoffRows||[];
   return rows.slice(2,7);

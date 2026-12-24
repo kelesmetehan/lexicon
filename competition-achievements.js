@@ -19,6 +19,7 @@ const EUROPE=[
 const REWARDS={top:{ap:300,lp:360},second:{ap:150,lp:180},cup:{ap:220,lp:250}};
 const PREFIX='competition_title_';
 const definitions=[];
+definitions.push({id:PREFIX+'por_third',country:'POR',kind:'third',name:'Portekiz · Liga 3 Grup Şampiyonu',description:'Grup A veya Grup B’de şampiyon ol.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'ned_third',country:'NED',kind:'third',name:'Hollanda · Tweede Divisie Şampiyonu',description:'Tweede Divisie sezonunu şampiyon tamamla.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'ita_third',country:'ITA',kind:'third',name:'İtalya · Serie C Grup Şampiyonu',description:'Serie C’de grubunu lider bitir.',reward:REWARDS.second});
 definitions.push({id:PREFIX+'fra_third',country:'FRA',kind:'third',name:'Fransa · Ligue 3 Şampiyonu',description:'Ligue 3 sezonunu şampiyon tamamla.',reward:REWARDS.second});

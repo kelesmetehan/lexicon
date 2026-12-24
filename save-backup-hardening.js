@@ -31,8 +31,9 @@ function llValidateImportedCareer(state){
   for(const code of countries)if(!legacyLeagues&&leagueTree[code]?.tier3){
     const league=llMLLeagueLabel(code,'tier3');
     const names=new Set(leagueTree[code].tier3),weeks=state.schedules?.[code]?.tier3,pairs=new Set();
-    if(!Array.isArray(weeks)||weeks.length!==2*((llGroupSize(code)||names.size)-1))throw Error(league+' hafta sayısı geçersiz.');
-    for(const week of weeks){
+    if(!Array.isArray(weeks)||weeks.length!==(code==='POR'?4:2)*((llGroupSize(code)||names.size)-1))throw Error(league+' hafta sayısı geçersiz.');
+    for(const [index,week] of weeks.entries()){
+      if(code==='POR'&&index===weeks.length/2)pairs.clear();
       const used=new Set();
       if(!Array.isArray(week)||week.length!==names.size/2)throw Error(league+' haftası eksik.');
       for(const f of week){
