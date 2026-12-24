@@ -1336,6 +1336,172 @@ LL_TIER3_POOLS.ITA=[
 ];
 LL_COUNTRY_META.ITA.tier3Label='Serie C';
 LL_LEAGUE_META.ITA.tier3={...LL_LEAGUE_META.ITA.tier2,label:'Serie C',teamCount:60,groupSize:20,promoteDirect:1,playoffFrom:2,playoffTo:5,relegate:0};
+LL_TIER3_POOLS.NED=[
+  {
+    "name": "AFC Amsterdam",
+    "country": "NED",
+    "short": "NL1",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/afc-amsterdam.png"
+  },
+  {
+    "name": "BVV Barendrecht",
+    "country": "NED",
+    "short": "NL2",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/bvv-barendrecht.png"
+  },
+  {
+    "name": "GVVV",
+    "country": "NED",
+    "short": "NL3",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/gvvv.png"
+  },
+  {
+    "name": "HHC Hardenberg",
+    "country": "NED",
+    "short": "NL4",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/hhc-hardenberg.png"
+  },
+  {
+    "name": "HSV Hoek",
+    "country": "NED",
+    "short": "NL5",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/hsv-hoek.png"
+  },
+  {
+    "name": "IJsselmeervogels",
+    "country": "NED",
+    "short": "NL6",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/ijsselmeervogels.png"
+  },
+  {
+    "name": "Jong Almere City",
+    "country": "NED",
+    "short": "NL7",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/jong-almere-city.png"
+  },
+  {
+    "name": "Jong Sparta Rotterdam",
+    "country": "NED",
+    "short": "NL8",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/jong-sparta-rotterdam.png"
+  },
+  {
+    "name": "Koninklijke HFC",
+    "country": "NED",
+    "short": "NL9",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/koninklijke-hfc.png"
+  },
+  {
+    "name": "VV Katwijk",
+    "country": "NED",
+    "short": "NL10",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/vv-katwijk.png"
+  },
+  {
+    "name": "VV Kloetinge",
+    "country": "NED",
+    "short": "NL11",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/vv-kloetinge.png"
+  },
+  {
+    "name": "Kozakken Boys",
+    "country": "NED",
+    "short": "NL12",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/kozakken-boys.png"
+  },
+  {
+    "name": "Quick Boys",
+    "country": "NED",
+    "short": "NL13",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/quick-boys.png"
+  },
+  {
+    "name": "Rijnsburgse Boys",
+    "country": "NED",
+    "short": "NL14",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/rijnsburgse-boys.png"
+  },
+  {
+    "name": "ROHDA Raalte",
+    "country": "NED",
+    "short": "NL15",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/rohda-raalte.png"
+  },
+  {
+    "name": "SV Spakenburg",
+    "country": "NED",
+    "short": "NL16",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/sv-spakenburg.png"
+  },
+  {
+    "name": "De Treffers",
+    "country": "NED",
+    "short": "NL17",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/de-treffers.png"
+  },
+  {
+    "name": "RKAV Volendam",
+    "country": "NED",
+    "short": "NL18",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ned/tweede-divisie/rkav-volendam.png"
+  }
+];
+LL_COUNTRY_META.NED.tier3Label='Tweede Divisie';
+LL_LEAGUE_META.NED.tier3={...LL_LEAGUE_META.NED.tier2,label:'Tweede Divisie',teamCount:18,promoteDirect:2,promotePlayoff:1,playoffFrom:3,playoffTo:7,relegate:0};
 LL_TIER3_POOLS.TUR=[
   {
     "name": "Hatayspor",
@@ -1850,7 +2016,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.ITA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.NED.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ITA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",
