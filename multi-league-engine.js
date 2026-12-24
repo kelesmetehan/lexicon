@@ -4,7 +4,7 @@
  * Serialized saves use {COUNTRY:{tier1,tier2,tier3?}} exclusively. Non-enumerable
  * super/first/cup accessors are a runtime-only bridge for the proven match UI.
  */
-var LL_MULTI_LEAGUE_ENGINE_VERSION=7;
+var LL_MULTI_LEAGUE_ENGINE_VERSION=8;
 var LL_COUNTRY_CODES=['TUR','ENG','GER','ESP','FRA','ITA','NED','POR'];
 /* Countries introduced into an already-running career keep that season's existing
    European field untouched. Their domestic results become authoritative for Europe
@@ -13,34 +13,37 @@ var LL_MIDSEASON_EUROPE_GRANDFATHER_COUNTRIES=new Set(['POR']);
 var LL_MULTI_MANAGER_OFFER_COUNT=5; // Five exposes several countries without an 8+ choice wall.
 
 
-// Each half of the domestic third tier is a separate group.
+// Each block of the domestic third tier is a separate group.
 function llGroupSize(c){return LL_LEAGUE_META[c]?.tier3?.groupSize||0;}
+function llGroupIDs(c){return c==='ITA'?[0,1,2]:[0,1];}
+function llGroupKey(g,c){return c==='ITA'?['a','b','c'][g]:g?'red':'white';}
+function llThirdDropCount(c){return c==='ITA'?4:3;}
 function llTRGrouped(c,t){return t==='tier3'&&!!llGroupSize(c);}
 function llTRGroup(s,name=s.playerTeam,c=s.playerCountry){
  const size=llGroupSize(c),idx=s.leagues?.[c]?.tier3?.indexOf(name)??-1;
  return !size||idx<0?-1:Math.floor(idx/size);
 }
-function llTRGroupName(g,c='TUR'){return c==='ESP'?'Grup '+(g+1):g===0?'Beyaz Grup':'Kırmızı Grup';}
+function llTRGroupName(g,c='TUR'){return c==='ITA'?'Grup '+'ABC'[g]:c==='ESP'?'Grup '+(g+1):g===0?'Beyaz Grup':'Kırmızı Grup';}
 function llTRRows(s,rows,name=s.playerTeam){
- const c=rows?.length===40?'ESP':rows?.length===36?'TUR':null;
+ const c=rows?.length===60?'ITA':rows?.length===40?'ESP':rows?.length===36?'TUR':null;
  if(!c)return rows;
  const g=llTRGroup(s,name,c);
  return g<0?rows:rows.filter(r=>llTRGroup(s,r.team,c)===g);
 }
 function llTRSchedule(c,t,names){
  if(!llTRGrouped(c,t))return llGenerateSchedule(names);
- const size=llGroupSize(c),a=llGenerateSchedule(names.slice(0,size)),b=llGenerateSchedule(names.slice(size));
- return a.map((round,i)=>round.concat(b[i]));
+ const size=llGroupSize(c),groups=llGroupIDs(c).map(g=>llGenerateSchedule(names.slice(g*size,(g+1)*size)));
+ return groups[0].map((_,i)=>groups.flatMap(schedule=>schedule[i]));
 }
 function llTRSummary(s,tier2,winner,finalRows,c){
  const rows=finalRows||llMLSortRows(s,c,'tier3');
- const groups=[0,1].map(g=>llV2SnapshotRows(rows.filter(r=>llTRGroup(s,r.team,c)===g),s).map(r=>({...r,group:g})));
+ const groups=llGroupIDs(c).map(g=>llV2SnapshotRows(rows.filter(r=>llTRGroup(s,r.team,c)===g),s).map(r=>({...r,group:g})));
  if(groups.some(a=>a.length!==llGroupSize(c)))throw Error(c+' grup sayıları geçersiz.');
  const champions=groups.map(a=>a[0].team);
  const eligible=groups.map(a=>a.filter(r=>llIsPromotionEligibleTeam(r.team)));
  const fields=eligible.map(a=>[a[1],a[4],a[2],a[3]].map(r=>r.team));
- const playoffWinner3=fields.flat().includes(winner)?winner:llMLKnockoutWinner(s,fields.flat());
- return {tier3Rows:groups.flat(),groupChampions:champions,promoted3:[...eligible.map(a=>a[0].team),playoffWinner3],playoffWinner3,relegated2:tier2.slice(-3).map(r=>r.team)};
+ const playoffWinner3=fields.flat().includes(winner)?winner:c==='ITA'?llITNationalFinal(groups.flat(),fields.map(teams=>llMLKnockoutWinner(s,teams)),(x,y)=>llMLKnockoutWinner(s,[x,y])):llMLKnockoutWinner(s,fields.flat());
+ return {tier3Rows:groups.flat(),groupChampions:champions,promoted3:[...eligible.map(a=>a[0].team),playoffWinner3],playoffWinner3,relegated2:tier2.slice(-llThirdDropCount(c)).map(r=>r.team)};
 }
 function llTRRebalance(oldNames,move){
  const incoming=move.relegated2.slice();
@@ -50,20 +53,53 @@ function llTRPlayoffStart(s,rows){
  const win=(a,b)=>llV2SimFixture({home:a,away:b},'playoff');
  const pairs=rows=>{const a=rows.filter(r=>llIsPromotionEligibleTeam(r.team));return [[a[1].team,a[4].team],[a[2].team,a[3].team]];};
  const mine=pairs(rows),match=mine.find(p=>p.includes(s.playerTeam));
+ if(s.playerCountry==='ITA'){
+  const all=llMLSortRows(s,'ITA','tier3'),others=llGroupIDs('ITA').filter(g=>g!==llTRGroup(s)).map(g=>pairs(all.filter(r=>llTRGroup(s,r.team)===g)));
+  s.playoff={italyGroups:true,stage:'qf',opponent:match.find(n=>n!==s.playerTeam),other:win(...mine.find(p=>p!==match)),finalists:others.map(p=>win(win(...p[0]),win(...p[1]))),eligibleTeams:[mine,...others].flat(2)};
+  return;
+ }
  const opposite=llMLSortRows(s,s.playerCountry,'tier3').filter(r=>llTRGroup(s,r.team)!==llTRGroup(s));
  const rivals=pairs(opposite);
  const finalist=win(win(...rivals[0]),win(...rivals[1]));
  s.playoff={turkeyGroups:true,stage:'qf',opponent:match.find(n=>n!==s.playerTeam),other:win(...mine.find(p=>p!==match)),seed3:finalist,eligibleTeams:[...mine,...rivals].flat()};
 }
 function llTRGroupTables(summary,live,c){
- return (c==='ESP'?'<small>Ⓡ Rezerv takımlar yükselmez. Hakları sıradaki uygun takıma geçer.</small>':'')+[0,1].map(g=>{
+ return (['ESP','ITA'].includes(c)?'<small>Ⓡ Rezerv takımlar yükselmez. Hakları sıradaki uygun takıma geçer.</small>':'')+llGroupIDs(c).map(g=>{
   const rows=summary.tier3Rows.filter(r=>r.group===g);
-  return '<h3>'+llTRGroupName(g,c)+'</h3>'+(live?llV13ChampionBadge(llV13LastChampion(live,llV13DomesticCompetition(c,g?'red':'white'))):'')+llMLArchivedTableHtml({...summary,tier3Rows:rows,rules:{directCount:1,playoffCount:1,playoffFrom:2,playoffTo:5}},c,'tier3');
+  return '<h3>'+llTRGroupName(g,c)+'</h3>'+(live?llV13ChampionBadge(llV13LastChampion(live,llV13DomesticCompetition(c,llGroupKey(g,c)))):'')+llMLArchivedTableHtml({...summary,tier3Rows:rows,rules:{directCount:1,playoffCount:1,playoffFrom:2,playoffTo:5}},c,'tier3');
  }).join('');
 }
 function llTRTableView(s,c=s.playerCountry){
  const info={tier3Rows:llMLSortRows(s,c,'tier3').map(r=>({...r,group:llTRGroup(s,r.team,c)}))};
  return llTRGroupTables(info,s,c);
+}
+
+// The best group final winner by the league's points, GD, GF and seed gets a bye.
+function llITFinalOrder(rows,teams){
+ const ordered=[...rows].sort((a,b)=>b.Pts-a.Pts||b.GD-a.GD||b.GF-a.GF);
+ const rank=new Map(ordered.map((r,i)=>[r.team,i]));
+ return [...teams].sort((a,b)=>rank.get(a)-rank.get(b));
+}
+function llITNationalFinal(rows,teams,win){
+ const [bye,x,y]=llITFinalOrder(rows,teams);
+ return win(bye,win(x,y));
+}
+function llITFinishPlayoff(s,p,winner){
+ const win=(home,away)=>llV2SimFixture({home,away},'playoff');
+ const finish=t=>{s.playoff=null;llV2FinalizeSeason(t);};
+ if(p.stage==='final')return finish(winner);
+ if(p.stage==='national'){
+  if(winner!==s.playerTeam)return finish(win(p.bye,winner));
+  p.stage='final';p.opponent=p.bye;return;
+ }
+ if(p.stage==='qf'&&winner===s.playerTeam){p.stage='sf';p.opponent=p.other;return;}
+ const local=p.stage==='qf'?win(winner,p.other):winner;
+ const rows=llMLSortRows(s,'ITA','tier3');
+ const teams=[local,...p.finalists];
+ if(local!==s.playerTeam)return finish(llITNationalFinal(rows,teams,win));
+ const [bye,x,y]=llITFinalOrder(rows,teams);
+ if(bye===local){p.stage='final';p.opponent=win(x,y);}
+ else{p.stage='national';p.bye=bye;p.opponent=x===local?y:x;}
 }
 let llCreatingCareer=false;
 function llActiveTiers(state,country){return state?.leagues?.[country]?.tier3?['tier1','tier2','tier3']:['tier1','tier2'];}
@@ -316,7 +352,7 @@ function llMLScaleGoal(goal,count,cupName,country='TUR',tier='tier1'){
   const out=llMLLocalizeGoal(goal,country,tier);
   
   if(out.type==='league_position'&&out.value){out.value=llMLScalePosition(out.value,count);if(tier==='tier3')out.label='Ligi ilk '+out.value+' içinde bitir';else out.label=String(out.label).replace(/ilk\s+\d+/i,`ilk ${out.value}`);}
-  out.label=llMLCompetitionText(out.label,country,tier).replace(/Coupe de France[’']nda/g,'Coupe de France’ta').replace(/Copa del Rey[’']nda/g,'Copa del Rey’de').replace(/FA Cup[’']nda/g,'FA Cup’ta').replace(/(?:Ziraat )*Türkiye Kupası/g,cupName||LL_DOMESTIC_CUP_NAMES[country]||'Türkiye Kupası');
+  out.label=llMLCompetitionText(out.label,country,tier).replace(/Coupe de France[’']nda/g,'Coupe de France’ta').replace(/Coppa Italia[’']nda/g,'Coppa Italia’da').replace(/Copa del Rey[’']nda/g,'Copa del Rey’de').replace(/FA Cup[’']nda/g,'FA Cup’ta').replace(/(?:Ziraat )*Türkiye Kupası/g,cupName||LL_DOMESTIC_CUP_NAMES[country]||'Türkiye Kupası');
   return out;
 }
 var llMLPreviousTeamContextBase=llV2PreviousTeamContext;
@@ -567,10 +603,10 @@ const LL_ML_CAREER_LOSS_PLACES={TUR:4,ENG:3,GER:2,ESP:4,FRA:2,ITA:3,NED:0,POR:3}
 function llMLCareerLossPlaces(country=lexLeague.state?.playerCountry||'TUR'){if(lexLeague.state?.leagues?.[country]?.tier3)return 0;return Math.max(0,Number(LL_ML_CAREER_LOSS_PLACES[country])||0);}
 function llMLCareerLossRange(country,total){const count=llMLCareerLossPlaces(country);return count?`${Math.max(1,Number(total)-count+1)}–${Number(total)}`:'—';}
 llV5IsFirstLeagueRelegated=function(position,total=llMLLeagueMeta(lexLeague.state?.playerCountry||'TUR','tier2').teamCount||20){const count=llMLCareerLossPlaces();return count>0&&Number(position)>Math.max(0,Number(total)-count);};
-llV5DecorateFirstTableHtml=function(html,withLegend=true){const template=document.createElement('template');template.innerHTML=html;const country=lexLeague.state?.playerCountry||'TUR',count=llMLCareerLossPlaces(country),domRows=[...template.content.querySelectorAll('tbody tr')],ranked=llMLSortRows(lexLeague.state,country,'tier2'),plan=llMLPromotionPlan(lexLeague.state,country,ranked),direct=new Set(plan.directRows.map(row=>row.team)),playoff=new Set(plan.playoffRows.map(row=>row.team));for(const row of domRows){row.classList.remove('champion-zone','playoff-zone');const name=row.querySelector('.ll-standing-team-name')?.textContent?.trim();if(direct.has(name))row.classList.add('champion-zone');else if(playoff.has(name))row.classList.add('playoff-zone');if(llIsReserveTeam(name)){row.classList.add('ll-reserve-promotion-ineligible');const host=row.querySelector('.ll-standing-team-name');if(host&&!row.querySelector('.ll-reserve-badge'))host.insertAdjacentHTML('afterend','<span class="ll-reserve-badge" title="Rezerv takım: üst lige çıkamaz ve yükselme play-off oynayamaz"> · B/U21 · terfi yok</span>');}}if(lexLeague.state.leagues[country].tier3)domRows.slice(-3).forEach(row=>row.classList.add('relegation-zone'));if(count)domRows.slice(-count).forEach(row=>row.classList.add('relegation-zone'));const legend=template.content.querySelector('.ll-zone-legend');if(withLegend&&legend){const directLegend=legend.querySelector('span:nth-child(1)'),playoffLegend=legend.querySelector('span:nth-child(2)');if(directLegend)directLegend.innerHTML=`<i class="ll-zone-dot direct"></i>İlk ${plan.directCount} uygun takım: doğrudan yükselir`;if(playoffLegend&&plan.playoffCount)playoffLegend.innerHTML=`<i class="ll-zone-dot playoff"></i>Sonraki ${plan.playoffFieldCount} uygun takım: Play-Off`;else if(playoffLegend&&!plan.playoffCount)playoffLegend.remove();if(plan.ineligibleRows.length&&!legend.querySelector('.ll-reserve-rule'))legend.insertAdjacentHTML('beforeend','<span class="ll-reserve-rule">B/U21 rezerv takımları terfi ve Play-Off dışıdır; boşalan kontenjan sıradaki uygun takıma geçer</span>');if(lexLeague.state.leagues[country].tier3)legend.insertAdjacentHTML('beforeend','<span>Son 3 takım bir alt lige düşer · '+llMLLeagueLabel(country,'tier3')+'</span>');if(count&&!legend.querySelector('.ll-first-career-loss'))legend.insertAdjacentHTML('beforeend',`<span class="ll-first-career-loss"><i class="ll-zone-dot relegation"></i>${llMLCareerLossRange(country,domRows.length)}: oynanmayan alt lige düşer; kariyer sona erer</span>`);}return template.innerHTML;};
+llV5DecorateFirstTableHtml=function(html,withLegend=true){const template=document.createElement('template');template.innerHTML=html;const country=lexLeague.state?.playerCountry||'TUR',count=llMLCareerLossPlaces(country),domRows=[...template.content.querySelectorAll('tbody tr')],ranked=llMLSortRows(lexLeague.state,country,'tier2'),plan=llMLPromotionPlan(lexLeague.state,country,ranked),direct=new Set(plan.directRows.map(row=>row.team)),playoff=new Set(plan.playoffRows.map(row=>row.team));for(const row of domRows){row.classList.remove('champion-zone','playoff-zone');const name=row.querySelector('.ll-standing-team-name')?.textContent?.trim();if(direct.has(name))row.classList.add('champion-zone');else if(playoff.has(name))row.classList.add('playoff-zone');if(llIsReserveTeam(name)){row.classList.add('ll-reserve-promotion-ineligible');const host=row.querySelector('.ll-standing-team-name');if(host&&!row.querySelector('.ll-reserve-badge'))host.insertAdjacentHTML('afterend','<span class="ll-reserve-badge" title="Rezerv takım: üst lige çıkamaz ve yükselme play-off oynayamaz"> · B/U21 · terfi yok</span>');}}if(lexLeague.state.leagues[country].tier3)domRows.slice(-llThirdDropCount(country)).forEach(row=>row.classList.add('relegation-zone'));if(count)domRows.slice(-count).forEach(row=>row.classList.add('relegation-zone'));const legend=template.content.querySelector('.ll-zone-legend');if(withLegend&&legend){const directLegend=legend.querySelector('span:nth-child(1)'),playoffLegend=legend.querySelector('span:nth-child(2)');if(directLegend)directLegend.innerHTML=`<i class="ll-zone-dot direct"></i>İlk ${plan.directCount} uygun takım: doğrudan yükselir`;if(playoffLegend&&plan.playoffCount)playoffLegend.innerHTML=`<i class="ll-zone-dot playoff"></i>Sonraki ${plan.playoffFieldCount} uygun takım: Play-Off`;else if(playoffLegend&&!plan.playoffCount)playoffLegend.remove();if(plan.ineligibleRows.length&&!legend.querySelector('.ll-reserve-rule'))legend.insertAdjacentHTML('beforeend','<span class="ll-reserve-rule">B/U21 rezerv takımları terfi ve Play-Off dışıdır; boşalan kontenjan sıradaki uygun takıma geçer</span>');if(lexLeague.state.leagues[country].tier3)legend.insertAdjacentHTML('beforeend','<span>Son 3 takım bir alt lige düşer · '+llMLLeagueLabel(country,'tier3')+'</span>');if(count&&!legend.querySelector('.ll-first-career-loss'))legend.insertAdjacentHTML('beforeend',`<span class="ll-first-career-loss"><i class="ll-zone-dot relegation"></i>${llMLCareerLossRange(country,domRows.length)}: oynanmayan alt lige düşer; kariyer sona erer</span>`);}return template.innerHTML;};
 function llMLRelabelCareerEnd(root,country){if(!root)return;const count=llMLCareerLossPlaces(country),total=llMLLeagueMeta(country,'tier2').teamCount||20,range=llMLCareerLossRange(country,total);const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes)node.nodeValue=node.nodeValue.replace(/17–20/g,range).replace(/son 4 sıra/gi,`son ${count} sıra`).replace(/TFF 2\. Lig/g,'oynanmayan alt lig');}
 function llMLArchiveSummary(entry,country){if(entry?.countrySummaries?.[country])return entry.countrySummaries[country];if((entry?.country||'TUR')===country)return {country,tier1Rows:entry.superRows||[],tier2Rows:entry.firstRows||[],cupWinner:entry.cupWinner||null,relegated:entry.relegated||[],promoted:entry.promoted||[],playoffWinner:entry.playoffWinner||null,qualifications:entry.qualifications||{ucl:[],uel:[],uecl:[]}};return null;}
-function llMLArchivedTableHtml(summary,country,tier){if(llTRGrouped(country,tier)&&summary.tier3Rows?.length===2*llGroupSize(country))return llTRGroupTables(summary,null,country);const rows=tier==='tier3'?summary.tier3Rows:tier==='tier1'?(summary?.tier1Rows||[]):(summary?.tier2Rows||[]),q=summary?.qualifications||{ucl:[],uel:[],uecl:[]},ucl=new Set(q.ucl||[]),uel=new Set(q.uel||[]),uecl=new Set(q.uecl||[]),meta=llMLLeagueMeta(country,tier),relegate=tier==='tier2'&&summary?.tier3Rows?3:tier==='tier1'?Math.max(0,Number(summary?.rules?.relegateCount??meta.relegate)||0):0,plan=tier!=='tier1'?llMLPromotionPlan(lexLeague.state,country,rows,summary?.rules||null):null,direct=new Set(plan?.directRows.map(row=>row.team)||[]),playoff=new Set(plan?.playoffRows.map(row=>row.team)||[]);return `<div class="ll-table-wrap ll-standings-wrap"><table class="ll-table ll-standings-table ll-compact-standings-table"><thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th></tr></thead><tbody>${rows.map((row,index)=>{const euro=tier==='tier1'?(ucl.has(row.team)?'ucl-zone ':uel.has(row.team)?'uel-zone ':uecl.has(row.team)?'uecl-zone ':''):'';const movement=relegate&&index>=rows.length-relegate?'relegation-zone ':tier!=='tier1'&&direct.has(row.team)?'champion-zone ':tier!=='tier1'&&playoff.has(row.team)?'playoff-zone ':'';const reserve=tier!=='tier1'&&llIsReserveTeam(row.team)?' · B/U21 · terfi yok':'';return `<tr class="${row.team===lexLeague.state.playerTeam?'player ':''}${movement}${euro}"><td>${index+1}</td><td><span class="ll-standing-team">${llTeamLogo(row.team,'table')}<span class="ll-standing-team-name" title="${llEscape(row.team)}">${llEscape(row.team)}</span>${reserve?`<span class="ll-reserve-badge" title="Rezerv takım, yükselme hakkı yok">${country==="ESP"&&tier==="tier3"?"Ⓡ":reserve}</span>`:''}<span class="ll-standing-stars">${Number(row.stars||llV2TeamStarsInState(lexLeague.state,row.team))}★</span></span></td><td>${Number(row.P)||0}</td><td>${Number(row.W)||0}</td><td>${Number(row.D)||0}</td><td>${Number(row.L)||0}</td><td>${Number(row.GF)||0}</td><td>${Number(row.GA)||0}</td><td>${Number(row.GD)||0}</td><td><b>${Number(row.Pts)||0}</b></td></tr>`;}).join('')}</tbody></table></div>`;}
+function llMLArchivedTableHtml(summary,country,tier){if(llTRGrouped(country,tier)&&summary.tier3Rows?.length===llGroupIDs(country).length*llGroupSize(country))return llTRGroupTables(summary,null,country);const rows=tier==='tier3'?summary.tier3Rows:tier==='tier1'?(summary?.tier1Rows||[]):(summary?.tier2Rows||[]),q=summary?.qualifications||{ucl:[],uel:[],uecl:[]},ucl=new Set(q.ucl||[]),uel=new Set(q.uel||[]),uecl=new Set(q.uecl||[]),meta=llMLLeagueMeta(country,tier),relegate=tier==='tier2'&&summary?.tier3Rows?llThirdDropCount(country):tier==='tier1'?Math.max(0,Number(summary?.rules?.relegateCount??meta.relegate)||0):0,plan=tier!=='tier1'?llMLPromotionPlan(lexLeague.state,country,rows,summary?.rules||null):null,direct=new Set(plan?.directRows.map(row=>row.team)||[]),playoff=new Set(plan?.playoffRows.map(row=>row.team)||[]);return `<div class="ll-table-wrap ll-standings-wrap"><table class="ll-table ll-standings-table ll-compact-standings-table"><thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th></tr></thead><tbody>${rows.map((row,index)=>{const euro=tier==='tier1'?(ucl.has(row.team)?'ucl-zone ':uel.has(row.team)?'uel-zone ':uecl.has(row.team)?'uecl-zone ':''):'';const movement=relegate&&index>=rows.length-relegate?'relegation-zone ':tier!=='tier1'&&direct.has(row.team)?'champion-zone ':tier!=='tier1'&&playoff.has(row.team)?'playoff-zone ':'';const reserve=tier!=='tier1'&&llIsReserveTeam(row.team)?' · B/U21 · terfi yok':'';return `<tr class="${row.team===lexLeague.state.playerTeam?'player ':''}${movement}${euro}"><td>${index+1}</td><td><span class="ll-standing-team">${llTeamLogo(row.team,'table')}<span class="ll-standing-team-name" title="${llEscape(row.team)}">${llEscape(row.team)}</span>${reserve?`<span class="ll-reserve-badge" title="Rezerv takım, yükselme hakkı yok">${["ESP","ITA"].includes(country)&&tier==="tier3"?"Ⓡ":reserve}</span>`:''}<span class="ll-standing-stars">${Number(row.stars||llV2TeamStarsInState(lexLeague.state,row.team))}★</span></span></td><td>${Number(row.P)||0}</td><td>${Number(row.W)||0}</td><td>${Number(row.D)||0}</td><td>${Number(row.L)||0}</td><td>${Number(row.GF)||0}</td><td>${Number(row.GA)||0}</td><td>${Number(row.GD)||0}</td><td><b>${Number(row.Pts)||0}</b></td></tr>`;}).join('')}</tbody></table></div>`;}
 llRenderSeasonArchive=function(season=null,tier='tier1',country=lexLeague.state?.playerCountry||'TUR'){const state=lexLeague.state,history=[...(state?.seasonHistory||[])].sort((a,b)=>b.season-a.season);llSetWide(true);if(!history.length){llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-title">Sezon <em>Arşivi</em></div><div class="ll-notice">Henüz tamamlanmış sezon yok.</div><button class="ll-btn" onclick="${state?.seasonEnded?'llRenderSeasonEnd()':'llRenderDashboard()'}">← Geri</button></div></div>`;return;}const requested=Number(season),entry=history.find(item=>Number(item.season)===requested)||history[0],countries=LL_COUNTRY_CODES.filter(code=>llMLArchiveSummary(entry,code)),selected=countries.includes(country)?country:(countries[0]||entry.country||'TUR'),selectedTier=tier==='tier3'&&llMLArchiveSummary(entry,selected)?.tier3Rows?tier:tier==='tier2'?'tier2':'tier1',original=llMLArchiveSummary(entry,selected),summary=selectedTier==='tier3'?{...original,promoted:original.promoted3,relegated:original.relegated2,playoffWinner:original.playoffWinner3}:original,meta=llMLCountryMeta(selected),back=state.seasonEnded?'llRenderSeasonEnd()':'llRenderDashboard()';llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Sezon ${entry.season} <em>Arşivi</em></div><div class="ll-muted">${meta.flag} ${llEscape(meta.country)} · Kaydedilmiş sezon sonu verisi</div></div><button class="ll-btn" onclick="${back}">← Geri</button></div><div class="ll-actions" style="margin-bottom:12px">${history.map(item=>`<button class="ll-btn ${item===entry?'primary':''}" onclick="llRenderSeasonArchive(${item.season},'${selectedTier}','${selected}')">S${item.season}</button>`).join('')}</div><div class="ll-actions" style="margin-bottom:12px">${countries.map(code=>`<button class="ll-btn ${code===selected?'primary':''}" onclick="llRenderSeasonArchive(${entry.season},'${selectedTier}','${code}')">${llMLCountryMeta(code).flag} ${llEscape(llMLCountryMeta(code).country)}</button>`).join('')}</div><div class="ll-actions" style="margin-bottom:12px"><button class="ll-btn ${selectedTier==='tier1'?'primary':''}" onclick="llRenderSeasonArchive(${entry.season},'tier1','${selected}')">${llEscape(llMLLeagueLabel(selected,'tier1'))}</button><button class="ll-btn ${selectedTier==='tier2'?'primary':''}" onclick="llRenderSeasonArchive(${entry.season},'tier2','${selected}')">${llEscape(llMLLeagueLabel(selected,'tier2'))}</button>${summary?.tier3Rows?`<button class="ll-btn ${selectedTier==='tier3'?'primary':''}" onclick="llRenderSeasonArchive(${entry.season},'tier3','${selected}')">${llMLLeagueLabel(selected,'tier3')}</button>`:''}</div><div class="ll-metrics"><div class="ll-metric"><strong>${llEscape(summary?.cupWinner||'—')}</strong><span>${llEscape(LL_DOMESTIC_CUP_NAMES[selected])}</span></div><div class="ll-metric"><strong>${(summary?.promoted||[]).length}</strong><span>Yükselen</span></div><div class="ll-metric"><strong>${(summary?.relegated||[]).length}</strong><span>Düşen</span></div><div class="ll-metric"><strong>${summary?.playoffWinner?llEscape(summary.playoffWinner):'—'}</strong><span>Play-off</span></div></div><div class="ll-card-title" style="margin:16px 0 9px">${llEscape(llMLLeagueLabel(selected,selectedTier))} · Sezon ${entry.season}</div>${llMLArchivedTableHtml(summary,selected,selectedTier)}</div></div>`;};
 const llMLSeasonOpeningBase=llRenderSeasonOpening;
 llRenderSeasonOpening=function(){llMLSeasonOpeningBase();llMLRelabelRenderedScreen(llArea(),lexLeague.state?.playerCountry||'TUR');};

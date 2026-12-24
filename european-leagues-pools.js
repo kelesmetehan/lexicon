@@ -18,7 +18,7 @@ const LL_PROMOTION_INELIGIBLE_TEAMS=Object.freeze([
 const LL_PROMOTION_INELIGIBLE_TEAM_SET=new Set(LL_PROMOTION_INELIGIBLE_TEAMS);
 function llIsReserveTeam(name){
   const canonical=LL_TEAM_NAME_ALIASES[String(name||'')]||String(name||'');
-  return ['Bilbao Athletic','Deportivo Fabril','RC Celta Fortuna','Atlético Madrileño','RM Castilla'].includes(canonical)||LL_PROMOTION_INELIGIBLE_TEAM_SET.has(canonical)||/\bU(?:21|23)\b/i.test(canonical)||/^Jong\s/i.test(canonical)||/\sB$/i.test(canonical);
+  return ['Juventus Next Gen','Bilbao Athletic','Deportivo Fabril','RC Celta Fortuna','Atlético Madrileño','RM Castilla'].includes(canonical)||LL_PROMOTION_INELIGIBLE_TEAM_SET.has(canonical)||/\bU(?:21|23)\b/i.test(canonical)||/^Jong\s/i.test(canonical)||/\sB$/i.test(canonical);
 }
 function llIsPromotionEligibleTeam(name){return !!name&&!llIsReserveTeam(name);}
 /* Eredivisie 2026 başlangıç dizilimi: kullanıcı tarafından sağlanan güncel 18 kulüp sırası.
@@ -792,6 +792,550 @@ LL_TIER3_POOLS.FRA=[
 ];
 LL_COUNTRY_META.FRA.tier3Label='Ligue 3';
 LL_LEAGUE_META.FRA.tier3={...LL_LEAGUE_META.FRA.tier2,label:'Ligue 3',teamCount:18,promoteDirect:2,promotePlayoff:1,playoffFrom:3,playoffTo:7,relegate:0};
+LL_TIER3_POOLS.ITA=[
+  {
+    "name": "AlbinoLeffe",
+    "country": "ITA",
+    "short": "IT1",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/albinoleffe.png"
+  },
+  {
+    "name": "Alcione Milano",
+    "country": "ITA",
+    "short": "IT2",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/alcione-milano.png"
+  },
+  {
+    "name": "Arzignano Valchiampo",
+    "country": "ITA",
+    "short": "IT3",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/arzignano-valchiampo.png"
+  },
+  {
+    "name": "Carpi",
+    "country": "ITA",
+    "short": "IT4",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/carpi.png"
+  },
+  {
+    "name": "Cittadella",
+    "country": "ITA",
+    "short": "IT5",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/cittadella.png"
+  },
+  {
+    "name": "Desenzano",
+    "country": "ITA",
+    "short": "IT6",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/desenzano.png"
+  },
+  {
+    "name": "Dolomiti Bellunesi",
+    "country": "ITA",
+    "short": "IT7",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/dolomiti-bellunesi.png"
+  },
+  {
+    "name": "Folgore Caratese",
+    "country": "ITA",
+    "short": "IT8",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/folgore-caratese.png"
+  },
+  {
+    "name": "Giana Erminio",
+    "country": "ITA",
+    "short": "IT9",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/giana-erminio.png"
+  },
+  {
+    "name": "Juventus Next Gen",
+    "country": "ITA",
+    "short": "IT10",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/juventus-next-gen.png"
+  },
+  {
+    "name": "Lecco",
+    "country": "ITA",
+    "short": "IT11",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/lecco.png"
+  },
+  {
+    "name": "Lumezzane",
+    "country": "ITA",
+    "short": "IT12",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/lumezzane.png"
+  },
+  {
+    "name": "Novara",
+    "country": "ITA",
+    "short": "IT13",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/novara.png"
+  },
+  {
+    "name": "Ospitaletto",
+    "country": "ITA",
+    "short": "IT14",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/ospitaletto.png"
+  },
+  {
+    "name": "Pergolettese",
+    "country": "ITA",
+    "short": "IT15",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/pergolettese.png"
+  },
+  {
+    "name": "Pro Vercelli",
+    "country": "ITA",
+    "short": "IT16",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/pro-vercelli.png"
+  },
+  {
+    "name": "Renate",
+    "country": "ITA",
+    "short": "IT17",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/renate.png"
+  },
+  {
+    "name": "Trento",
+    "country": "ITA",
+    "short": "IT18",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/trento.png"
+  },
+  {
+    "name": "Treviso",
+    "country": "ITA",
+    "short": "IT19",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/treviso.png"
+  },
+  {
+    "name": "Union Brescia",
+    "country": "ITA",
+    "short": "IT20",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/union-brescia.png"
+  },
+  {
+    "name": "Atalanta U23",
+    "country": "ITA",
+    "short": "IT21",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/atalanta-u23.png"
+  },
+  {
+    "name": "Campobasso",
+    "country": "ITA",
+    "short": "IT22",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/campobasso.png"
+  },
+  {
+    "name": "Forlì",
+    "country": "ITA",
+    "short": "IT23",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/forli.png"
+  },
+  {
+    "name": "Grosseto",
+    "country": "ITA",
+    "short": "IT24",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/grosseto.png"
+  },
+  {
+    "name": "Gubbio",
+    "country": "ITA",
+    "short": "IT25",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/gubbio.png"
+  },
+  {
+    "name": "Guidonia Montecelio",
+    "country": "ITA",
+    "short": "IT26",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/guidonia-montecelio.png"
+  },
+  {
+    "name": "Latina",
+    "country": "ITA",
+    "short": "IT27",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/latina.png"
+  },
+  {
+    "name": "Livorno",
+    "country": "ITA",
+    "short": "IT28",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/livorno.png"
+  },
+  {
+    "name": "Ostiamare",
+    "country": "ITA",
+    "short": "IT29",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/ostiamare.png"
+  },
+  {
+    "name": "LR Vicenza",
+    "country": "ITA",
+    "short": "IT30",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/lr-vicenza.png"
+  },
+  {
+    "name": "Perugia",
+    "country": "ITA",
+    "short": "IT31",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/perugia.png"
+  },
+  {
+    "name": "Pianese",
+    "country": "ITA",
+    "short": "IT32",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/pianese.png"
+  },
+  {
+    "name": "Pineto",
+    "country": "ITA",
+    "short": "IT33",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/pineto.png"
+  },
+  {
+    "name": "Ravenna",
+    "country": "ITA",
+    "short": "IT34",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/ravenna.png"
+  },
+  {
+    "name": "SS Arezzo",
+    "country": "ITA",
+    "short": "IT35",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/ss-arezzo.png"
+  },
+  {
+    "name": "Sambenedettese",
+    "country": "ITA",
+    "short": "IT36",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/sambenedettese.png"
+  },
+  {
+    "name": "Ascoli Calcio",
+    "country": "ITA",
+    "short": "IT37",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/ascoli-calcio.png"
+  },
+  {
+    "name": "Torres",
+    "country": "ITA",
+    "short": "IT38",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/torres.png"
+  },
+  {
+    "name": "Vado",
+    "country": "ITA",
+    "short": "IT39",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/vado.png"
+  },
+  {
+    "name": "Vis Pesaro",
+    "country": "ITA",
+    "short": "IT40",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/vis-pesaro.png"
+  },
+  {
+    "name": "Altamura",
+    "country": "ITA",
+    "short": "IT41",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/altamura.png"
+  },
+  {
+    "name": "Audace Cerignola",
+    "country": "ITA",
+    "short": "IT42",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/audace-cerignola.png"
+  },
+  {
+    "name": "Benevento Calcio",
+    "country": "ITA",
+    "short": "IT43",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/benevento-calcio.png"
+  },
+  {
+    "name": "Barletta",
+    "country": "ITA",
+    "short": "IT44",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/barletta.png"
+  },
+  {
+    "name": "Casarano",
+    "country": "ITA",
+    "short": "IT45",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/casarano.png"
+  },
+  {
+    "name": "Casertana",
+    "country": "ITA",
+    "short": "IT46",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/casertana.png"
+  },
+  {
+    "name": "Catania",
+    "country": "ITA",
+    "short": "IT47",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/catania.png"
+  },
+  {
+    "name": "Cavese",
+    "country": "ITA",
+    "short": "IT48",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/cavese.png"
+  },
+  {
+    "name": "Cosenza",
+    "country": "ITA",
+    "short": "IT49",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/cosenza.png"
+  },
+  {
+    "name": "Crotone",
+    "country": "ITA",
+    "short": "IT50",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/crotone.png"
+  },
+  {
+    "name": "Foggia",
+    "country": "ITA",
+    "short": "IT51",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/foggia.png"
+  },
+  {
+    "name": "Giugliano",
+    "country": "ITA",
+    "short": "IT52",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/giugliano.png"
+  },
+  {
+    "name": "Inter Milan U23",
+    "country": "ITA",
+    "short": "IT53",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/inter-milan-u23.png"
+  },
+  {
+    "name": "Monopoli",
+    "country": "ITA",
+    "short": "IT54",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/monopoli.png"
+  },
+  {
+    "name": "Picerno",
+    "country": "ITA",
+    "short": "IT55",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/picerno.png"
+  },
+  {
+    "name": "Potenza",
+    "country": "ITA",
+    "short": "IT56",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/potenza.png"
+  },
+  {
+    "name": "Salernitana",
+    "country": "ITA",
+    "short": "IT57",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/salernitana.png"
+  },
+  {
+    "name": "Savoia",
+    "country": "ITA",
+    "short": "IT58",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/savoia.png"
+  },
+  {
+    "name": "Scafatese",
+    "country": "ITA",
+    "short": "IT59",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/scafatese.png"
+  },
+  {
+    "name": "Sorrento",
+    "country": "ITA",
+    "short": "IT60",
+    "tier": "domestic-tier3",
+    "stars": 1,
+    "icon": "⚽",
+    "logo": "assets/team-logos/ita/serie-c/sorrento.png"
+  }
+];
+LL_COUNTRY_META.ITA.tier3Label='Serie C';
+LL_LEAGUE_META.ITA.tier3={...LL_LEAGUE_META.ITA.tier2,label:'Serie C',teamCount:60,groupSize:20,promoteDirect:1,playoffFrom:2,playoffTo:5,relegate:0};
 LL_TIER3_POOLS.TUR=[
   {
     "name": "Hatayspor",
@@ -1306,7 +1850,7 @@ LL_COUNTRY_META.GER.tier3Label='3. Liga';
 LL_LEAGUE_META.GER.tier3={...LL_LEAGUE_META.GER.tier2,label:'3. Liga',teamCount:20,relegate:0};
 LL_COUNTRY_META.ENG.tier3Label='League One';
 LL_LEAGUE_META.ENG.tier3={...LL_LEAGUE_META.ENG.tier2,label:'League One',teamCount:24,relegate:0};
-globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
+globalThis.LL_LOCAL_TEAM_LOGOS={...globalThis.LL_LOCAL_TEAM_LOGOS,...Object.fromEntries(LL_TIER3_POOLS.ITA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.FRA.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.ESP.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.TUR.map(t=>[t.name,t.logo])),...Object.fromEntries(LL_TIER3_POOLS.GER.map(t=>[t.name,t.logo])),...{
   "Huddersfield Town": "assets/team-logos/eng/huddersfield-town.png",
   "Stockport County": "assets/team-logos/eng/stockport-county.png",
   "Bradford City": "assets/team-logos/eng/bradford-city.png",
