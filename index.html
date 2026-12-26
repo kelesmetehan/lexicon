@@ -1970,6 +1970,7 @@ const NATIVE_USER_DATA = [
   {"en":"legend","tr":"efsane / efsanevi kişi","pos":"n","example":"The football match has become a legend.","exampleTr":"Futbol maçı bir efsaneye dönüştü.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"myth","tr":"mit / efsane / doğru sanılan yanlış inanış","pos":"n","example":"Some people say the match is a myth.","exampleTr":"Bazı insanlar maçın bir efsaneden ibaret olduğunu söylüyor.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"dispute","tr":"itiraz etmek / doğruluğunu sorgulamak / anlaşmazlık","pos":"v / n","example":"Historians dispute the score of the match.","exampleTr":"Tarihçiler maçın skorunun doğruluğunu sorguluyor.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"worry about","tr":"bir şey veya biri için endişelenmek / kaygılanmak","pos":"v + prep","example":"I worry about losing my job.","exampleTr":"İşimi kaybetmekten endişeleniyorum.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
 ];
 
 // İngilizce örnek cümlelerin isteğe bağlı Türkçe karşılıkları.
@@ -3380,6 +3381,7 @@ function llWordRelationsHtml(word, compact=false) {
 }
 
 const LL_BILINGUAL_HINTS = new Map(Object.entries({
+  "worry about": {"ex": "I worry about losing my job.", "et": "İşimi kaybetmekten endişeleniyorum.", "gap": "İşimi kaybetmekten _____.", "pron": "/ˈwɝːi əˈbaʊt/ · vörî ıbaut"},
   "grief": {
     "ex": "She felt deep grief after losing her friend.",
     "et": "Arkadaşını kaybettikten sonra derin bir keder hissetti.",
