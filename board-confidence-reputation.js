@@ -314,11 +314,12 @@ function expandedPressInfo(f,state){
   const opponent=f.home===player?f.away:f.home;
   const i=rows.findIndex(row=>row.team===player),j=rows.findIndex(row=>row.team===opponent);
   if(i<0||j<0||i===j)return null;
-  const adjacent=Math.abs(i-j)===1;
+  const rankGap=Math.abs(i-j);
   const a=rows[i].Pts,b=rows[j].Pts;
   const gap=a!=null&&b!=null&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))?Math.abs(Number(a)-Number(b)):Infinity;
-  if(!adjacent&&gap>3)return null;
-  const reason=adjacent?(j<i?'Bir üst sıradaki rakip':'Bir alt sıradaki rakip'):'Yakın puanlı rakip';
+  const nearbyRank=rankGap<=3;
+  if(!nearbyRank&&gap>6)return null;
+  const reason=nearbyRank?`${rankGap} sıra ${j<i?'yukarıdaki':'aşağıdaki'} rakip`:'Yakın puanlı rakip';
   return {critical:true,expanded:true,label:`${reason}${Number.isFinite(gap)?' · '+gap+' puan fark':''}`,code:'press-league-nearby'};
 }
 function pressMatchInfo(f=fixtureNow(),state=stateNow()){
