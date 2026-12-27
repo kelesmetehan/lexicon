@@ -81,16 +81,58 @@ function eligibleMatch(fixture,state){
   if(comp==='playoff'&&/Final/i.test(label))return {label:label||'Yükselme Finali',code:'playoff-final',weight:.92};
   return leagueMathInfo(fixture,state);
 }
-function canUseWords(){try{return typeof globalThis.loadUserWords!=='function'||loadUserWords().length>=WORD_COUNT;}catch{return true;}}
+// European fixtures have their own deterministic slots, independent of domestic offers.
+const europeTypes=['ucl','uel','uecl'];
+const legs={playoff:2,r16:2,qf:1,sf:2,final:1};
+const leagueSlots=type=>type==='uecl'?[2,5]:[2,6];
+function europePlan(state,f){
+  const type=f?.competition,team=state?.playerTeam;
+  if(!europeTypes.includes(type)||!team||f.nationalTournament||![f.home,f.away].includes(team))return null;
+  const e=state.europe||{};
+  const kind=f.home===team?'hell':'legend';
+  if(f.league==='euro-table'){
+    const n=Number(String(f.roundLabel||'').match(/(\d+)\s*\//)?.[1]||Number(e.round||0)+1);
+    return leagueSlots(type).includes(n)?{kind,slot:type+'-league-'+n}:{};
+  }
+  if(f.league!=='euro-knockout')return {};
+  const stage=f.euroStage||e.tie?.stage||e.phase;
+  const leg=Number(f.euroLeg||e.tie?.leg||(/rövanş/i.test(f.roundLabel)?2:1));
+  return legs[stage]===leg?{kind:stage==='final'?'legend':kind,slot:type+'-'+stage}:{};
+}
+globalThis.llEuropeMiniPlan=europePlan;
+function showEuropePlan(root,state,fixture){
+  const type=state.europe?.type||fixture.competition;
+  if(!europeTypes.includes(type)||state.europe?.alive===false||root.querySelector('[data-mini-plan]'))return;
+  const next=root.querySelector('.ll-next-match')||root.querySelector('.ll-panel');
+  if(!next)return;
+  const rounds=state.europeStandings?.[type]?.fixtures||[];
+  const label=home=>home?'🔥 Cehennem':'⚽ Efsane';
+  const games=leagueSlots(type).map(n=>{
+    const f=rounds[n-1]?.find(x=>[x.home,x.away].includes(state.playerTeam));
+    if(!f)return n+'. maç';
+    const home=f.home===state.playerTeam;
+    return n+'. maç · '+esc(home?f.away:f.home)+' · '+label(home);
+  });
+  const plan=europePlan(state,fixture);
+  const count=plan?.kind?llPickMiniDueWords(WORD_COUNT,[],true).length:0;
+  const note=plan?.kind&&count<WORD_COUNT?' · Yeterli gecikmiş kart yok ('+count+'/12)':'';
+  next.insertAdjacentHTML('beforebegin',`<details class="ll-notice" data-mini-plan style="margin:10px 0;text-align:left;line-height:1.6"><summary style="cursor:pointer;color:#ffdf78">Avrupa etkinlik takvimi · ${plan?.kind?'Bugün '+label(plan.kind==='hell'):'Lig aşaması '+leagueSlots(type).join('. ve ')+'. maç'}${note}</summary><div>${games.join('<br>')}</div><div>Play-off, son 16 ve yarı final · Rövanş<br>Çeyrek final · İlk maç<br>Evde 🔥 Cehennem, deplasmanda ve tarafsız finalde ⚽ Efsane</div><small>12 gecikmiş kart gerekir. Yerel haklar korunur.</small></details>`);
+}
 function maybeCreateEvent(state,fixture){
   const rec=currentSeasonRecord(state);if(!rec||!fixture)return null;
   const key=fixtureKey(state,fixture),existing=eventByKey(state,key);if(existing)return existing;
-  if(rec.checked[key]||rec.events.length>=rec.target||rec.events.length>=MAX_SEASON_EVENTS)return null;
-  const candidate=eligibleMatch(fixture,state);if(!candidate){rec.checked[key]='ineligible';return null;}
-  if(!canUseWords()){rec.checked[key]='insufficient-words';return null;}
-  const week=num(state.week,1),boost=rec.events.length===0&&week>=20?.14:0,weight=Math.min(1,candidate.weight+boost),roll=stableRoll(`${state.createdAt||'career'}|${key}|legend-offer`),show=weight>=1||roll<weight;
+  const plan=europePlan(state,fixture);
+  const domestic=rec.events.filter(e=>!e.europeSlot).length;
+  if(plan){
+    if(plan.kind!=='legend'||rec.events.some(e=>e.europeSlot===plan.slot))return null;
+    if(state.welcomeToHell?.seasons?.[state.season]?.events?.some(e=>e.key===key))return null;
+  }else if(rec.checked[key]||domestic>=rec.target||domestic>=MAX_SEASON_EVENTS)return null;
+  const candidate=plan?{label:fixture.roundLabel||'Avrupa',code:'europe-scheduled',weight:1}:eligibleMatch(fixture,state);
+  if(!candidate){rec.checked[key]='ineligible';return null;}
+  if(!llHasMiniDueWords(WORD_COUNT))return null;
+  const week=num(state.week,1),boost=domestic===0&&week>=20?.14:0,weight=Math.min(1,candidate.weight+boost),roll=stableRoll(`${state.createdAt||'career'}|${key}|legend-offer`),show=weight>=1||roll<weight;
   rec.checked[key]=show?'offered':'not-selected';if(!show)return null;
-  const event={key,season:num(state.season,1),week,team:state.playerTeam,home:fixture.home,away:fixture.away,opponent:fixture.home===state.playerTeam?fixture.away:fixture.home,competition:fixture.competition||'league',roundLabel:fixture.roundLabel||'',reason:candidate.label,reasonCode:candidate.code,status:'offered',createdAt:new Date().toISOString(),reward:null,quiz:null,matchCommitted:false};
+  const event={key,season:num(state.season,1),week,team:state.playerTeam,home:fixture.home,away:fixture.away,opponent:fixture.home===state.playerTeam?fixture.away:fixture.home,competition:fixture.competition||'league',roundLabel:fixture.roundLabel||'',europeSlot:plan?.slot||null,reason:candidate.label,reasonCode:candidate.code,status:'offered',createdAt:new Date().toISOString(),reward:null,quiz:null,matchCommitted:false};
   rec.events.push(event);return event;
 }
 
@@ -142,6 +184,7 @@ function bannerHtml(event){
 }
 function decorateDashboard(){
   const state=stateNow(),fixture=fixtureNow(),root=typeof globalThis.llArea==='function'?llArea():null;if(!state||!fixture||!root)return;
+  showEuropePlan(root,state,fixture);
   ensureSystem(state);let event=eventByKey(state,fixtureKey(state,fixture));if(!event)event=maybeCreateEvent(state,fixture);if(!event){if(typeof globalThis.llSave==='function')llSave();return;}
   if(root.querySelector('[data-legend-call]'))return;
   const html=bannerHtml(event);if(!html)return;
@@ -169,8 +212,8 @@ function save(){if(typeof globalThis.llSave==='function')llSave();}
 function startSpecialQuiz(event){
   if(!event)return;
   if(event.quiz?.queue?.length===WORD_COUNT){event.status='accepted';save();renderSpecialQuiz(event);return;}
-  const queue=typeof globalThis.llPickSpecialQuizWords==='function'?llPickSpecialQuizWords(WORD_COUNT):[];
-  if(queue.length<WORD_COUNT){alert(`Efsaneni Çağır için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Fırsat tüketilmedi.`);event.status='offered';return;}
+  const queue=typeof globalThis.llPickMiniDueWords==='function'?llPickMiniDueWords(WORD_COUNT):[];
+  if(queue.length<WORD_COUNT){alert(`Efsaneni Çağır için ${WORD_COUNT} gecikmiş kelime gerekiyor. Mevcut: ${queue.length}. Fırsat tüketilmedi.`);event.status='offered';return;}
   event.status='accepted';event.acceptedAt=new Date().toISOString();event.quiz={queue,index:0,correct:0,revealed:false,recoveredWords:0,recoveryBonus:0,completed:false,shown:0};save();renderSpecialQuiz(event);
 }
 function renderSpecialQuiz(event){if(!event)return;if(event.quiz?.completed){renderOutcome(event);return;}quizWordHtml(event);}
@@ -216,7 +259,7 @@ function continueNormalQuiz(){
   event.normalQuizStartedAt=new Date().toISOString();save();
   if(typeof globalThis.llStartMatchPreparation==='function')llStartMatchPreparation();
 }
-function skipEvent(){const event=currentEvent();if(!event||event.status!=='offered')return;if(!confirm('Bu maçtaki Efsaneni Çağır fırsatını geçmek istiyor musun? Bu sezonluk fırsatlardan biri yanmış sayılacak.'))return;event.status='skipped';event.skippedAt=new Date().toISOString();save();if(typeof globalThis.llRenderDashboard==='function')llRenderDashboard();}
+function skipEvent(){const event=currentEvent();if(!event||event.status!=='offered')return;if(!confirm(event.europeSlot?'Bu Avrupa maçının Efsane fırsatını geçmek istiyor musun?':'Bu maçtaki Efsaneni Çağır fırsatını geçmek istiyor musun? Bu sezonluk fırsatlardan biri yanmış sayılacak.'))return;event.status='skipped';event.skippedAt=new Date().toISOString();save();if(typeof globalThis.llRenderDashboard==='function')llRenderDashboard();}
 function finishEarly(){const event=currentEvent(),q=event?.quiz;if(!q||q.completed)return;if(!confirm(`${q.index} soru gördün ve ${q.correct} doğru yaptın. Sınavı şimdi bitirip bu doğru sayısına göre ödülü almak istiyor musun?`))return;finishSpecialQuiz(event);}
 
 function eventForMatch(match){const state=stateNow(),fixture=match?.fixture;if(!state||!fixture)return null;const event=eventByKey(state,fixtureKey(state,fixture));return event?.status==='completed'?event:null;}

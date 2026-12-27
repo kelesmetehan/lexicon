@@ -84,13 +84,11 @@
     const key = fixtureKey(state, fixture);
     return Array.isArray(events) && events.some(event => event?.key === key && !['skipped', 'cancelled', 'expired'].includes(event.status));
   }
-  function canUseWords() {
-    try { return typeof globalThis.loadUserWords !== 'function' || loadUserWords().length >= WORD_COUNT; } catch { return true; }
-  }
   function isEligible(state, fixture) {
-    if (!state || !fixture || !isHome(state, fixture)) return false;
-    try { if (typeof globalThis.llIsTalentHuntWeek === 'function' && llIsTalentHuntWeek(state)) return false; } catch {}
-    if (legendaryEventBlocks(state, fixture)) return false;
+    if (!state || !fixture || !isHome(state, fixture) || legendaryEventBlocks(state,fixture)) return false;
+    const plan=llEuropeMiniPlan(state,fixture);
+    if(plan)return plan.kind==='hell';
+    if(globalThis.llIsTalentHuntWeek?.(state))return false;
     return opponentStars(state, fixture) >= 5;
   }
   function maybeCreateEvent(state, fixture) {
@@ -99,7 +97,10 @@
     const key = fixtureKey(state, fixture);
     const existing = eventByKey(state, key);
     if (existing) return existing;
-    if (record.checked[key] || record.uses >= MAX_USES_PER_SEASON || !isEligible(state, fixture) || !canUseWords()) return null;
+    const plan=llEuropeMiniPlan(state,fixture);
+    if (!isEligible(state,fixture) || (!plan&&(record.checked[key]||record.uses>=MAX_USES_PER_SEASON)))return null;
+    if(plan&&record.events.some(e=>e.europeSlot===plan.slot))return null;
+    if(!llHasMiniDueWords(WORD_COUNT))return null;
     record.checked[key] = 'offered';
     const event = {
       key,
@@ -109,6 +110,7 @@
       home: fixture.home,
       away: fixture.away,
       opponent: opponentFor(state, fixture),
+      europeSlot: plan?.slot||null,
       opponentStars: opponentStars(state, fixture),
       competition: fixture.competition || 'league',
       roundLabel: fixture.roundLabel || '',
@@ -193,11 +195,11 @@
   function bannerHtml(event, state) {
     if (!event || ['skipped', 'completed', 'match-committed'].includes(event.status)) return '';
     const remaining = Math.max(0, MAX_USES_PER_SEASON - num(seasonRecord(state)?.uses));
-    const progress = event.status === 'accepted' && event.quiz ? `${num(event.quiz.index)}/${WORD_COUNT} soru · ${num(event.quiz.correct)} doğru` : `${remaining} sezonluk hak kaldı`;
+    const progress = event.status === 'accepted' && event.quiz ? `${num(event.quiz.index)}/${WORD_COUNT} soru · ${num(event.quiz.correct)} doğru` : event.europeSlot?'Avrupa özel · Yerel hak harcanmaz':`${remaining} yerel hak kaldı`;
     const actions = event.status === 'offered'
       ? `<button class="ll-btn ll-hell-accept" onclick="llHellAccept()">🔥 Cehennemi Yaşat · 12 Kelime</button><button class="ll-btn" onclick="llHellSkip()">Geç</button>`
       : `<button class="ll-btn ll-hell-accept" onclick="llHellResume()">Özel Sınava Devam Et</button>`;
-    return `<div class="ll-hell-banner" data-welcome-to-hell><div class="ll-hell-tag"><b>Ev Sahibi Özel</b><span>${esc(event.opponent)} · ${event.opponentStars}★ · ${esc(progress)}</span></div><div class="ll-hell-title"><span>🔥</span> Cehennemi Yaşat</div><div class="ll-hell-copy">Evindeki <strong>5★ veya 6★</strong> rakibin 1 mevki zarını yalnızca bu maç için boz. <strong>12 kelime</strong> çöz, ardından hedef mevkiyi seç; normal 15 kelimelik maç sınavı ayrıca oynanır.</div><div class="ll-hell-actions">${actions}</div></div>`;
+    return `<div class="ll-hell-banner" data-welcome-to-hell><div class="ll-hell-tag"><b>Ev Sahibi Özel</b><span>${esc(event.opponent)} · ${event.opponentStars}★ · ${esc(progress)}</span></div><div class="ll-hell-title"><span>🔥</span> Cehennemi Yaşat</div><div class="ll-hell-copy">Evindeki rakibin 1 mevki zarını yalnızca bu maç için boz. <strong>12 kelime</strong> çöz, ardından hedef mevkiyi seç; normal 15 kelimelik maç sınavı ayrıca oynanır.</div><div class="ll-hell-actions">${actions}</div></div>`;
   }
   function decorateDashboard() {
     const state = stateNow(), fixture = fixtureNow(), root = area();
@@ -263,8 +265,8 @@
   function startQuiz(event) {
     if (!event) return;
     if (event.quiz?.queue?.length === WORD_COUNT) { event.status = 'accepted'; save(); renderQuiz(event); return; }
-    const queue = typeof globalThis.llPickSpecialQuizWords==='function'?llPickSpecialQuizWords(WORD_COUNT):[];
-    if (queue.length < WORD_COUNT) { alert(`Cehennemi Yaşat için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Hak harcanmadı.`); return; }
+    const queue = typeof globalThis.llPickMiniDueWords==='function'?llPickMiniDueWords(WORD_COUNT):[];
+    if (queue.length < WORD_COUNT) { alert(`Cehennemi Yaşat için ${WORD_COUNT} gecikmiş kelime gerekiyor. Mevcut: ${queue.length}. Hak harcanmadı.`); return; }
     event.status = 'accepted'; event.acceptedAt = new Date().toISOString();
     event.quiz = { queue, index: 0, correct: 0, revealed: false, completed: false, shown: 0, recoveryBonus: 0, recoveredWords: 0 };
     save(); renderQuiz(event);
@@ -294,7 +296,7 @@
     event.reward = { type: outcome.range ? 'opponentRange' : 'none', range: outcome.range ? [...outcome.range] : null, label: outcome.reward, position: null, applied: false };
     event.status = outcome.range ? 'reward-pending' : 'completed'; event.completedAt = new Date().toISOString();
     const record = seasonRecord(state);
-    if (!event.useConsumed) { record.uses = clamp(num(record.uses) + 1, 0, MAX_USES_PER_SEASON); event.useConsumed = true; }
+    if (!event.europeSlot && !event.useConsumed) { record.uses = clamp(num(record.uses) + 1, 0, MAX_USES_PER_SEASON); event.useConsumed = true; }
     if (state.achievementStats) { state.achievementStats.words = num(state.achievementStats.words) + num(quiz.correct); state.achievementStats.corrections = num(state.achievementStats.corrections) + num(quiz.recoveredWords); }
     save(); renderOutcome(event);
   }

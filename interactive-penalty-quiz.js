@@ -123,7 +123,7 @@ function renderIntro(){
 function ensureQueue(rt,count=6){
   if(!rt)return false;rt.queue=Array.isArray(rt.queue)?rt.queue:[];
   const have=rt.queue.length-rt.wordIndex;if(have>=count)return true;
-  let picked=[];try{picked=typeof global.llPickSpecialQuizWords==='function'?global.llPickSpecialQuizWords(Math.max(count-have,6),rt.queue.map(ref=>ref?.id)):[];}catch(_){}
+  let picked=[];try{picked=typeof global.llPickMiniDueWords==='function'?global.llPickMiniDueWords(Math.max(count-have,6),rt.queue.map(ref=>ref?.id)):[];}catch(_){}
   const used=new Set(rt.queue.map(ref=>ref?.id));for(const ref of picked||[]){if(ref?.id&&!used.has(ref.id)){rt.queue.push(ref);used.add(ref.id);}}
   // Never bypass due/cooldown constraints with the entire raw word bank.
   return rt.queue.length-rt.wordIndex>=1;
@@ -139,7 +139,7 @@ function persistAnswer(rt,correct,ref){
   save();
 }
 function renderQuestion(){
-  const rt=runtime;if(!rt)return;const pack=wordForCurrent(rt);if(!pack){abortToAutomatic('Penaltı sınavı için kullanılabilir kelime bulunamadı. Otomatik penaltı sistemine dönülüyor.');return;}
+  const rt=runtime;if(!rt)return;const pack=wordForCurrent(rt);if(!pack){finishRemainingKicks(rt);return;}
   const {ref,word}=pack;rt.wordTracking=rt.wordTracking||{shownWordRefs:[]};rt.wordTracking.index=rt.wordIndex;global.llRecordQuizWordShown?.(ref,word,rt.wordTracking,'penalty-shootout');
   const askTrToEn=!!ref.askTrToEn,question=askTrToEn?String(word.tr||'').split(',')[0].trim():word.en,answer=askTrToEn?word.en:word.tr;
   let example='';if(word.example)example=askTrToEn&&typeof global.llMaskAnswerInExample==='function'?global.llMaskAnswerInExample(word.example,word.en):word.example;
@@ -173,9 +173,9 @@ function rate(correct){
 function renderSuddenDeathIntro(){
   const rt=runtime;if(!rt)return;rt.phase='sudden-intro';area().innerHTML=shell(`${versusHtml(rt)}${boardHtml(rt)}<div class="ll-ip-sudden"><strong>ANI ÖLÜM</strong><span>Artık her kelime son kelimen olabilir.</span></div>`);setTimeout(()=>{if(runtime!==rt)return;rt.round=rt.kicks.length+1;rt.phase='question';rt.busy=false;renderQuestion();},reduceMotion()?350:1450);
 }
-function makeShootout(rt){return {player:rt.playerPens,opponent:rt.opponentPens,scoreA:rt.playerPens,scoreB:rt.opponentPens,home:rt.playerPens,away:rt.opponentPens,winner:rt.playerPens>rt.opponentPens?rt.playerTeam:rt.opponentTeam,playerTeam:rt.playerTeam,opponentTeam:rt.opponentTeam,suddenDeath:rt.kicks.some(k=>k.suddenDeath),interactive:true,quizCorrect:rt.knowledgeCorrect,quizAnswered:rt.kicks.length,kicks:deep(rt.kicks)};}
+function makeShootout(rt){return {player:rt.playerPens,opponent:rt.opponentPens,scoreA:rt.playerPens,scoreB:rt.opponentPens,home:rt.playerPens,away:rt.opponentPens,winner:rt.playerPens>rt.opponentPens?rt.playerTeam:rt.opponentTeam,playerTeam:rt.playerTeam,opponentTeam:rt.opponentTeam,suddenDeath:rt.kicks.some(k=>k.suddenDeath),interactive:true,quizCorrect:rt.knowledgeCorrect,quizAnswered:rt.wordIndex,kicks:deep(rt.kicks)};}
 function renderFinal(){
-  const rt=runtime;if(!rt)return;const won=rt.playerPens>rt.opponentPens;area().innerHTML=shell(`<div class="ll-ip-kicker">PENALTI ATIŞLARI TAMAMLANDI</div>${versusHtml(rt)}${boardHtml(rt)}<div class="ll-ip-final-card"><div class="ll-ip-final-word ${won?'win':'loss'}">${won?'KAZANDIN!':'ELENDİN'}</div><div class="ll-ip-final-score">Penaltılar <b>${rt.playerPens} – ${rt.opponentPens}</b></div><div class="ll-ip-final-copy">${won?'Son kelimeye kadar kontrol sendeydi. Seri senin lehine bitti.':'Penaltı serisi rakibin lehine sonuçlandı.'}</div><button class="ll-btn primary" onclick="llPenaltyQuizFinishCommit()">Maç Sonucunu Gör</button></div>`);
+  const rt=runtime;if(!rt)return;const won=rt.playerPens>rt.opponentPens;area().innerHTML=shell(`<div class="ll-ip-kicker">PENALTI ATIŞLARI TAMAMLANDI</div>${versusHtml(rt)}${boardHtml(rt)}<div class="ll-ip-final-card"><div class="ll-ip-final-word ${won?'win':'loss'}">${won?'KAZANDIN!':'ELENDİN'}</div><div class="ll-ip-final-score">Penaltılar <b>${rt.playerPens} – ${rt.opponentPens}</b></div><div class="ll-ip-final-copy">${rt.autoFinish?'Gecikmiş kart kalmadığı için kalan atışlar otomatik tamamlandı.':won?'Son kelimeye kadar kontrol sendeydi. Seri senin lehine bitti.':'Penaltı serisi rakibin lehine sonuçlandı.'}</div><button class="ll-btn primary" onclick="llPenaltyQuizFinishCommit()">Maç Sonucunu Gör</button></div>`);
 }
 function finishInteractive(){const rt=runtime;if(!rt)return;rt.phase='final';rt.busy=false;rt.shootout=makeShootout(rt);
   if(rt.kicks.length && isDecided(rt)) global.llCreditDailySession?.(rt,'mini-penalty');
@@ -198,9 +198,22 @@ function buildOpponentPlan(player,opponent){const chance=opponentChance(player,o
 function startInteractive(context){
   if(runtime)return false;const state=stateNow(),player=context.playerTeam||playerTeam(),opponent=context.opponentTeam||opponentTeam(),built=buildOpponentPlan(player,opponent);
   runtime={version:VERSION,baseCommit:context.baseCommit||null,requirement:context.requirement||null,fixture:context.fixture||fixtureNow(),playerTeam:player,opponentTeam:opponent,opponentChance:built.chance,opponentPlan:built.plan,kicks:[],playerPens:0,opponentPens:0,knowledgeCorrect:0,round:1,phase:'intro',revealed:false,busy:false,queue:[],wordIndex:0};
-  if(!ensureQueue(runtime,5)){runtime=null;return false;}global.llPenaltySequenceActive=true;renderIntro();return true;
+  if(!ensureQueue(runtime,5)||runtime.queue.length<5){runtime=null;return false;}global.llPenaltySequenceActive=true;renderIntro();return true;
 }
-function abortToAutomatic(message){const rt=runtime;if(!rt)return;const base=rt.baseCommit;runtime=null;global.llPenaltySequenceActive=false;if(message&&typeof global.alert==='function')global.alert(message);base?.();}
+// Keep completed kicks and word statistics if sudden death exhausts the due pool.
+function finishRemainingKicks(rt){
+  rt.autoFinish=true;
+  const chance=typeof global.llV12PenaltyChance==='function'?global.llV12PenaltyChance(stateNow(),rt.playerTeam,rt.opponentTeam):.72;
+  while(!isDecided(rt)){
+    const i=rt.kicks.length;
+    let playerScored=Math.random()<chance,opponentScored=opponentForRound(rt,i);
+    if(i>=5+MAX_SUDDEN_DEATH_ROUNDS){playerScored=Math.random()<.5;opponentScored=!playerScored;}
+    if(playerScored)rt.playerPens++;
+    if(opponentScored)rt.opponentPens++;
+    rt.kicks.push({number:i+1,playerScored,opponentScored,playerScore:rt.playerPens,opponentScore:rt.opponentPens,suddenDeath:i>=5,automatic:true});
+  }
+  finishInteractive();
+}
 
 injectStyles();
 const BASE_COMMIT=global.llCommitCurrentMatch;

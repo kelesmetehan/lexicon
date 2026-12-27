@@ -228,11 +228,17 @@ function llBalancedDueRefs(words,state,limit,excluded=[],preview=false,wrongQuot
   // Interleave by due sequence across the selected pools for display order.
   return refs.sort((a,b)=>dueValue(a.word,a.kind==='mistake'?'mistakeNextExposure':'learningNextExposure')-dueValue(b.word,b.kind==='mistake'?'mistakeNextExposure':'learningNextExposure'));
 }
-globalThis.llPickPressConferenceWords=function({preview=false}={}){
-  const words=typeof loadUserWords==='function'?loadUserWords():[],state=llDiagnosticLeagueContext()?.state;if(!state)return [];
-  // These are additional scheduled reviews, not normal-cycle draws. No cycle reset.
-  return llBalancedDueRefs(words,state,5,[],preview,0,false).map(item=>({id:item.word.id,askTrToEn:!!item.askTrToEn,cycleStart:false,introPriority:false,learningPriority:item.kind==='learning',mistakePriority:item.kind==='mistake'}));
+// Mini games use scheduled learning cards first and overdue errors only for spare slots.
+globalThis.llPickMiniDueWords=function(count,excludedIds=[],preview=false){
+  const state=llDiagnosticLeagueContext()?.state;
+  if(!state||typeof loadUserWords!=='function')return [];
+  return llBalancedDueRefs(loadUserWords(),state,count,excludedIds,preview,0,true)
+    .sort((a,b)=>Number(a.kind==="mistake")-Number(b.kind==="mistake"))
+    .map(({word,kind,askTrToEn})=>({id:word.id,askTrToEn:!!askTrToEn,cycleStart:false,
+      introPriority:false,learningPriority:kind==='learning',mistakePriority:kind==='mistake'}));
 };
+globalThis.llHasMiniDueWords=count=>llPickMiniDueWords(count,[],true).length===count;
+globalThis.llPickPressConferenceWords=({preview=false}={})=>llPickMiniDueWords(5,[],preview);
 // Diagnostic summary: same exposure-based eligibility as the priority selector.
 // No calendar-time or SM2 nextReview field is used; no random choice or state mutation.
 globalThis.llGetDueWordSummary=function(){

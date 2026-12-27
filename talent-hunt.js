@@ -84,6 +84,7 @@
     if (!record || !isEligible(state, fixture)) return null;
     const key = eventKey(state);
     if (record.events[key]) return record.events[key];
+    if (!llHasMiniDueWords(WORD_COUNT)) return null;
     const event = {
       key,
       season: num(state.season, 1),
@@ -233,8 +234,8 @@
   function startQuiz(event, position) {
     if (!event || !positions().includes(position)) return;
     if (event.quiz?.queue?.length === WORD_COUNT) { event.position = event.position || position; event.status = 'accepted'; save(); renderQuiz(event); return; }
-    const queue = typeof globalThis.llPickSpecialQuizWords === 'function' ? llPickSpecialQuizWords(WORD_COUNT) : [];
-    if (queue.length < WORD_COUNT) { alert(`Yetenek Avı için ${WORD_COUNT} kullanılabilir kelime gerekiyor. Mevcut: ${queue.length}. Hak harcanmadı.`); renderPositionChoice(event); return; }
+    const queue = typeof globalThis.llPickMiniDueWords === 'function' ? llPickMiniDueWords(WORD_COUNT) : [];
+    if (queue.length < WORD_COUNT) { alert(`Yetenek Avı için ${WORD_COUNT} gecikmiş kelime gerekiyor. Mevcut: ${queue.length}. Hak harcanmadı.`); event.status='offered'; save(); globalThis.llRenderDashboard(); return; }
     event.position = position;
     event.status = 'accepted';
     event.acceptedAt = new Date().toISOString();
