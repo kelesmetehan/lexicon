@@ -4,7 +4,7 @@
 
   const VERSION = 1;
   const WORD_COUNT = 12;
-  const MAX_USES_PER_SEASON = 2;
+  const MAX_USES_PER_SEASON = 4;
   const OUTCOMES = {
     fail: { min: 0, max: 8, range: null, title: 'Baskı Etkisiz Kaldı', quote: 'Tribünler denedi; büyük takım bu gece soğukkanlı kaldı.', reward: 'Etki yok' },
     nine: { min: 9, max: 9, range: [4, 5], title: 'Baskı Hissediliyor', quote: 'Rakibin güvenli alanı daraldı.', reward: 'Rakip zarı 4–5' },
@@ -88,8 +88,7 @@
     if (!state || !fixture || !isHome(state, fixture) || legendaryEventBlocks(state,fixture)) return false;
     const plan=llEuropeMiniPlan(state,fixture);
     if(plan)return plan.kind==='hell';
-    if(globalThis.llIsTalentHuntWeek?.(state))return false;
-    return opponentStars(state, fixture) >= 5;
+    return llLeagueMiniKind(state,fixture)==='hell';
   }
   function maybeCreateEvent(state, fixture) {
     const record = seasonRecord(state);
