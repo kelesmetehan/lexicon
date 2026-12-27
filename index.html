@@ -1972,6 +1972,7 @@ const NATIVE_USER_DATA = [
   {"en":"dispute","tr":"itiraz etmek / doğruluğunu sorgulamak / anlaşmazlık","pos":"v / n","example":"Historians dispute the score of the match.","exampleTr":"Tarihçiler maçın skorunun doğruluğunu sorguluyor.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"worry about","tr":"bir şey veya biri için endişelenmek / kaygılanmak","pos":"v + prep","example":"I worry about losing my job.","exampleTr":"İşimi kaybetmekten endişeleniyorum.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"recognize","tr":"tanımak / fark etmek / kabul etmek","pos":"v","example":"I didn't recognize you at first.","exampleTr":"İlk başta seni tanıyamadım.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"look forward to","tr":"dört gözle beklemek / sabırsızlıkla beklemek","pos":"phr v","example":"I look forward to seeing you again.","exampleTr":"Seni tekrar görmeyi dört gözle bekliyorum.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
 ];
 
 // İngilizce örnek cümlelerin isteğe bağlı Türkçe karşılıkları.
@@ -3381,88 +3382,17 @@ function llWordRelationsHtml(word, compact=false) {
     </div></details>`;
 }
 
-const LL_BILINGUAL_HINTS = new Map(Object.entries({
-  "worry about": {"ex": "I worry about losing my job.", "et": "İşimi kaybetmekten endişeleniyorum.", "gap": "İşimi kaybetmekten _____.", "pron": "/ˈwɝːi əˈbaʊt/ · vörî ıbaut"},
-  "recognize": {"ex": "I didn't recognize you at first.", "et": "İlk başta seni tanıyamadım.", "gap": "İlk başta seni _____.", "pron": "/ˈrek.əɡ.naɪz/ · rekıgnayz"},
-  "grief": {
-    "ex": "She felt deep grief after losing her friend.",
-    "et": "Arkadaşını kaybettikten sonra derin bir keder hissetti.",
-    "gap": "Arkadaşını kaybettikten sonra _____ hissetti.",
-    "pron": "/ɡriːf/ · griif"
-  },
-  "insult": {
-    "ex": "He took her comment as an insult.",
-    "et": "Onun yorumunu hakaret olarak algıladı.",
-    "gap": "Onun yorumunu _____ olarak algıladı.",
-    "pron": "İsim /ˈɪn.sʌlt/ · insalt · Fiil /ɪnˈsʌlt/"
-  },
-  "attitude": {
-    "ex": "Her attitude towards work has changed.",
-    "et": "İşe karşı tutumu değişti.",
-    "gap": "İşe karşı _____ değişti.",
-    "pron": "/ˈætɪtuːd/ · etitud"
-  },
-  "magnitude": {
-    "ex": "We didn't realize the magnitude of the problem.",
-    "et": "Sorunun büyüklüğünü fark etmedik.",
-    "gap": "Sorunun _____ fark etmedik.",
-    "pron": "/ˈmæɡ.nɪ.tuːd/ · magnituud"
-  },
-  "truce": {
-    "ex": "The two sides agreed on a truce for Christmas.",
-    "et": "İki taraf Noel için ateşkes konusunda anlaştı.",
-    "gap": "İki taraf Noel için _____ konusunda anlaştı.",
-    "pron": ""
-  },
-  "trench": {
-    "ex": "The soldiers lived in wet, cold trenches.",
-    "et": "Askerler ıslak ve soğuk siperlerde yaşıyordu.",
-    "gap": "Askerler ıslak ve soğuk _____ yaşıyordu.",
-    "pron": ""
-  },
-  "no man's land": {
-    "ex": "They met in the middle of no man's land.",
-    "et": "İki cephe arasındaki sahipsiz bölgenin ortasında buluştular.",
-    "gap": "_____ ortasında buluştular.",
-    "pron": ""
-  },
-  "enemy": {
-    "ex": "The soldiers shook hands with their enemies.",
-    "et": "Askerler düşmanlarıyla el sıkıştı.",
-    "gap": "Askerler _____ el sıkıştı.",
-    "pron": ""
-  },
-  "exchange": {
-    "ex": "They exchanged food and small gifts.",
-    "et": "Yiyecek ve küçük hediyeleri takas ettiler.",
-    "gap": "Yiyecek ve küçük hediyeleri _____.",
-    "pron": ""
-  },
-  "legend": {
-    "ex": "The football match has become a legend.",
-    "et": "Futbol maçı bir efsaneye dönüştü.",
-    "gap": "Futbol maçı bir _____ dönüştü.",
-    "pron": ""
-  },
-  "myth": {
-    "ex": "Some people say the match is a myth.",
-    "et": "Bazı insanlar maçın bir efsaneden ibaret olduğunu söylüyor.",
-    "gap": "Bazı insanlar maçın bir _____ ibaret olduğunu söylüyor.",
-    "pron": ""
-  },
-  "dispute": {
-    "ex": "Historians dispute the score of the match.",
-    "et": "Tarihçiler maçın skorunun doğruluğunu sorguluyor.",
-    "gap": "Tarihçiler maçın skorunun _____.",
-    "pron": ""
-  }
+const LL_DICTIONARY_PRON = new Map(Object.entries({
+  "worry about": "/ˈwɝːi əˈbaʊt/ · vörî ıbaut",
+  "recognize": "/ˈrek.əɡ.naɪz/ · rekıgnayz",
+  "grief": "/ɡriːf/ · griif",
+  "insult": "İsim /ˈɪn.sʌlt/ · insalt · Fiil /ɪnˈsʌlt/",
+  "attitude": "/ˈætɪtuːd/ · etitud",
+  "magnitude": "/ˈmæɡ.nɪ.tuːd/ · magnituud",
+  "look forward to": "/lʊk ˈfɔːrwɚd tə/ · luk forvırd tı"
 }));
-function llBilingualHint(card){
-  const h=LL_BILINGUAL_HINTS.get(String(card?.en||'').toLowerCase());
-  return h&&card.example===h.ex&&card.exampleTr===h.et?h:null;
-}
-function llEnglishWordHtml(word,text=word?.en||''){
-  const phonetic=llBilingualHint(word)?.pron;
+function llEnglishWordHtml(word,text=word?.en||'',showPron=false){
+  const phonetic=showPron && LL_DICTIONARY_PRON.get(String(word?.en||'').toLowerCase());
   const pos=String(word?.pos||llInferWordPos(word)||'').trim();
   return `<span class="english-word-label">${llEscape(text)}${pos?` <span class="word-pos-tag">(${llEscape(pos)})</span>`:''}${phonetic?`<span style="display:block;font-size:14px;line-height:1.5;font-weight:500;letter-spacing:normal;text-transform:none">${llEscape(phonetic)}</span>`:''}</span>`;
 }
@@ -5060,11 +4990,6 @@ function llMaskAnswerInExample(example,answer){
 let llExampleSerial = 0;
 function llExampleSentenceHtml(card, shownExample, token='', compact=false) {
   if (!shownExample) return '';
-  const hint = llBilingualHint(card);
-  // Keep the answer hidden on English prompts. Dictionary entries keep their translation toggle.
-  if(hint && !compact && shownExample===hint.ex){
-    return `<div class="example-block"><div class="quiz-example">“${llEscape(shownExample)}”</div><div class="quiz-example ll-tr-gap" lang="tr">“${llEscape(hint.gap)}”</div></div>`;
-  }
   const translation = String(card?.exampleTr || '').trim();
   const rawToken = token || `${card?.id || 'word'}-${llExampleSerial++}`;
   const panelId = `example-tr-${String(rawToken).replace(/[^a-zA-Z0-9_-]/g, '-')}`;
@@ -5076,8 +5001,7 @@ function llExampleSentenceHtml(card, shownExample, token='', compact=false) {
 function llFullExampleSentenceHtml(card) {
   const fullExample = String(card?.example || '').trim();
   const sentence = fullExample ? `<div class="ll-answer-example"><span class="ll-answer-example-label">Cümle içinde</span>“${llEscape(fullExample)}”</div>` : '';
-  const translation=llBilingualHint(card)?`<div class="ll-answer-example" lang="tr"><span class="ll-answer-example-label">Türkçesi</span>${llEscape(card.exampleTr)}</div>`:'';
-  return sentence + translation + llWordRelationsHtml(card);
+  return sentence + llWordRelationsHtml(card);
 }
 function toggleExampleTranslation(event, panelId) {
   event?.preventDefault();
@@ -5443,7 +5367,7 @@ function renderWordList() {
     listHTML += `
       <div class="word-item">
         <div class="word-info">
-          <div class="pronounce-line dictionary"><div class="word-en">${llEnglishWordHtml(w)}</div>${llPronounceButton(w.en,true)}</div><div class="word-tr">${llEscape(w.tr)}</div>
+          <div class="pronounce-line dictionary"><div class="word-en">${llEnglishWordHtml(w,w.en,true)}</div>${llPronounceButton(w.en,true)}</div><div class="word-tr">${llEscape(w.tr)}</div>
           ${w.example ? llExampleSentenceHtml(w,w.example,`dictionary-${w.id}`,true) : ''}
           ${llWordRelationsHtml(w,true)}
         </div>
