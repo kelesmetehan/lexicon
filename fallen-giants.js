@@ -1,4 +1,4 @@
-/* Fallen Giants — club-specific career milestones. No market generation or spending rules. */
+/* Fallen Giants — independent seasonal invitations and club milestones. */
 (function(g){
 'use strict';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,19 +14,61 @@ const emblems={I:'🔥',II:'🛡️',III:'🌍',IV:'👑',V:'🏆'};
 const goals={promotion:'Üst lige yüksel',upgrade:'Bir yıldız kazan veya 6★ seviyesini koru',trust:'Sezonu en az 55 yönetim güveniyle bitir',
  survive:'Üst ligde kal',bigWin:'Üst ligde 5★ veya 6★ bir rakibi yen',stable:'Üst ligde ilk yarıda bitir ve mali krizde kart veya maç hakkı kaybetme',
  europe:'Avrupa kupalarına katıl',five:'5★ seviyesine ulaş',cup:'Ulusal kupayı kazan',league:'Üst lig şampiyonu ol',six:'6★ seviyesine ulaş',ucl:'Şampiyonlar Ligi’ni kazan ve kulüp efsanesi ol'};
+function below(summary,country,team){
+ const d=summary?.countrySummaries?.[country],rows=summary?.leagueRows?.[country];
+ return ['tier2','tier3'].some(tier=>list(d?.[tier+'Rows']??rows?.[tier]).some(r=>r.team===team));
+}
+function candidates(s,m=s?.managerMarket){
+ const y=s?.lastSeasonSummary;
+ if(!m||!y||+m.season!==+y.season||+s.season!==+y.season||!(Number(m.effectiveReputation??s.managerProfile?.reputation)>=60))return [];
+ const found=new Map();
+ for(const [country,d] of Object.entries(y.countrySummaries||{})){
+  if(!d)continue;
+  const rows=y.leagueRows?.[country];
+  const second=list(d.tier2Rows??rows?.tier2),third=list(d.tier3Rows??rows?.tier3);
+  const up=new Set(list(d.promoted)),down=new Set(list(d.relegated));
+  const nextThird=new Set(list(d.relegated2));
+  const thirdNames=new Set(third.map(r=>r.team));
+  const alreadyBelow=new Set([...second,...third].map(r=>r.team));
+  for(const team of new Set([...down,...alreadyBelow])){
+   if(!team||team===m.fromTeam||up.has(team)||g.llIsReserveTeam?.(team))continue;
+   const reg=typeof LL_TEAM_REGISTRY==='object'?LL_TEAM_REGISTRY[team]:null;
+   if(reg?.country!==country||reg.tier!=='domestic-tier1')continue;
+   const base=Number(g.llV2BaseTeamStars?.(team)??reg.stars),now=Number(s.teams?.[team]?.stars);
+   const yearBelow=alreadyBelow.has(team),loss=base-now;
+   if(![5,6].includes(base)||!(now>=1&&now<=6)||(!yearBelow&&loss<2))continue;
+   const tier3=nextThird.has(team)||(thirdNames.has(team)&&!list(d.promoted3).includes(team));
+   let years=+yearBelow;
+   if(yearBelow)for(let n=+y.season-1;n>0;n--){
+    const prev=list(s.seasonHistory).find(z=>+z.season===n);
+    if(!below(prev,country,team)||list(prev?.countrySummaries?.[country]?.promoted).includes(team))break;
+    years++;
+   }
+   found.set(team,{team,country,base,now,yearBelow,season:+y.season,loss,years,tier3});
+  }
+ }
+ // An extra point for a third-tier rebuild. Stable tie-breaks on reload.
+ return [...found.values()].sort((a,b)=>(b.loss+Number(b.tier3))-(a.loss+Number(a.tier3))||
+  b.years-a.years||b.base-a.base||(a.team<b.team?-1:a.team>b.team?1:0)).slice(0,2);
+}
+function offers(s,m=s?.managerMarket){
+ if(m?.status!=='pending')return [];
+ return candidates(s,m).map(info=>{
+  const o=g.llManagerOffer(s,s.lastSeasonSummary,info.team,'fallen-giant');
+  return {...o,kind:'fallen-giant',targetLabel:'Üst lige yüksel',movement:info.yearBelow?'Alt ligde tamamlanan sezon: '+info.years:'Üst ligden düştü',giantInfo:info};
+ });
+}
 function offerInfo(s,o){
- const m=s?.managerMarket,t=o?.team,y=s?.lastSeasonSummary;
- if(!t||!m||!y||+m.season!==+y.season||m.fromTeam===t||o.kind==='stay'||!list(m.offers).some(x=>x.team===t))return null;
- if(!(Number(m.effectiveReputation??s.managerProfile?.reputation)>=60)||g.llIsReserveTeam?.(t))return null;
- const reg=typeof LL_TEAM_REGISTRY==='object'?LL_TEAM_REGISTRY[t]:null;
- const country=reg?.country||o.country,base=Number(g.llV2BaseTeamStars?.(t)??reg?.stars),now=Number(s.teams?.[t]?.stars??o.stars);
- if(![5,6].includes(base)||reg?.tier!=='domestic-tier1'||!(now>=1&&now<=6))return null;
- const data=y.countrySummaries?.[country],rows=y.leagueRows?.[country];
- if(!data||list(data.promoted).includes(t))return null;
- const yearBelow=[...list(data.tier2Rows??rows?.tier2),...list(data.tier3Rows??rows?.tier3)].some(r=>r.team===t);
- const dropped=list(data.relegated).includes(t);
- if(!yearBelow&&!(dropped&&base-now>=2))return null;
- return {team:t,country,base,now,yearBelow,season:+y.season};
+ if(!o||o.kind!=='fallen-giant')return null;
+ return candidates(s).find(info=>info.team===o.team)||null;
+}
+function section(items){
+ if(!items.length)return '';
+ const cards=items.map(o=>{
+  const html=g.llManagerOfferHtml(o,false);
+  return html.replace(/<\/div>$/, '<button class="ll-btn gold" style="width:100%;margin-top:12px" data-fg-team="'+esc(o.team)+'" onclick="llChooseManagerOffer(this.dataset.fgTeam)">Kurtarma Projesini Kabul Et</button></div>');
+ }).join('');
+ return '<section data-fg-contracts style="margin:16px 0"><div class="ll-card-title" style="color:#ffdb89;margin-bottom:10px">♛ Düşmüş Devler · Özel sözleşmeler</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px">'+cards+'</div></section>';
 }
 function stories(s){return list(s?.fallenGiants?.clubs);}
 function find(s,t){return stories(s).find(c=>c.team===t);}
@@ -84,12 +126,12 @@ function panel(s){
  }).join('');
 }
 function ribbon(info){
- const why=info.yearBelow?'Alt ligde bir sezonu geride bıraktı.':'Üst ligden düştü.';
+ const why=info.tier3?'Üçüncü ligden dönüş.':info.yearBelow?'Yeniden yükselme zamanı.':'Üst ligden düştü.';
  return '<div class="fg-ribbon"><div>♛ &nbsp; FALLEN GIANTS</div><strong>Düşmüş Devler</strong><span>Başlangıç '+info.base+'★ &nbsp;·&nbsp; Bugün '+info.now+'★</span></div>'+
  '<div class="fg-invite">'+why+' Bu kulübü yeniden zirveye taşı.<details><summary>5 bölüm · 5 kulüp rozeti</summary>'+chapters.map(([id,title,keys])=>'<p><b>'+id+' · '+title+'</b><br>'+keys.map(k=>goals[k]).join(' · ')+'</p>').join('')+'</details></div>';
 }
 function guard(fn){try{return fn();}catch(e){console.warn('[Fallen Giants]',e);return null;}}
-g.llFallenGiants={offerInfo,settle,move,panel,contract:(s,o)=>guard(()=>offerInfo(s,o))};
+g.llFallenGiants={candidates,offers,section,offerInfo,settle,move,panel,contract:(s,o)=>guard(()=>offerInfo(s,o))};
 const render=g.llManagerOfferHtml;
 if(render)g.llManagerOfferHtml=function(o){
  const html=render.apply(this,arguments),info=guard(()=>offerInfo(g.lexLeague?.state,o));

@@ -246,7 +246,7 @@
     return 12;
   }
   function buildDesiredCandidates(state,market){
-    var summary=state.lastSeasonSummary||{},offered=new Set((market.offers||[]).map(function(item){return item.team;})),vacancyMap=new Map((market.vacancies||[]).map(function(item){return [item.team,item];})),ledger=ensureSecurity(state),seen=new Set(),out=[];
+    var summary=state.lastSeasonSummary||{},offered=new Set((market.offers||[]).concat(globalThis.llFallenGiants?.candidates(state,market)||[]).map(function(item){return item.team;})),vacancyMap=new Map((market.vacancies||[]).map(function(item){return [item.team,item];})),ledger=ensureSecurity(state),seen=new Set(),out=[];
     countryCodes(summary).forEach(function(country){
       var info=getCountrySummary(summary,country);if(!info)return;
       var relegated=new Set(info.relegated||[]),promoted=new Set(info.promoted||[]);
@@ -276,7 +276,7 @@
 
   function ensureJobMarket(state,market){
     if(!state||!market||market.status!=='pending'||!state.lastSeasonSummary)return market;
-    var offered=new Set((market.offers||[]).map(function(item){return item.team;}));
+    var offered=new Set((market.offers||[]).concat(globalThis.llFallenGiants?.candidates(state,market)||[]).map(function(item){return item.team;}));
     var available=buildVacancies(state,market).map(function(item){return {...item,directOffer:offered.has(item.team)};}),seasonKey=String(Number(state.lastSeasonSummary?.season)||Number(state.season)||1),fingerprint=state.clubManagerSecurity?.seasons?.[seasonKey]?.fingerprint||'';
     if(Number(market.vacancyVersion)!==LL_MANAGER_JOB_MARKET_VERSION||market.vacancyFingerprint!==fingerprint){
       market.vacancyVersion=LL_MANAGER_JOB_MARKET_VERSION;
