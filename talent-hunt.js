@@ -261,7 +261,7 @@
   function eligibleRewardCards(state, position, targetRarity) {
     const team = playerTeamState(state), owned = new Set(Object.values(team?.cards || {}).filter(Boolean));
     const record = ensureSystem(state), claimed = new Set(record?.claimedCardIds || []);
-    const base = cardPool().filter(card => card && card.position === position && !card.upgradeOnly && !card.clubCard && !owned.has(card.id) && !claimed.has(card.id));
+    const base = cardPool().filter(card => card && !card.eliteOnly && card.position === position && !card.upgradeOnly && !card.clubCard && !owned.has(card.id) && !claimed.has(card.id));
     const exact = base.filter(card => card.rarity === targetRarity);
     if (exact.length) return exact;
     const targetRank = rarityRank(targetRarity);

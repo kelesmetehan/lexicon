@@ -182,7 +182,7 @@ function llV2RepairCardId(oldId,position,stars,usedFamilies=new Set()){
   const migratedId=LL_LEGACY_CARD_REPLACEMENTS[oldId]||oldId,migrated=llCard(migratedId);
   if(llV2CardFitsSlot(migrated,position,stars))return migratedId;
   const legacy=LL_LEGACY_CARD_POOL.find(card=>card.id===oldId),legacyFamily=llCardFamilyName(legacy),targetRank=LL_CARD_RARITY_RANK[legacy?.rarity]||LL_CARD_RARITY_RANK.rare;
-  const candidates=LL_CARD_POOL.filter(card=>!card.upgradeOnly&&!card.clubCard&&llV2CardFitsSlot(card,position,stars)&&!usedFamilies.has(llCardFamilyName(card)));
+  const candidates=LL_CARD_POOL.filter(card=>!card.eliteOnly&&!card.upgradeOnly&&!card.clubCard&&llV2CardFitsSlot(card,position,stars)&&!usedFamilies.has(llCardFamilyName(card)));
   return [...candidates].sort((a,b)=>{
     const familyA=legacyFamily&&llCardFamilyName(a)===legacyFamily?0:1,familyB=legacyFamily&&llCardFamilyName(b)===legacyFamily?0:1;
     if(familyA!==familyB)return familyA-familyB;
@@ -722,7 +722,8 @@ function llDevelopOpponents(completedWeek){const s=lexLeague.state;if(completedW
 /* Premium card packs and UEFA 2026/27 league-phase compatibility layer. */
 const LL_PREMIUM_PACK_COST=900;
 const LL_REGULAR_REWARD_PACK_VALUE=150;
-const LL_PREMIUM_EPIC_CHANCE=.65;
+const LL_PREMIUM_EPIC_CHANCE=.55;
+const LL_AI_EPIC_CHANCE=.65;
 const LL_EURO_FORMAT_VERSION=3;
 const LL_EURO_LEAGUE_WEEKS={ucl:[4,7,10,13,16,19,22,25],uel:[4,7,10,13,16,19,22,25],uecl:[4,7,10,13,16,19]};
 const LL_EURO_KNOCKOUT_LABELS={playoff:'Eleme Turu Play-Off',r16:'Son 16',qf:'Çeyrek Final',sf:'Yarı Final',final:'Final'};
@@ -797,7 +798,7 @@ function llV3PremiumPool(position){
   return LL_CARD_POOL.filter(card=>card.position===position&&['epic','legendary'].includes(card.rarity)&&!card.upgradeOnly&&!card.clubCard&&llOwnTriggerCompatible(card,team.stars)&&!ownedFamilies.has(llCardFamilyName(card)));
 }
 function llV3PickPremiumPair(pool){
-  const pick=(source,blockedFamily)=>{const available=source.filter(card=>llCardFamilyName(card)!==blockedFamily),wanted=Math.random()<LL_PREMIUM_EPIC_CHANCE?'epic':'legendary',same=available.filter(card=>card.rarity===wanted),choices=same.length?same:available;return choices[Math.floor(Math.random()*choices.length)]||null;};
+  const pick=(source,blockedFamily)=>{const available=source.filter(card=>llCardFamilyName(card)!==blockedFamily),wanted=Math.random()<LL_AI_EPIC_CHANCE?'epic':'legendary',same=available.filter(card=>card.rarity===wanted),choices=same.length?same:available;return choices[Math.floor(Math.random()*choices.length)]||null;};
   const first=pick(pool,''),second=first?pick(pool,llCardFamilyName(first)):null;return first&&second?[first,second]:[];
 }
 function llOpenPremiumPack(position,source='paid'){
@@ -809,9 +810,11 @@ function llOpenPremiumPack(position,source='paid'){
   if(!LL_POSITIONS.includes(position))return;
   if(s.ap<LL_PREMIUM_PACK_COST){alert(`Yetersiz AP. Gerekli: ${LL_PREMIUM_PACK_COST} AP`);return;}
   const pool=llV3PremiumPool(position);if(new Set(pool.map(llCardFamilyName)).size<2){alert('Bu rol için şu anda sahip olmadığın iki farklı Destansı/Efsanevi kart bulunmuyor. AP harcanmadı.');return;}
-  const offers=llV3PickPremiumPair(pool);if(offers.length<2)return;
+  const offers=llPlayerPackPair(pool,true);
+  if(offers.length<2){alert('Efsanevi garantisi için bu mevkide uygun kart yok. AP harcanmadı. Garanti korunuyor. Efsanevi kartlar en az 3 yıldız gerektirir.');return;}
   s.ap-=LL_PREMIUM_PACK_COST;s.premiumPackPaidSeason=s.season;
   const pending={season:s.season,source:'paid',position,offers:offers.map(card=>card.id),openedAt:new Date().toISOString()};s.pendingPremiumPack=pending;
+  llTrackPlayerPack('premium',pending,offers);
   s.premiumPackHistory.push({...pending,status:'pending'});lexLeague.shop={mode:'premium',position,offers:[...pending.offers],source:'paid'};llDiscoverCards(pending.offers);llSave();llRenderShop();
   llShowPackOpening('elite',pending.offers,{cost:LL_PREMIUM_PACK_COST,source:'paid'});
 }
@@ -821,7 +824,7 @@ function llDeferPremiumPack(){
     const history=[...s.premiumPackHistory].reverse().find(item=>item.status==='pending'&&Number(item.season)===Number(pending.season)&&item.position===pending.position&&item.offers?.length===pending.offers?.length&&item.offers.every(id=>pending.offers.includes(id)));
     if(history){history.status='skipped';history.skippedAt=new Date().toISOString();}
   }
-  s.pendingPremiumPack=null;lexLeague.shop=null;llSave();llRenderShop();
+  llFinishPlayerPack('premium',null);s.pendingPremiumPack=null;lexLeague.shop=null;llSave();llRenderShop();
 }
 
 const llV3RepairStateBase=llV2RepairState;
@@ -856,7 +859,7 @@ llChooseShopCard=function(id){
   const sh=lexLeague.shop;if(sh?.mode!=='premium'){llV3ChooseShopCardBase(id);return;}if(!sh.offers.includes(id))return;
   const s=lexLeague.state,player=llTeamState(s.playerTeam),family=llCardFamilyName(llCard(id));if(!Array.isArray(player.usedCardFamilies))player.usedCardFamilies=[];if(family&&!player.usedCardFamilies.includes(family))player.usedCardFamilies.push(family);player.cards[sh.position]=id;llDiscoverCards([id]);
   const history=[...s.premiumPackHistory].reverse().find(item=>item.status==='pending'&&item.offers?.includes(id));if(history){history.status='chosen';history.chosen=id;history.chosenAt=new Date().toISOString();}
-  s.pendingPremiumPack=null;lexLeague.shop=null;llSave();llRenderShop();
+  llFinishPlayerPack('premium',id);s.pendingPremiumPack=null;lexLeague.shop=null;llSave();llRenderShop();
 };
 llRenderShop=function(){
   const s=lexLeague.state,week=Number(s.week),seasonEnd=!!s.seasonEnded,earlySeason=week>=1&&week<=3;
@@ -868,7 +871,7 @@ llRenderShop=function(){
   else lexLeague.shop={position:null,offers:[]};
   const cost=llShopCost(),period=seasonEnd?`Sezon ${s.season} sonu`:earlySeason?`Sezon başlangıcı · ${week}/3. açık hafta`:`${week}. hafta`,packPending=!!(pending||regularPending),rewardCount=Math.max(0,Number(s.sealedRegularPacks)||0);
   const achievementPack=rewardCount?`<div class="ll-card" style="margin-top:16px;border-color:rgba(96,165,250,.58);background:linear-gradient(135deg,rgba(30,64,175,.20),rgba(14,116,144,.14))"><div class="ll-card-title">🎁 Sezon Başarı Paketi · Ücretsiz Normal Kasa</div><div class="ll-sub">Lig şampiyonluğu, yerel/Avrupa kupası şampiyonluğu veya üst lige yükselme karşılığında verilir. Hedef başarısı tek başına paket kazandırmaz. Paket, normal ${LL_REGULAR_REWARD_PACK_VALUE} AP kasasıyla aynı kart havuzunu kullanır.</div><div class="ll-muted" style="margin:8px 0 12px">Kullanılabilir paket: ${rewardCount}</div><div class="ll-actions">${LL_POSITIONS.map(pos=>`<button class="ll-btn primary" ${packPending?'disabled':''} onclick="llOpenShopPack('${pos}','achievement')">🎁 ${LL_POSITION_ICONS[pos]} ${pos} · Ücretsiz</button>`).join('')}</div></div>`:'';
-  llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Transfer <em>Merkezi</em></div><div class="ll-muted">${period} · Normal kasa ${cost} AP · AP: ${s.ap} · LP: ${s.lp}</div></div><button class="ll-btn" onclick="${seasonEnd?'llRenderSeasonEnd()':'llRenderDashboard()'}">← ${seasonEnd?'Sezon Sonu':'Dashboard'}</button></div><div class="ll-notice"><b>Tekrarsız teklifler:</b> Normal kasada aynı transfer döneminde gördüğün kart ailesi yeniden çıkmaz. Elit pakette ise keşfedilmiş kartlar tekrar çıkabilir; yalnızca şu anda sahip olduğun kart aileleri havuz dışında tutulur.</div>${packPending?`<div class="ll-notice" style="margin-top:12px;border-color:rgba(250,204,21,.42)"><b>📦 Açık kasa seçimi:</b> ${pending?'Elit':regularPending?.source==='achievement'?'Ücretsiz başarı':'Normal'} kasadaki iki karttan birini seçmeden yeni kasa açılamaz.</div>`:''}<div class="ll-shop-grid" style="margin-top:16px">${LL_POSITIONS.map(pos=>`<div class="ll-card"><div class="ll-slot-head"><div class="ll-card-title" style="margin:0">${LL_POSITION_ICONS[pos]} ${pos}</div><div class="ll-stars">${llStars(llTeamState(s.playerTeam).stars)}</div></div>${llCardHtml(llTeamState(s.playerTeam).cards[pos],s.playerTeam,'Mevcut kart yok')}<button class="ll-btn gold" style="width:100%;margin-top:11px" ${packPending?'disabled':''} onclick="llOpenShopPack('${pos}','paid')">${cost} AP ile Kasa Aç</button></div>`).join('')}</div>${achievementPack}<div class="ll-card" style="margin-top:16px;border-color:rgba(234,179,8,.7);background:linear-gradient(135deg,rgba(88,28,135,.22),rgba(161,98,7,.18))"><div class="ll-card-title">✨ Elit Rol Paketi · ${LL_PREMIUM_PACK_COST} AP</div><div class="ll-sub">Seçtiğin role ait iki farklı kart açar. Daha önce keşfedip almadığın kartlar da çıkabilir; yalnızca şu anda sahip olduğun kart ailesi tekrar sunulmaz. Her kart için Destansı %65 · Efsanevi %35.</div><div class="ll-muted" style="margin:8px 0 12px">${pending?'Açılmış elit paketin seçimi bekliyor.':regularPending?'Önce açık normal kasadaki seçimini tamamla.':`Yeterli AP oldukça tekrar açılabilir · Mevcut AP: ${s.ap}`}</div><div class="ll-actions">${LL_POSITIONS.map(pos=>`<button class="ll-btn gold" ${packPending?'disabled':''} onclick="llOpenPremiumPack('${pos}','paid')">${LL_POSITION_ICONS[pos]} ${pos} · ${LL_PREMIUM_PACK_COST} AP</button>`).join('')}</div></div><div id="ll-shop-offers"></div></div></div>`;
+  llArea().innerHTML=`<div class="ll-shell"><div class="ll-panel"><div class="ll-topbar"><div><div class="ll-title">Transfer <em>Merkezi</em></div><div class="ll-muted">${period} · Normal kasa ${cost} AP · AP: ${s.ap} · LP: ${s.lp}</div></div><button class="ll-btn" onclick="${seasonEnd?'llRenderSeasonEnd()':'llRenderDashboard()'}">← ${seasonEnd?'Sezon Sonu':'Dashboard'}</button></div><div class="ll-notice"><b>Ortak kart geçmişi</b> · Normal ve Elit paketler aynı dönemde gördüğün aileleri hatırlar. Vazgeçilenler de sayılır. Seçenekler tükenince en eski aileler geri gelir.</div>${packPending?`<div class="ll-notice" style="margin-top:12px;border-color:rgba(250,204,21,.42)"><b>📦 Açık kasa seçimi:</b> ${pending?'Elit':regularPending?.source==='achievement'?'Ücretsiz başarı':'Normal'} kasadaki iki karttan birini seçmeden yeni kasa açılamaz.</div>`:''}<div class="ll-shop-grid" style="margin-top:16px">${LL_POSITIONS.map(pos=>`<div class="ll-card"><div class="ll-slot-head"><div class="ll-card-title" style="margin:0">${LL_POSITION_ICONS[pos]} ${pos}</div><div class="ll-stars">${llStars(llTeamState(s.playerTeam).stars)}</div></div>${llCardHtml(llTeamState(s.playerTeam).cards[pos],s.playerTeam,'Mevcut kart yok')}<button class="ll-btn gold" style="width:100%;margin-top:11px" ${packPending?'disabled':''} onclick="llOpenShopPack('${pos}','paid')">${cost} AP ile Kasa Aç</button></div>`).join('')}</div>${achievementPack}<div class="ll-card" style="margin-top:16px;border-color:rgba(234,179,8,.7);background:linear-gradient(135deg,rgba(88,28,135,.22),rgba(161,98,7,.18))"><div class="ll-card-title">✨ Elit Rol Paketi · ${LL_PREMIUM_PACK_COST} AP</div><div class="ll-sub">30 özel aile · Efsanevi kartlar için en az 3 yıldız gerekir.  Destansı %55, Efsanevi %45 (ikisi de uygunsa). Keşfedilmemiş kartlar öncelikli. İki Elit pakette Efsanevi çıkmazsa üçüncüde garanti, gerekirse daha önce görülen bir aileden. <strong>${llEliteMisses(s)===2?'Sıradaki paket garantili':'Efsanevi çıkmayan seri · '+llEliteMisses(s)+'/2'}</strong></div><div class="ll-muted" style="margin:8px 0 12px">${pending?'Açılmış elit paketin seçimi bekliyor.':regularPending?'Önce açık normal kasadaki seçimini tamamla.':`Yeterli AP oldukça tekrar açılabilir · Mevcut AP: ${s.ap}`}</div><div class="ll-actions">${LL_POSITIONS.map(pos=>`<button class="ll-btn gold" ${packPending?'disabled':''} onclick="llOpenPremiumPack('${pos}','paid')">${LL_POSITION_ICONS[pos]} ${pos} · ${LL_PREMIUM_PACK_COST} AP</button>`).join('')}</div></div><div id="ll-shop-offers"></div>${llRecentPackHistory(s)}</div></div>`;
   if(packPending)llRenderShopOffers();
 };;
 
@@ -1077,7 +1080,7 @@ function llActiveCardCount(team){return LL_POSITIONS.filter(pos=>llCardContractS
 function llUseTeamCardContracts(team){if(!team)return;llEnsureTeamContracts(team);LL_POSITIONS.forEach(pos=>{const contract=team.cardContracts[pos];if(contract&&team.cards[pos]===contract.cardId&&contract.remaining>0)contract.remaining--;});}
 function llEnsureContractState(state){if(!state)return state;Object.values(state.teams||{}).forEach(llEnsureTeamContracts);if(!state.aiContractWindows||typeof state.aiContractWindows!=='object')state.aiContractWindows={};state.cardContractVersion=LL_CARD_CONTRACT_VERSION;return state;}
 function llV4CreateEuroTeam(state,name){if(!name)return null;if(!state.teams[name]){const def=llTeamDef(name);state.teams[name]={name,stars:def?.stars||3,cards:{'Kaleci':null,'Orta Saha':null,'Forvet':null},usedCardFamilies:[],lastResults:[],wins:0,lockedDice:{},aiAp:150,aiLp:0,nextMatchRerolls:0,sixStreaks:{},nextMatchBonuses:{}};}return state.teams[name];}
-function llV4FreeCardForState(state,teamName,pos){const team=state.teams[teamName],used=new Set(team.usedCardFamilies||[]),pool=LL_CARD_POOL.filter(card=>!card.upgradeOnly&&!card.clubCard&&(card.position===pos||card.position==='Evrensel')&&!used.has(llCardFamilyName(card))&&llOwnTriggerCompatible(card,team.stars));if(!pool.length)return false;const card=llWeightedPick(pool)||pool[0],family=llCardFamilyName(card);team.cards[pos]=card.id;if(family&&!used.has(family)){team.usedCardFamilies.push(family);used.add(family);}llResetCardContract(team,pos,card.id);return true;}
+function llV4FreeCardForState(state,teamName,pos){const team=state.teams[teamName],used=new Set(team.usedCardFamilies||[]),pool=LL_CARD_POOL.filter(card=>!card.eliteOnly&&!card.upgradeOnly&&!card.clubCard&&(card.position===pos||card.position==='Evrensel')&&!used.has(llCardFamilyName(card))&&llOwnTriggerCompatible(card,team.stars));if(!pool.length)return false;const card=llWeightedPick(pool)||pool[0],family=llCardFamilyName(card);team.cards[pos]=card.id;if(family&&!used.has(family)){team.usedCardFamilies.push(family);used.add(family);}llResetCardContract(team,pos,card.id);return true;}
 function llV4EnsureEuropeTeams(state,tables=state?.europeStandings){if(!state||!tables)return;const domestic=new Set((typeof LL_ALL_DOMESTIC_TEAMS!=='undefined'?LL_ALL_DOMESTIC_TEAMS:LL_ALL_TEAMS).map(team=>team.name));['ucl','uel','uecl'].forEach(type=>(tables[type]?.teams||[]).forEach(name=>{if(domestic.has(name))return;const team=llV4CreateEuroTeam(state,name);LL_POSITIONS.forEach(pos=>{if(!team.cards[pos])llV4FreeCardForState(state,name,pos);});llEnsureTeamContracts(team);}));}
 const llV4EnsureEuropeStandingsBase=llV2EnsureEuropeStandings;
 llV2EnsureEuropeStandings=function(state){const tables=llV4EnsureEuropeStandingsBase(state);llV4EnsureEuropeTeams(state,tables);return tables;};

@@ -3224,7 +3224,7 @@ function llCardReadableText(card){
 }
 function llCardReadableSummaryHtml(card,{includeExplanation=true}={}){
   const text=llCardReadableText(card);
-  return `<b>Ne zaman çalışır:</b> ${llEscape(text.trigger)}<br><b>Ne yapar:</b> ${llEscape(text.effect)}${includeExplanation&&text.explanation?`<br><span class="ll-card-clarity-note" style="display:block;margin-top:7px;color:var(--text2);line-height:1.5"><b>Önemli:</b> ${llEscape(text.explanation)}</span>`:''}`;
+  return `${card.eliteOnly?'<strong style="color:#facc15">★ Elit Pakete özel</strong><br>':''}<b>Ne zaman çalışır:</b> ${llEscape(text.trigger)}<br><b>Ne yapar:</b> ${llEscape(text.effect)}${includeExplanation&&text.explanation?`<br><span class="ll-card-clarity-note" style="display:block;margin-top:7px;color:var(--text2);line-height:1.5"><b>Önemli:</b> ${llEscape(text.explanation)}</span>`:''}`;
 }
 function llCardTerminologyHtml(){
   return '<div class="ll-muted" style="margin-top:10px;line-height:1.55"><b>Kısa sözlük:</b> Temel zar = ilk atılan değer · Son zar = reroll ve kart etkileri sonrası değer · Skor bonusu = maç skoruna doğrudan eklenen gol · x2/x3 = düello kazanılırsa o düellonun toplam gol değeri.</div>';
@@ -3258,6 +3258,56 @@ const LL_LEGACY_CARD_REPLACEMENTS=Object.fromEntries(LL_LEGACY_CARD_POOL.map(old
   })[0];
   return [oldCard.id,best?.id||null];
 }));
+// Elit seri. Koşullar her iki taraf için de kartlardan önceki zarlarla değerlendirilir.
+// Kolonlar: ad, koşul, sınama, hedef (0/1/2 veya gol), değişim. Eksi değer rakibe uygulanır.
+const LL_ELITE_SERIES = [
+ [
+  ['Çizgi Refleksi','Kalecin rakip kaleciyle berabere',([k],[a])=>k===a,0,1],
+  ['Hızlı Dağıtım','Kalecin orta sahandan yüksek',([k,m])=>k>m,1,1],
+  ['Dar Açı','Rakip forvet rakip kaleciden yüksek',(_, [a,b,c])=>c>a,2,-1],
+  ['Eldiven Pası','Kalecin ve forvetin eşit',([k,m,f])=>k===f,2,1],
+  ['Alan Daraltma','Rakip orta saha rakip forvetten yüksek',(_, [a,b,c])=>b>c,1,-1],
+  ['Son Engel','Kalecin tam 1 farkla geride',([k],[a])=>a-k===1,0,2],
+  ['Ters Köşe','Rakip forvet en az 5 ve orta sahasıyla eşit',(_, [a,b,c])=>c>=5&&c===b,2,-2],
+  ['Süpürücü Kaleci','Kalecin önde ve orta sahan geride',([k,m],[a,b])=>k>a&&m<b,1,2],
+  ['Uzun Degaj','Kalecin en az 5 ve forvetin geride',([k,m,f],[a,b,c])=>k>=5&&f<c,2,2],
+  ['Kaleden Kaleye','Kalecin iki takımın diğer beş zarından da yüksek',([k,m,f],[a,b,c])=>k>Math.max(m,f,a,b,c),'gol',1]
+ ],[
+  ['Yarım Dönüş','Orta sahan kalecinden düşük',([k,m])=>m<k,1,1],
+  ['İç Koridor','Orta sahan forvetinle eşit',([k,m,f])=>m===f,2,1],
+  ['Geri Destek','Orta sahan rakip orta sahadan yüksek',([k,m],[a,b])=>m>b,0,1],
+  ['Gölge Markaj','Rakip orta saha rakip kaleciden yüksek',(_, [a,b])=>b>a,1,-1],
+  ['Top Kesme','Orta sahan rakip forvetle eşit ve en az 3',([k,m],[a,b,c])=>m===c&&m>=3,2,-1],
+  ['Derin Oyun Kurucu','Kalecin geride ve orta sahan en az 5',([k,m],[a])=>k<a&&m>=5,0,2],
+  ['Çapraz Koşu','Orta sahan önde ve forvetin önde değil',([k,m,f],[a,b,c])=>m>b&&f<=c,2,2],
+  ['İkinci Dalga','Orta sahan diğer iki kendi zarından düşük',([k,m,f])=>m<Math.min(k,f),1,2],
+  ['Baskı Tuzağı','Rakip orta saha en az 5 ve kendi takımının en yüksek tek zarı',(_, [a,b,c])=>b>=5&&b>Math.max(a,c),1,-2],
+  ['Üçgen Pas','Kalecin ve forvetin eşit, orta sahan ikisinden yüksek',([k,m,f])=>k===f&&m>k,'gol',1]
+ ],[
+  ['Ön Direk','Forvetin orta sahandan düşük',([k,m,f])=>f<m,2,1],
+  ['Boş Koşu','Forvetin rakip forvetten yüksek',([k,m,f],[a,b,c])=>f>c,1,1],
+  ['Ön Alan Baskısı','Rakip kaleci rakip orta sahadan yüksek',(_, [a,b])=>a>b,0,-1],
+  ['Sahte Dokuz','Forvetin ve rakip orta saha eşit, ikisi de en az 3',([k,m,f],[a,b])=>f===b&&b>=3,1,-1],
+  ['Top Saklama','Forvetin en az 5 ve kalecin önde değil',([k,m,f],[a])=>f>=5&&k<=a,0,1],
+  ['Kontrol ve Şut','Forvetin tam 1 farkla geride',([k,m,f],[a,b,c])=>c-f===1,2,2],
+  ['Çifte Tehdit','Forvetin rakip forvetle eşit ve orta sahan geride',([k,m,f],[a,b,c])=>f===c&&m<b,1,2],
+  ['Kaleciye Baskı','Forvetin rakip kaleciden yüksek ve rakip kaleci en az 3',([k,m,f],[a])=>f>a&&a>=3,0,-2],
+  ['Aşırtma','Forvetin rakip kaleciden en az 2 yüksek',([k,m,f],[a])=>f>=a+2,'gol',1],
+  ['Röveşata','Forvetin 6 ve diğer iki kendi zarın farklı',([k,m,f])=>f===6&&k!==m,'gol',1]
+ ]
+].flatMap((rows,p)=>rows.map(([name,condition,test,target,delta],i)=>{
+ const roles=['Kaleci','Orta Saha','Forvet'];
+ return {id:'EL'+('KMF'[p])+(i+1),name,position:roles[p],eliteOnly:true,minStar:i<5?2:3,
+   rarity:i<5?'epic':'legendary',trigger:'Ham zarlar · '+condition,
+   effect:target==='gol'?'+1 sanal gol':(delta<0?'Rakip ':'')+roles[target]+' zarına '+(delta>0?'+':'')+delta,
+   rule:{test,target,delta}};
+}));
+function llEliteTriggered(card,own,opp){
+ const values=dice=>['Kaleci','Orta Saha','Forvet'].map(pos=>llFindPosition(dice,pos)?.value);
+ const a=values(own),b=values(opp);
+ return a.every(Number.isFinite)&&b.every(Number.isFinite)&&card.rule.test(a,b);
+}
+LL_BALANCED_CARD_POOL.push(...LL_ELITE_SERIES);
 LL_CARD_POOL.splice(0,LL_CARD_POOL.length,...LL_BALANCED_CARD_POOL);
 const LL_CARD_MAP = Object.fromEntries(LL_CARD_POOL.map(c => [c.id,c]));
 
@@ -4143,6 +4193,7 @@ function llRawScoreBeforePosition(ownDice,oppDice,position){
   return {own,opp};
 }
 function llCardTriggeredForScouting(card,die,ownDice,oppDice,teamName,oppName,isHome,randoms,key){
+  if(card?.eliteOnly)return llEliteTriggered(card,ownDice,oppDice);
   if(!card||!die)return false;const base=llBaseName(card),own=die.value,opp=llFindPosition(oppDice,die.position)?.value,team=llTeamState(teamName),rival=llTeamState(oppName);
   switch(base){
     case 'Sahayı Oku': case 'Metronom': case 'Reflex': case 'Kalenin Efendisi': return true;
@@ -4374,6 +4425,22 @@ function llResolveBattle(aName,bName,aDiceInput,bDiceInput,ctx={}){
     });
   }
 
+  // Evaluate both teams against immutable rolls. Apply boosts before reductions.
+  for(const attack of [false,true])for(const key of ['a','b']){
+    const other=key==='a'?'b':'a',me=sides[key];
+    for(const die of me.dice){
+      const card=activeCard(die,key);
+      if(!card?.eliteOnly||(card.rule.delta<0)!==attack)continue;
+      if(!llEliteTriggered(card,key==='a'?rawADice:rawBDice,key==='a'?rawBDice:rawADice))continue;
+      const {target,delta}=card.rule;
+      const prefix=me.name+': '+card.name+' → ';
+      if(target==='gol'){me.extra++;logProjected(prefix+card.effect);continue;}
+      const d=llFindPosition((attack?sides[other]:me).dice,['Kaleci','Orta Saha','Forvet'][target]);
+      const old=d.value;
+      d.value=Math.max(1,old+delta);
+      logProjected(prefix+card.effect+' ('+old+' → '+d.value+')'+(old===d.value?' uygulanmadı':''));
+    }
+  }
   applyCombinationCards(sides.a,'a',rawADice);applyCombinationCards(sides.b,'b',rawBDice);
   // Sakin Kafa'nın tetik koşulu ham karşılıklı zarlarla sabitlenir. Böylece Kilitleme gibi
   // rakip zarını daha sonra değiştiren kartlar, ham düelloda sağlanan koşulu geriye dönük silemez.
@@ -4580,6 +4647,7 @@ function llForecastCardStatus(card,die,ownDice,oppDice,teamName,isHome,resolvedD
   const active=reason=>({state:'active',label:'✓ TETİKLENDİ',reason});
   const inactive=reason=>({state:'inactive',label:'Tetiklenmedi',reason});
   const uncertain=reason=>({state:'uncertain',label:'? BELİRSİZ',reason});
+  if(card?.eliteOnly)return llEliteTriggered(card,ownDice,oppDice)?active(card.effect):inactive(card.trigger);
   const ownValue=die.value,oppValue=opp?.value;
   switch(base){
     case 'Metronom': return active('Reroll hakkı maç başında verildi.');
@@ -4794,7 +4862,7 @@ function llTeamCardFamilyHistory(teamName){
 }
 function llEligibleCards(teamName,pos){
   const t=llTeamState(teamName),usedFamilies=llTeamCardFamilyHistory(teamName);
-  return LL_CARD_POOL.filter(c=>(c.position===pos||c.position==='Evrensel'||c.clubCard)&&!c.upgradeOnly&&!usedFamilies.has(llCardFamilyName(c))&&llOwnTriggerCompatible(c,t.stars));
+  return LL_CARD_POOL.filter(c=>!c.eliteOnly&&(c.position===pos||c.position==='Evrensel'||c.clubCard)&&!c.upgradeOnly&&!usedFamilies.has(llCardFamilyName(c))&&llOwnTriggerCompatible(c,t.stars));
 }
 function llWeightedPick(pool){
   if(!pool.length)return null;const available=[...new Set(pool.map(c=>c.rarity))];let total=available.reduce((s,r)=>s+LL_RARITY_WEIGHT[r],0),roll=Math.random()*total,rarity=available[0];
@@ -4816,6 +4884,72 @@ function llShopSeenFamilies(){
 function llMarkShopFamiliesSeen(cards=[]){
   const s=lexLeague.state,seen=llShopSeenFamilies(),key=llShopWindowKey();cards.forEach(card=>seen.add(llCardFamilyName(card)));s.shopSeenByWindow[key]=[...seen].filter(Boolean);
 }
+// The streak counts offers, including skipped packs. Old saves already store elite offers.
+function llRecentPackHistory(s){
+ const rows=(s.playerPackHistory||[]).slice(-10).reverse();
+ if(!rows.length)return '';
+ return `<details class="ll-card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Son paketler (${rows.length})</summary>${rows.map(row=>{
+ const status=row.status==='pending'?'Seçim bekliyor':row.chosen?'Seçilen kart ✓':'Vazgeçildi';
+ const names=row.offers.map(id=>(row.chosen===id?'✓ ':'')+llEscape(llCard(id)?.name||id));
+ return `<div style="margin-top:10px;padding:10px;border-top:1px solid #ffffff36"><b>${row.mode==='premium'?'Elit':'Normal'} · ${llEscape(row.position)} · Sezon ${Number(row.season)}</b><div>${names.join(' / ')}</div><small>${status}</small></div>`;
+ }).join('')}</details>`;
+}
+function llEliteMisses(s){
+ let count=0;
+ const h=s.premiumPackHistory||[];
+ for(let i=h.length-1;i>=0&&count<2;i--){
+  const item=h[i];
+  if(item?.source!=='paid'||!Array.isArray(item.offers))continue;
+  if(item.offers.some(id=>llCard(id)?.rarity==='legendary'))break;
+  count++;
+ }
+ return count;
+}
+function llPlayerPackPair(pool,elite){
+ const s=lexLeague.state,windowKey=llShopWindowKey(),seen=llShopSeenFamilies();
+ const recent=new Map(),known=new Set(s.discoveredCards||[]);
+ // Older regular saves only have a list of families. Use insertion order as a fallback.
+ for(const name of seen)recent.set(name,0);
+ const history=s.playerPackHistory||[];
+ const last=history.at(-1)||s.premiumPackHistory?.at(-1);
+ const previous=new Set((last?.offers||[]).map(id=>llCardFamilyName(llCard(id))));
+ history.forEach((entry,i)=>{
+  if(entry.windowKey===windowKey)for(const name of entry.families)recent.set(name,i+1);
+ });
+ const offers=[],guarantee=elite&&llEliteMisses(s)>=2;
+ for(let slot=0;slot<2;slot++){
+  let options=pool.filter(c=>!offers.some(x=>llCardFamilyName(x)===llCardFamilyName(c)));
+  if(guarantee&&slot===0)options=options.filter(c=>c.rarity==='legendary');
+  if(!options.length)return [];
+  const fresh=options.filter(c=>!previous.has(llCardFamilyName(c)));
+  if(fresh.length)options=fresh;
+  const age=c=>recent.get(llCardFamilyName(c))??-1;
+  const oldest=Math.min(...options.map(age));
+  options=options.filter(c=>age(c)===oldest);
+  // Choose rarity before discovery, so the discovery preference cannot distort the roll.
+  const rarity=elite?(Math.random()<LL_PREMIUM_EPIC_CHANCE?'epic':'legendary'):llWeightedPick(options).rarity;
+  const matching=options.filter(c=>c.rarity===rarity);
+  if(matching.length)options=matching;
+  if(elite){
+   const undiscovered=options.filter(c=>!known.has(c.id));
+   if(undiscovered.length)options=undiscovered;
+  }
+  offers.push(options[Math.floor(Math.random()*options.length)]);
+ }
+ return offers;
+}
+function llTrackPlayerPack(mode,pending,offers){
+ const s=lexLeague.state;
+ if(!Array.isArray(s.playerPackHistory))s.playerPackHistory=[];
+ llMarkShopFamiliesSeen(offers);
+ s.playerPackHistory.push({...pending,mode,team:s.playerTeam,windowKey:llShopWindowKey(),
+  offers:[...pending.offers],families:offers.map(llCardFamilyName),status:'pending'});
+}
+function llFinishPlayerPack(mode,id){
+ const s=lexLeague.state,row=s.playerPackHistory?.at(-1);
+ if(row?.status!=='pending'||row.mode!==mode)return;
+ row.status=id?'chosen':'skipped';row.chosen=id||null;
+}
 function llShopCost(){return 150;}
 function llRenderShop(){
   const week=Number(lexLeague.state.week),seasonEnd=!!lexLeague.state.seasonEnded,earlySeason=week>=1&&week<=3;if(!seasonEnd&&!earlySeason&&![10,20,30].includes(week)){alert('Transfer merkezi sezonun ilk 3 haftasında, 10., 20., 30. haftalarda ve sezon sonunda açıktır.');return;}
@@ -4828,10 +4962,12 @@ function llOpenShopPack(pos,source='paid'){
   if(s.pendingRegularPack){lexLeague.shop={mode:'regular',position:s.pendingRegularPack.position,offers:[...s.pendingRegularPack.offers],source:s.pendingRegularPack.source||'paid'};llRenderShopOffers();return;}
   if(achievement&&Math.max(0,Number(s.sealedRegularPacks)||0)<1){alert('Kullanılabilir sezon başarı paketin yok.');return;}
   if(!achievement&&s.ap<cost){alert(`Yetersiz AP. Gerekli: ${cost} AP`);return;}
-  const seen=llShopSeenFamilies(),pool=llEligibleCards(s.playerTeam,pos).filter(card=>!seen.has(llCardFamilyName(card)));if(new Set(pool.map(llCardFamilyName)).size<2){alert('Bu transfer döneminde bu mevki için tüm farklı kart ailelerini gördün. AP harcanmadı; yeni transfer döneminde havuz yenilenecek.');return;}
-  const offers=llPickDistinctOfferPair(pool);if(offers.length<2)return;
+  const owned=llV3OwnedCardFamilies(llTeamState(s.playerTeam));
+  const pool=llEligibleCards(s.playerTeam,pos).filter(card=>!owned.has(llCardFamilyName(card)));
+  if(new Set(pool.map(llCardFamilyName)).size<2){alert('Bu mevki için iki farklı uygun kart kalmadı. AP veya paket hakkı harcanmadı.');return;}
+  const offers=llPlayerPackPair(pool,false);if(offers.length<2)return;
   if(achievement)s.sealedRegularPacks--;else s.ap-=cost;
-  const pending={season:s.season,windowKey:llShopWindowKey(),position:pos,cost:achievement?0:cost,source:achievement?'achievement':'paid',offers:offers.map(c=>c.id),openedAt:new Date().toISOString()};s.pendingRegularPack=pending;lexLeague.shop={mode:'regular',position:pos,offers:[...pending.offers],source:pending.source};llMarkShopFamiliesSeen(offers);llDiscoverCards(pending.offers);llSave();llRenderShopOffers();llShowPackOpening('regular',pending.offers,{cost:achievement?0:cost,source:pending.source});
+  const pending={season:s.season,windowKey:llShopWindowKey(),position:pos,cost:achievement?0:cost,source:achievement?'achievement':'paid',offers:offers.map(c=>c.id),openedAt:new Date().toISOString()};s.pendingRegularPack=pending;lexLeague.shop={mode:'regular',position:pos,offers:[...pending.offers],source:pending.source};llTrackPlayerPack('regular',pending,offers);llDiscoverCards(pending.offers);llSave();llRenderShopOffers();llShowPackOpening('regular',pending.offers,{cost:achievement?0:cost,source:pending.source});
 }
 function llRevealOpenedPack(){
   const host=document.getElementById('ll-shop-offers');if(!host)return;
@@ -4850,10 +4986,10 @@ function llChooseShopCard(id){
   const sh=lexLeague.shop;if(!sh||!sh.offers.includes(id))return;
   const player=llTeamState(lexLeague.state.playerTeam),family=llCardFamilyName(llCard(id));if(!Array.isArray(player.usedCardFamilies))player.usedCardFamilies=[];if(family&&!player.usedCardFamilies.includes(family))player.usedCardFamilies.push(family);player.cards[sh.position]=id;llDiscoverCards([id]);
   if(sh.mode==='starter'){lexLeague.state.starterPackClaimed=true;lexLeague.state.starterOffers={};lexLeague.shop=null;llSave();llRenderDashboard();return;}
-  if(sh.mode==='regular')lexLeague.state.pendingRegularPack=null;
+  if(sh.mode==='regular'){llFinishPlayerPack('regular',id);lexLeague.state.pendingRegularPack=null;}
   llSave();llRenderShop();
 }
-function llSkipShopCards(){if(lexLeague.shop?.mode==='starter')return;if(lexLeague.shop?.mode==='regular')lexLeague.state.pendingRegularPack=null;lexLeague.shop={position:null,offers:[]};llSave();llRenderShop();}
+function llSkipShopCards(){if(lexLeague.shop?.mode==='starter')return;if(lexLeague.shop?.mode==='regular'){llFinishPlayerPack('regular',null);lexLeague.state.pendingRegularPack=null;}lexLeague.shop={position:null,offers:[]};llSave();llRenderShop();}
 function llEnsureDiscoveredCards(){
   const s=lexLeague.state;if(!s)return [];
   if(!Array.isArray(s.discoveredCards))s.discoveredCards=[];
@@ -7192,7 +7328,7 @@ refreshDailyWordGoalFloating();
 // Refresh when a tab is revisited after the local calendar day changes.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDailyWordGoalFloating(); });
 </script>
-<script src="league-v2.js?v=5a54e4510edc1805"></script>
+<script src="league-v2.js?v=e434fc3968211ca5"></script>
 <script src="save-backup-hardening.js?v=e9e41a5e558f2b4b"></script>
 <script src="manager-market.js?v=7961346398e387a5"></script>
 <script src="europe-knockout-center.js?v=10834cb659fc56fa"></script>
@@ -7224,7 +7360,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="manager-offer-fit.js?v=f1e94c77b5f8aa7c"></script>
 <script src="europe-calendar-guard.js?v=ca8ff25488da2f5a"></script>
 <script src="legend-call.js?v=a5b87dcba44d5011"></script>
-<script src="talent-hunt.js?v=bcd37015f6d99a4e"></script>
+<script src="talent-hunt.js?v=74351cc66221738b"></script>
 <script src="welcome-to-hell.js?v=d9f78743a517e1e0"></script>
 <script src="season-vocabulary-stats.js?v=fe1fe1a2ba8d492c"></script>
 <script src="relative-clause-quiz.js?v=16dd66c2a98d0691"></script>
