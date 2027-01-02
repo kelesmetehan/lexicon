@@ -1973,6 +1973,11 @@ const NATIVE_USER_DATA = [
   {"en":"worry about","tr":"bir şey veya biri için endişelenmek / kaygılanmak","pos":"v + prep","example":"I worry about losing my job.","exampleTr":"İşimi kaybetmekten endişeleniyorum.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"recognize","tr":"tanımak / fark etmek / kabul etmek","pos":"v","example":"I didn't recognize you at first.","exampleTr":"İlk başta seni tanıyamadım.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
   {"en":"look forward to","tr":"dört gözle beklemek / sabırsızlıkla beklemek","pos":"phr v","example":"I look forward to seeing you again.","exampleTr":"Seni tekrar görmeyi dört gözle bekliyorum.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"formula","tr":"bebek maması / formül","pos":"n","example":"We bought some baby formula at the supermarket.","exampleTr":"Süpermarketten biraz bebek maması aldık.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"sample","tr":"örnek / numune","pos":"n","example":"The customer sent us a sample for testing.","exampleTr":"Müşteri test için bize bir numune gönderdi.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"marketing","tr":"pazarlama","pos":"n","example":"She works in the marketing department.","exampleTr":"Pazarlama bölümünde çalışıyor.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"dependent","tr":"bağımlı / bağlı","pos":"adj","example":"The village is dependent on tourism.","exampleTr":"Köy turizme bağımlı.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
+  {"en":"hearing","tr":"işitme / duruşma","pos":"n","example":"Loud music can damage your hearing.","exampleTr":"Yüksek sesli müzik işitme duyuna zarar verebilir.","repetitions":0,"interval":0,"reviewCount":0,"state":"learning"},
 ];
 
 // İngilizce örnek cümlelerin isteğe bağlı Türkçe karşılıkları.
@@ -3439,7 +3444,12 @@ const LL_DICTIONARY_PRON = new Map(Object.entries({
   "insult": "İsim /ˈɪn.sʌlt/ · insalt · Fiil /ɪnˈsʌlt/",
   "attitude": "/ˈætɪtuːd/ · etitud",
   "magnitude": "/ˈmæɡ.nɪ.tuːd/ · magnituud",
-  "look forward to": "/lʊk ˈfɔːrwɚd tə/ · luk forvırd tı"
+  "look forward to": "/lʊk ˈfɔːrwɚd tə/ · luk forvırd tı",
+  "formula": "/ˈfɔːr.mjə.lə/ · for-myı-lı",
+  "sample": "/ˈsæm.pəl/ · sem-pıl",
+  "marketing": "/ˈmɑːr.kɪ.tɪŋ/ · mar-ki-ting",
+  "dependent": "/dɪˈpen.dənt/ · di-pen-dınt",
+  "hearing": "/ˈhɪr.ɪŋ/ · hir-ing"
 }));
 function llEnglishWordHtml(word,text=word?.en||'',showPron=false){
   const phonetic=showPron && LL_DICTIONARY_PRON.get(String(word?.en||'').toLowerCase());
